@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Shown by sw.js when myserver can't be reached. Paths are absolute: it can stand in for any URL.
+     data-reason is replaced by sw.js: "unreachable" or the proxy's error status (502/503/504).
+     After editing this file or offline.js, bump CACHE in sw.js: browsers only fetch them again when sw.js changes. -->
+<html lang="en-GB" data-reason="unreachable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bserver · offline</title>
+  <meta name="theme-color" content="#05070d">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/themes/starship.css">
+  <link rel="stylesheet" href="/themes/nordic.css">
+  <link rel="stylesheet" href="/themes/steampunk.css">
+  <link rel="stylesheet" href="/themes/creamy.css">
+  <link rel="stylesheet" href="/themes/latte.css">
+  <link rel="stylesheet" href="/themes/periwinkle.css">
+  <link rel="stylesheet" href="/themes/matcha.css">
+  <script type="module" src="/offline.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1 data-text="bserver"><a href="/">bserver</a></h1>
+    <span class="chip offline-chip">Offline</span>
+  </header>
+
+  <main>
+    <section aria-labelledby="offline-heading">
+      <h2 id="offline-heading">myserver isn't answering</h2>
+      <p id="reason" class="lead"></p>
+      <p id="last-seen" class="summary"></p>
+      <div id="last-stats" class="stats" hidden></div>
+    </section>
+
+    <section aria-labelledby="try-heading">
+      <h2 id="try-heading">What to try</h2>
+      <ol class="steps">
+        <li><b>Check this device's connection.</b> At home: on the home network (if a VPN app is on, its local network option must be on). Away: Tailscale must be on.</li>
+        <li><b>Wake the server.</b> From a computer at home, send it a wake-on-LAN packet (on Windows: <code>tools/WakeServer.ps1</code>).</li>
+        <li><b>Still nothing after two minutes?</b> It may be switched off at the wall. Switch it on, or press its power button.</li>
+      </ol>
+    </section>
+
+    <p class="retry">
+      <button id="retry" class="chip" type="button">Try now</button>
+      <span id="countdown" class="status" role="status"></span>
+    </p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Refreshes the dashboard's health summary every 60 s, starting 30 s after boot.
+[Unit]
+Description=Refresh the dashboard's health summary
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

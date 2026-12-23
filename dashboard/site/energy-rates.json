@@ -1,0 +1,6 @@
+{
+  "bill_day": 1,
+  "rates": [
+    { "from": "2026-01-01", "pence": 25.00, "note": "an example: put your own unit rate here" }
+  ]
+}

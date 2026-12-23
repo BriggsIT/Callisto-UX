@@ -1,0 +1,150 @@
+# Authelia 4.39.28. Secrets are not here: compose.yaml passes them as files from
+# secrets/ (AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE and
+# AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE). Validate, then restart after editing:
+#   docker compose run --rm --no-deps authelia authelia config validate && docker compose restart authelia
+---
+# The dashboard's theme goes on top of this through theme/authelia.css (linked in by Caddy).
+theme: 'dark'
+
+server:
+  address: 'tcp://:9091/'
+  # Caddy passes each request's whole address to Authelia in a header. Stremio stream addresses
+  # from add-ons are ~3.5 KB, over the 4 KB default with the other headers: Authelia then refuses
+  # them ("exceeded the server read buffer") and the video never reaches the streaming server.
+  buffers:
+    read: 16384
+    write: 16384
+  # logo.png (login page) and favicon.ico, in the dashboard's style. Authelia refuses to start
+  # if this folder is missing.
+  asset_path: '/config/assets/'
+  headers:
+    # Authelia's default CSP for 4.39.28 with one change: frame-ancestors 'none' becomes the
+    # dashboard, so the Account page and re-login can open inside it and nowhere else.
+    # Authelia replaces ${NONCE} itself. After an upgrade, compare with the default at
+    # https://www.authelia.com/c/server (headers > csp_template) and carry over any new directives.
+    csp_template: "default-src 'self'; base-uri 'self'; connect-src 'self'; frame-ancestors https://example.com; frame-src 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'nonce-${NONCE}'"
+
+log:
+  level: 'info'
+
+totp:
+  issuer: 'example.com'
+
+webauthn:
+  display_name: 'example.com'
+  # A passkey replaces the username step only; two_factor sites still ask for the password.
+  enable_passkey_login: true
+
+authentication_backend:
+  file:
+    path: '/config/users_database.yml'
+
+access_control:
+  default_policy: 'deny'
+  # First matching rule wins, so exceptions come before the catch-all.
+  rules:
+    - domain: 'test.example.com'
+      policy: 'bypass'
+
+    # Vault: Caddy only ever asks about its /admin pages (proxy/Caddyfile), so those get the catch-all's two-factor.
+
+    # Web terminal and file explorer (files/): admins only (users_database.yml), from Tailscale clients and the
+    # trusted desktop only. The deny stops the catch-all below from letting anyone else in. Needs
+    # "tailscale set --snat-subnet-routes=false" on the host, or tailnet clients
+    # reach Caddy as the Docker gateway and are denied.
+    # 192.168.0.20 is a convenience filter, not proof of the desktop: another home device can claim the address.
+    - domain:
+        - 'term.example.com'
+        - 'files.example.com'
+      networks:
+        - '100.64.0.0/10'
+        - '192.168.0.20/32'   # trusted desktop; keep its address reserved in the router
+      subject: 'group:admins'
+      policy: 'two_factor'
+    - domain:
+        - 'term.example.com'
+        - 'files.example.com'
+      policy: 'deny'
+
+    # Neither of these can use single sign-on. Stremio's streaming server (stremio/) has no login of its
+    # own, the web app's requests to it carry no cookies, and Stremio's apps can't sign in here. Jellyfin
+    # (jellyfin/) has its own login, which the TV app needs. So no two-factor, but Tailscale and the home
+    # network only; the deny stops the catch-all from applying to anyone else.
+    # The Stremio web app itself (stremio.example.com) stays two-factor through the catch-all.
+    # If you share this machine with other tailnets (zomboid/README.md, "Sharing with friends"), their devices
+    # get 100.x addresses too: only your tailnet policy keeps them off port 443.
+    - domain:
+        - 'stremio-server.example.com'
+        - 'jellyfin.example.com'
+      networks:
+        - '100.64.0.0/10'
+        - '192.168.0.0/24'
+      policy: 'bypass'
+    - domain:
+        - 'stremio-server.example.com'
+        - 'jellyfin.example.com'
+      policy: 'deny'
+
+    # The dashboard's Zomboid page API (zomboid/): it can run any command on the game server, so
+    # admins only, from Tailscale and the trusted desktop only, like the terminal; the deny stops the catch-all below
+    # from letting anyone else in. The Updates page's buttons (dashboard/updates/) likewise: they
+    # start root jobs on the host (system/updates/). /api/health stays under the catch-all, so any signed-in
+    # device can see the Updates page. (?i): Caddy's path matching ignores case, so this must too. A prefix
+    # match with no '.*$': Authelia decodes the path, and '.' never matches an encoded newline (%0a).
+    # If you share this machine with other tailnets (zomboid/README.md, "Sharing with friends"), their devices
+    # get 100.x addresses too: only your tailnet policy keeps them off port 443.
+    - domain: 'example.com'
+      resources:
+        - '(?i)^/api/zomboid([/?]|$)'
+        - '(?i)^/api/updates([/?]|$)'
+      networks:
+        - '100.64.0.0/10'
+        - '192.168.0.20/32'   # trusted desktop
+      subject: 'group:admins'
+      policy: 'two_factor'
+    - domain: 'example.com'
+      resources:
+        - '(?i)^/api/zomboid([/?]|$)'
+        - '(?i)^/api/updates([/?]|$)'
+      policy: 'deny'
+
+    # The Keys page's storage (dashboard/keys/): one file for everyone, which any user could overwrite. Admins only.
+    - domain: 'example.com'
+      resources:
+        - '(?i)^/api/keys([/?]|$)'
+      subject: 'group:admins'
+      policy: 'two_factor'
+    - domain: 'example.com'
+      resources:
+        - '(?i)^/api/keys([/?]|$)'
+      policy: 'deny'
+
+    - domain:
+        - 'example.com'
+        - '*.example.com'
+      policy: 'two_factor'
+
+# In-memory sessions (no Redis): restarting Authelia logs everyone out.
+session:
+  cookies:
+    - domain: 'example.com'
+      authelia_url: 'https://auth.example.com'
+      default_redirection_url: 'https://example.com'
+
+regulation:
+  # Ban the guessing IP rather than the account, so a guesser can't lock you out.
+  modes:
+    - 'ip'
+  max_retries: 3
+  find_time: '2 minutes'
+  ban_time: '5 minutes'
+
+storage:
+  local:
+    path: '/data/db.sqlite3'
+
+# No mail server: one-time codes (device registration, password reset) are
+# written to data/notification.txt on the server instead.
+notifier:
+  filesystem:
+    filename: '/data/notification.txt'

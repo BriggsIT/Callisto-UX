@@ -1,0 +1,11 @@
+# Copy to users_database.yml (gitignored, chmod 600) and replace the password with
+# your own hash. Authelia refuses to start until the placeholder is replaced.
+users:
+  yourname:
+    disabled: false
+    displayname: 'Your Name'
+    password: '$argon2id$v=19$m=65536,t=3,p=4$REPLACE_WITH_YOUR_OWN_HASH'
+    # Nothing is mailed (filesystem notifier), but Authelia needs an address for one-time codes.
+    email: 'yourname@example.com'
+    # admins: the terminal, Files, Keys, Zomboid and Updates (configuration.yml). Leave it off anyone else.
+    groups: ['admins']

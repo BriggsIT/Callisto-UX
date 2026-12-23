@@ -1,0 +1,11 @@
+# Counts the server's electricity every 60 s, starting 20 s after boot.
+[Unit]
+Description=Count the server's electricity for the dashboard
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

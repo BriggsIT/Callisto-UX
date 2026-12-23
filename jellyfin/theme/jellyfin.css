@@ -1,0 +1,183 @@
+/* The dashboard's theme for Jellyfin's web client at jellyfin.example.com. Jellyfin's Custom CSS (Dashboard →
+   Branding) is one line, @import url("/bserver-theme/jellyfin.css");, and Caddy serves this folder at
+   /bserver-theme/ on Jellyfin's address (read-only mount, proxy/compose.yaml), checked on every load, so an edit
+   or a git pull shows on the next page load. The colours and fonts come from the palette of the theme picked in
+   the dashboard (dashboard/site/themes/apps/<theme>.css), which Caddy serves at /bserver-palette.css on this
+   address, with the dashboard's fonts at /bserver-fonts/ (proxy/Caddyfile).
+
+   Checked against jellyfin-web 12.4. Hooks used, nothing else:
+   - the MUI colour variables (--jf-palette-*). Jellyfin sets them per Jellyfin theme under [data-theme="<id>"]
+     on <html> (src/themes/index.ts), and its older stylesheets read them too (src/themes/_base/_theme.scss).
+     "html[data-theme]" ranks above both "[data-theme="<id>"]" and ":root", so these win whichever theme is
+     picked in Jellyfin's display settings;
+   - the few colours _theme.scss and card.scss write in as plain values (cards, lists, dialog bars, scrollbars);
+   - the page background on html and .backgroundContainer, and the fonts on html, MUI's parts and headings;
+   - for a light palette only, what Jellyfin and MUI draw white for its Dark theme: MUI's action, onBackground,
+     FilledInput and Switch colours, and a few classes (.pageTitleWithDefaultLogo, .itemBackdrop on a phone, the
+     slider tracks' .mdl-slider-background-flex and -upper, .emby-checkbox's focus ring).
+   Custom CSS is a <style> after Jellyfin's own stylesheets, so rules of equal rank win too.
+   Only the web client changes, inside the dashboard or in a tab of its own: Jellyfin's admin pages (Dashboard)
+   don't load Custom CSS, and the TV app ignores it. If this file is missing, Jellyfin keeps its own look; if only
+   the palette is missing, the colours go wrong but Jellyfin still works. After an update, check these names still
+   exist (README.md, "Updating"). Contrast: the palette's (cyberpunk.css says which each colour needs). */
+
+@import url("/bserver-palette.css");
+
+html[data-theme] {
+  --jf-palette-background-default: rgb(var(--bserver-bg));
+  --jf-palette-background-defaultChannel: var(--bserver-bg);
+  --jf-palette-background-paper: rgb(var(--bserver-panel)); /* menus, the footer, the header's ribbon */
+  --jf-palette-background-paperChannel: var(--bserver-panel);
+  --jf-palette-text-primary: rgb(var(--bserver-text));
+  --jf-palette-text-primaryChannel: var(--bserver-text);
+  --jf-palette-text-secondary: rgb(var(--bserver-muted)); /* most of Jellyfin's text */
+  --jf-palette-text-secondaryChannel: var(--bserver-muted);
+  --jf-palette-text-disabled: rgb(var(--bserver-inactive));
+  --jf-palette-divider: rgb(var(--bserver-line));
+  --jf-palette-primary-main: rgb(var(--bserver-accent)); /* links, progress, selection, the main buttons */
+  --jf-palette-primary-mainChannel: var(--bserver-accent);
+  --jf-palette-primary-light: rgb(var(--bserver-accent-hi));
+  --jf-palette-primary-lightChannel: var(--bserver-accent-hi);
+  --jf-palette-primary-dark: rgb(var(--bserver-accent-dim)); /* a hovered main button */
+  --jf-palette-primary-darkChannel: var(--bserver-accent-dim);
+  --jf-palette-primary-contrastText: rgb(var(--bserver-on-accent));
+  --jf-palette-primary-contrastTextChannel: var(--bserver-on-accent);
+  --jf-palette-secondary-main: rgb(var(--bserver-accent-2)); /* focus: fields, tabs, focused buttons and cards */
+  --jf-palette-secondary-mainChannel: var(--bserver-accent-2);
+  --jf-palette-secondary-light: rgb(var(--bserver-accent-2-strong));
+  --jf-palette-secondary-lightChannel: var(--bserver-accent-2-strong);
+  --jf-palette-secondary-dark: rgb(var(--bserver-accent-2)); /* the palette has no darker shade that keeps dark text readable */
+  --jf-palette-secondary-darkChannel: var(--bserver-accent-2);
+  --jf-palette-secondary-contrastText: rgb(var(--bserver-on-accent));
+  --jf-palette-secondary-contrastTextChannel: var(--bserver-on-accent);
+  --jf-palette-error-main: rgb(var(--bserver-danger));
+  --jf-palette-error-mainChannel: var(--bserver-danger);
+  --jf-palette-error-light: rgb(var(--bserver-danger-strong)); /* favourite hearts, played ticks */
+  --jf-palette-error-lightChannel: var(--bserver-danger-strong);
+  --jf-palette-error-dark: rgb(var(--bserver-danger));
+  --jf-palette-error-darkChannel: var(--bserver-danger);
+  --jf-palette-error-contrastText: rgb(var(--bserver-on-accent));
+  --jf-palette-error-contrastTextChannel: var(--bserver-on-accent);
+  --jf-palette-warning-main: rgb(var(--bserver-warn));
+  --jf-palette-warning-mainChannel: var(--bserver-warn);
+  --jf-palette-success-main: rgb(var(--bserver-success));
+  --jf-palette-success-mainChannel: var(--bserver-success);
+  --jf-palette-info-main: rgb(var(--bserver-accent));
+  --jf-palette-info-mainChannel: var(--bserver-accent);
+  --jf-palette-starIcon-main: rgb(var(--bserver-warn)); /* ratings */
+  --jf-palette-action-hover: rgb(var(--bserver-accent) / 0.08);
+  --jf-palette-action-focus: rgb(var(--bserver-accent) / 0.16);
+  --jf-palette-action-selected: rgb(var(--bserver-accent) / 0.16);
+  --jf-palette-AppBar-defaultBg: rgb(var(--bserver-panel)); /* the top bar */
+  --jf-palette-AppBar-transparentBg: rgb(var(--bserver-bg) / 0.6); /* the top bar over a film's backdrop */
+  --jf-palette-FilledInput-bg: rgb(var(--bserver-raised));
+  --jf-palette-FilledInput-hoverBg: rgb(var(--bserver-hover));
+  --jf-palette-FilledInput-borderColor: rgb(var(--bserver-outline)); /* Jellyfin's default hides field edges */
+  --jf-palette-Button-inheritContainedBg: rgb(var(--bserver-raised));
+  --jf-palette-Button-inheritContainedHoverBg: rgb(var(--bserver-hover));
+  --jf-palette-SnackbarContent-bg: rgb(var(--bserver-raised));
+  --jf-palette-SnackbarContent-color: rgb(var(--bserver-text));
+  --jf-palette-Alert-infoFilledBg: rgb(var(--bserver-accent));
+  --jf-palette-Alert-infoFilledColor: rgb(var(--bserver-on-accent));
+  --jf-card-borderRadius: var(--bserver-radius);
+}
+
+/* The page: the palette's background over its ground, as on the sign-in page (in Cyberpunk, the dashboard's
+   neon grid). Jellyfin draws its own page colour on a fixed layer, .backgroundContainer; while a video plays,
+   Jellyfin's own !important rules still make both transparent. */
+html,
+.backgroundContainer {
+  background: var(--bserver-page), rgb(var(--bserver-bg));
+}
+
+html {
+  background-attachment: fixed;
+  font-family: var(--bserver-body), var(--bserver-body-fallback);
+}
+
+/* MUI's parts (the top bar, the side menu, menus, settings pages) name their font themselves: take the page's.
+   :where() keeps this at a class's rank, so the headings below still win; icon fonts are left alone. */
+:where([class*="Mui"]):not(.material-icons) {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+.MuiTypography-h1,
+.MuiTypography-h2,
+.MuiTypography-h3,
+.MuiTypography-h4,
+.MuiTypography-h5,
+.MuiTypography-h6 {
+  font-family: var(--bserver-display), var(--bserver-display-fallback);
+}
+
+/* Section titles on the home and library pages, in the dashboard's heading colour. */
+.sectionTitle {
+  color: rgb(var(--bserver-accent-2));
+}
+
+/* Colours Jellyfin writes in as plain values rather than variables. */
+.paperList,
+.visualCardBox,
+.cardBox:not(.visualCardBox) .cardPadder,
+.collapseContent,
+.formDialogFooter:not(.formDialogFooter-clear),
+.formDialogHeader:not(.formDialogHeader-clear) {
+  background-color: rgb(var(--bserver-panel));
+}
+
+.cardPadder .cardImageIcon {
+  color: rgb(var(--bserver-line-strong));
+}
+
+/* Cards with no artwork yet: Jellyfin's five blues become the palette's tints. The title on them is text-coloured. */
+.defaultCardBackground1 { background-color: rgb(var(--bserver-accent-soft)); }
+.defaultCardBackground2 { background-color: rgb(var(--bserver-accent-medium)); }
+.defaultCardBackground3 { background-color: rgb(var(--bserver-accent-softer)); }
+.defaultCardBackground4 { background-color: rgb(var(--bserver-accent-2-soft)); }
+.defaultCardBackground5 { background-color: rgb(var(--bserver-accent-2-medium)); }
+
+* {
+  scrollbar-color: rgb(var(--bserver-line-strong)) rgb(var(--bserver-bg));
+}
+
+/* A focused button takes the support colour (secondary, above) but keeps Jellyfin's grey text, unreadable on it. */
+a[data-role="button"]:focus,
+.fab:focus,
+.raised:focus {
+  color: rgb(var(--bserver-on-accent));
+}
+
+/* A light palette (--bserver-scheme: light). Jellyfin's own themes leave color-scheme unset, which already gives
+   light form controls, so it stays unset. A style query, so the dark palettes never see these rules, and on
+   body's children rather than <html>, which Safari can't query (MUI's menus are children of body too). */
+@container style(--bserver-scheme: light) {
+  /* What MUI works out white for the Dark base (createThemeWithVars.js): icons in menus, the drawer and select
+     arrows, disabled buttons, field underlines, a switch's thumb and track. */
+  body > * {
+    --jf-palette-action-active: rgb(var(--bserver-muted));
+    --jf-palette-action-activeChannel: var(--bserver-muted);
+    --jf-palette-action-disabled: rgb(var(--bserver-inactive));
+    --jf-palette-action-disabledBackground: rgb(var(--bserver-text) / 0.12);
+    --jf-palette-common-onBackground: rgb(var(--bserver-text));
+    --jf-palette-common-onBackgroundChannel: var(--bserver-text);
+    --jf-palette-FilledInput-disabledBg: rgb(var(--bserver-text) / 0.06);
+    --jf-palette-Switch-defaultColor: rgb(var(--bserver-panel));
+  }
+  /* The legacy layouts' header banner (scripts/libraryMenu.js) is the white one: turned dark, its icon keeping
+     roughly its colours. The default Modern layout shows the coloured icon and the server name instead. */
+  .pageTitleWithDefaultLogo {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  /* A phone's item page darkens the top of the backdrop for the Dark theme's white bar buttons; ours are ink. */
+  .layout-mobile .itemBackdrop::before {
+    background: linear-gradient(180deg, rgb(var(--bserver-bg) / 0.7) 0%, rgb(var(--bserver-bg) / 0.25) 4rem, transparent 50%);
+  }
+  /* Sliders' white tracks, on the cream now-playing bar and in the subtitle settings (the player keeps them) */
+  :is(.appfooter, .sliderContainer-settings) .mdl-slider-background-flex { background: rgb(var(--bserver-text) / 0.2); }
+  :is(.appfooter, .sliderContainer-settings) .mdl-slider-background-upper { background: rgb(var(--bserver-text) / 0.3); }
+  /* A focused, checked checkbox's white ring (the unchecked one, after it, is the focus colour already) */
+  .emby-checkbox:focus + span + .checkboxOutline { border-color: rgb(var(--bserver-accent-2)); }
+}

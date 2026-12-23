@@ -1,0 +1,14 @@
+# Writes /run/homeserver-dashboard/health.json for the dashboard (see health_status.py).
+# Installed to /etc/systemd/system/; started every 60 s by health-status.timer.
+[Unit]
+Description=Health summary for the dashboard
+# After= only: Wants= would start Docker again every minute if someone stopped it on purpose.
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/health-status /run/homeserver-dashboard/health.json
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

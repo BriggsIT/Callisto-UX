@@ -1,0 +1,95 @@
+/* The apps' palette for Starship (the dashboard's themes/starship.css). Its glass panel is made solid here, and
+   amber, which marks actions and focus on the dashboard, is the support colour (accent-2).
+   How the apps use a palette, and what each one sets: cyberpunk.css. */
+
+@font-face {
+  font-family: "Michroma";
+  src: url("/bserver-fonts/starship-michroma-400.woff2") format("woff2");
+  font-weight: 100 900; /* its one weight for every heading: never a faux bold */
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  src: url("/bserver-fonts/starship-titillium-web-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  src: url("/bserver-fonts/starship-titillium-web-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts: the theme's face, then what shows while it loads */
+  --bserver-display: "Michroma"; /* headings */
+  --bserver-display-fallback: "Titillium Web", system-ui, sans-serif;
+  --bserver-body: "Titillium Web";
+  --bserver-body-fallback: system-ui, sans-serif;
+  --bserver-radius: 2px;
+  --bserver-scheme: dark;
+
+  /* Neutrals, darkest first */
+  --bserver-bg: 5 10 20; /* #050a14 the page (dashboard --bg) */
+  --bserver-sunken: 7 16 31; /* #07101f */
+  --bserver-panel: 10 23 43; /* #0a172b cards, menus, dialogs (--panel, made solid) */
+  --bserver-line-faint: 15 32 55; /* #0f2037 */
+  --bserver-raised: 17 36 60; /* #11243c fields, secondary panels */
+  --bserver-subtle: 18 36 61; /* #12243d muted backgrounds (Account) */
+  --bserver-line-soft: 21 43 70; /* #152b46 */
+  --bserver-hover: 24 47 75; /* #182f4b */
+  --bserver-line: 30 58 90; /* #1e3a5a rules and dividers, a hovered item (--line) */
+  --bserver-line-strong: 58 87 118; /* #3a5776 */
+  --bserver-outline: 83 113 145; /* #537191 field outlines, 3:1 on bg */
+  --bserver-edge: 93 124 155; /* #5d7c9b field outlines, 3:1 on raised */
+  --bserver-inactive: 95 125 156; /* #5f7d9c disabled text */
+  --bserver-muted: 142 174 205; /* #8eaecd secondary text (--muted) */
+  --bserver-muted-hi: 172 198 223; /* #acc6df */
+  --bserver-text-soft: 195 216 236; /* #c3d8ec */
+  --bserver-text: 227 242 255; /* #e3f2ff (--text) */
+  --bserver-on-accent: 5 10 20; /* #050a14 text on accent, accent-2, success, danger and warn fills */
+
+  /* Lead colour (--accent): links, selection, primary buttons. Soft and medium are tints for backgrounds. */
+  --bserver-accent-softer: 19 44 68; /* #132c44 */
+  --bserver-accent-soft: 26 58 85; /* #1a3a55 */
+  --bserver-accent-medium: 33 75 107; /* #214b6b */
+  --bserver-accent-dim: 70 155 203; /* #469bcb */
+  --bserver-accent: 88 196 255; /* #58c4ff */
+  --bserver-accent-hi: 142 215 255; /* #8ed7ff hover */
+  --bserver-accent-strong: 188 231 255; /* #bce7ff */
+  --bserver-accent-pale: 220 242 255; /* #dcf2ff */
+
+  /* Support colour: amber, the dashboard's actions and focus (--warn): secondary and play buttons, focus rings, code */
+  --bserver-accent-2-soft: 40 42 46; /* #282a2e */
+  --bserver-accent-2-medium: 65 57 48; /* #413930 */
+  --bserver-accent-2-dim: 121 85 41; /* #795529 */
+  --bserver-accent-2: 255 173 66; /* #ffad42 */
+  --bserver-accent-2-strong: 255 231 200; /* #ffe7c8 */
+
+  /* Success, danger and warning, as text on panel and as fills */
+  --bserver-success-soft: 19 43 42; /* #132b2a */
+  --bserver-success-medium: 28 66 56; /* #1c4238 */
+  --bserver-success: 95 227 161; /* #5fe3a1 */
+  --bserver-success-strong: 149 237 193; /* #95edc1 */
+  --bserver-success-pale: 196 245 220; /* #c4f5dc */
+  --bserver-danger-soft: 42 24 31; /* #2a181f */
+  --bserver-danger-medium: 69 35 38; /* #452326 */
+  --bserver-danger: 255 106 92; /* #ff6a5c */
+  --bserver-danger-strong: 255 152 143; /* #ff988f */
+  --bserver-danger-pale: 255 199 193; /* #ffc7c1 */
+  --bserver-warn-soft: 37 31 26; /* #251f1a */
+  --bserver-warn-medium: 61 47 30; /* #3d2f1e */
+  --bserver-warn-dim: 203 139 56; /* #cb8b38 */
+  --bserver-warn: 255 173 66; /* #ffad42 (--warn) */
+  --bserver-warn-strong: 255 222 179; /* #ffdeb3 */
+  --bserver-warn-pale: 255 235 208; /* #ffebd0 */
+
+  /* The sign-in page's background, over bg: the dashboard's nebulae, without its stars (an image). */
+  --bserver-page:
+    radial-gradient(1100px 680px at 88% -12%, rgb(46 104 190 / 0.22), transparent 70%),
+    radial-gradient(900px 620px at -8% 108%, rgb(24 128 160 / 0.14), transparent 70%),
+    radial-gradient(520px 360px at 104% 96%, rgb(255 150 60 / 0.05), transparent 70%);
+}

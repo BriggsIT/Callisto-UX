@@ -1,0 +1,75 @@
+/* The dashboard's theme for the Stremio web app at stremio.example.com. web/Dockerfile links this file into
+   the app's index.html, after the app's own stylesheet, and the stremio-web container serves this folder at
+   /bserver-theme/ (read-only mount, compose.yaml), so an edit shows on the next page load. The colours and
+   fonts come from the palette of the theme picked in the dashboard (dashboard/site/themes/apps/<theme>.css),
+   which Caddy serves at /bserver-palette.css on this address (proxy/Caddyfile); the container serves the
+   dashboard's fonts at /bserver-fonts/.
+
+   Checked against stremio-web v6.1.3 with @stremio/themes 2.0.2. Hooks used, nothing else:
+   - the 18 colour variables every Stremio theme sets (@stremio/themes, dist/index.js);
+   - --border-radius, and the font-family on <html> that the rest of the page inherits
+     (src/App/styles.less);
+   - for a light palette only, as Stremio's own light theme does: --drop-shadow-color and --outer-glow, the films'
+     title logos (the "revealed" class in src/components/Logo/Logo.less and the logo in
+     src/components/MetaPreview/MetaPreview.less), and the Board's hero scrim (.spotlight .art .scrim in
+     src/routes/Board/Spotlight/Spotlight.less), denser than Stremio's.
+   The theme manager writes the chosen theme's variables into <style id="theme"> on :root at run
+   time, after this file. "html:root" ranks above ":root", so these win whichever theme is picked in
+   Stremio's settings. After a stremio-web update, check those names still exist (README.md,
+   "Updating"). If this file is missing or out of date, the app just keeps Stremio's own look.
+
+   Contrast (Cyberpunk) on the page background: text 18:1, muted text 7.8:1, cyan 11:1, danger 6.8:1.
+   Dark text on cyan buttons 11:1, on magenta buttons 6.3:1 (white would be 3.2:1). */
+
+@import url("/bserver-palette.css");
+
+html:root {
+  --background-color-primary: rgb(var(--bserver-bg));
+  --background-color-secondary: rgb(var(--bserver-panel)); /* the page is a gradient between the two */
+  --foreground-color-primary: rgb(var(--bserver-text));
+  --foreground-color-secondary: rgb(var(--bserver-muted));
+  --surface-background-color: rgb(var(--bserver-muted) / 0.08);
+  --overlay-background-color: rgb(var(--bserver-bg) / 0.65);
+  --modal-background-color: rgb(var(--bserver-panel));
+  --modal-backdrop-color: rgb(var(--bserver-bg) / 0.6);
+  --drop-shadow-color: rgb(var(--bserver-bg) / 0.9);
+  --accent-background-color: rgb(var(--bserver-accent)); /* selection, focus, the glow */
+  --accent-foreground-color: rgb(var(--bserver-on-accent));
+  --action-background-color: rgb(var(--bserver-accent-2)); /* play buttons */
+  --action-foreground-color: rgb(var(--bserver-on-accent));
+  --notice-color: rgb(var(--bserver-warn));
+  --filters-color: rgb(var(--bserver-accent));
+  --success-color: rgb(var(--bserver-success));
+  --warning-color: rgb(var(--bserver-warn));
+  --danger-color: rgb(var(--bserver-danger));
+  --border-radius: var(--bserver-radius); /* Stremio's 0.75rem is softer than the dashboard */
+  /* TwemojiFlags (Stremio's own font, flags only) before the generic family, so flags still show. */
+  font-family: var(--bserver-body), TwemojiFlags, var(--bserver-body-fallback);
+}
+
+/* A light palette (--bserver-scheme: light). Stremio's dark themes leave color-scheme unset, which already gives
+   light form controls, so it stays unset. These rules are a style query, so the dark palettes never see them,
+   and on body's children rather than <html>, which Safari can't query. */
+@container style(--bserver-scheme: light) {
+  body > * {
+    --drop-shadow-color: rgb(var(--bserver-text) / 0.16); /* menus' shadows: a cream one wouldn't show */
+    --outer-glow: 0px 0px 15px var(--drop-shadow-color); /* popups and dropdowns: Stremio's light value */
+  }
+  /* The Board's hero on a desktop: a cream scrim over a usually dark backdrop, dense enough under the text column
+     for ink text (Stremio's own light stops leave the right half of the description under 2:1). "html
+     body" outranks Spotlight.less's .spotlight .art .scrim. */
+  @media (min-width: 801px) {
+    html body :is([class^="spotlight-"], [class*=" spotlight-"]) :is([class^="art-"], [class*=" art-"]) :is([class^="scrim-"], [class*=" scrim-"]) {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--background-color-primary) 97%, transparent) 0%,
+        color-mix(in srgb, var(--background-color-primary) 92%, transparent) 30%,
+        color-mix(in srgb, var(--background-color-primary) 82%, transparent) 62%,
+        color-mix(in srgb, var(--background-color-primary) 30%, transparent) 74%, transparent 84%);
+    }
+  }
+  /* Films' title logos are drawn for a dark page, mostly in white: black, as in Stremio's own light theme. CSS
+     modules name each class "<name>-<hash>", and only the name part is matched. */
+  [class*=" revealed-"] > img,
+  :is([class^="meta-preview-"], [class*=" meta-preview-"]) img:is([class^="logo-"], [class*=" logo-"]) {
+    filter: brightness(0) opacity(0.88);
+  }
+}

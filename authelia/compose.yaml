@@ -1,0 +1,23 @@
+# Single sign-on at https://auth.example.com. Caddy (proxy/) asks authelia:9091
+# before serving any site that has "import authelia". First-time setup: README.md in this folder.
+services:
+  authelia:
+    image: authelia/authelia:4.39.28   # latest stable as of Dec 2026
+    container_name: authelia
+    restart: unless-stopped
+    # myserver's uid. As root, the entrypoint would chown ./config (repo files) to root.
+    user: "1000:1000"
+    environment:
+      TZ: Europe/London
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /secrets/jwt_secret
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /secrets/storage_encryption_key
+    volumes:
+      - ./config:/config        # writable: Authelia rewrites users_database.yml on password change/reset
+      - ./secrets:/secrets:ro
+      - ./data:/data            # SQLite database and notification.txt
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,2 @@
+# The build only needs supervisor.py: never send data/ (the game and the world) to Docker.
+data/

@@ -1,0 +1,26 @@
+# Secrets: every .env anywhere in the repo. Commit .env.example instead.
+.env
+**/.env
+
+# Service data (databases, uploads) lives in each service's data/ folder: backed up, never committed.
+*/data/
+
+# Authelia: secret files and the real user list (with password hashes).
+authelia/secrets/
+authelia/config/users_database.yml
+
+# Terminal: the private SSH key ttyd uses to log in to the host.
+terminal/keys/
+
+# Python caches (tests).
+__pycache__/
+
+# Logs (tools/WakeServer.ps1 writes one next to itself).
+*.log
+
+# Playwright for docs/make-banner.js (npm i --no-save).
+node_modules/
+
+# nano's copies of a file it couldn't save: x.save, then x.save.1, x.save.2, ... (users_database.yml.save would hold password hashes).
+*.save
+*.save.[0-9]*

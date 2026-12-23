@@ -1,0 +1,14 @@
+# Writes /run/homeserver-dashboard/energy.json for the dashboard (see energy_status.py).
+# Installed to /etc/systemd/system/; started every 60 s by energy-status.timer.
+[Unit]
+Description=Electricity use for the dashboard
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/energy-status /run/homeserver-dashboard/energy.json
+# Its running totals: /var/lib/homeserver-energy/state.json (systemd makes the folder, root's).
+StateDirectory=homeserver-energy
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

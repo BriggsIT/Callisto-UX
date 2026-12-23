@@ -1,0 +1,89 @@
+/* The apps' palette for Nordic (the dashboard's themes/nordic.css). The dashboard's line is a 3:1 border, so it
+   is the outline here, and line is a darker slate for rules and hovered items.
+   How the apps use a palette, and what each one sets: cyberpunk.css. */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/bserver-fonts/nordic-cinzel.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Alegreya";
+  src: url("/bserver-fonts/nordic-alegreya.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts: the theme's face, then what shows while it loads */
+  --bserver-display: "Cinzel"; /* headings */
+  --bserver-display-fallback: Georgia, "Times New Roman", serif;
+  --bserver-body: "Alegreya";
+  --bserver-body-fallback: Georgia, "Times New Roman", serif;
+  --bserver-radius: 2px;
+  --bserver-scheme: dark;
+
+  /* Neutrals, darkest first */
+  --bserver-bg: 17 19 21; /* #111315 the page (dashboard --bg) */
+  --bserver-sunken: 21 24 26; /* #15181a */
+  --bserver-panel: 26 29 32; /* #1a1d20 cards, menus, dialogs (--panel) */
+  --bserver-line-faint: 30 34 37; /* #1e2225 */
+  --bserver-raised: 33 36 39; /* #212427 fields, secondary panels */
+  --bserver-subtle: 33 36 40; /* #212428 muted backgrounds (Account) */
+  --bserver-line-soft: 36 40 43; /* #24282b */
+  --bserver-hover: 38 42 45; /* #262a2d */
+  --bserver-line: 44 48 52; /* #2c3034 rules and dividers, a hovered item */
+  --bserver-line-strong: 74 75 74; /* #4a4b4a */
+  --bserver-outline: 102 107 112; /* #666b70 field outlines, 3:1 on bg (dashboard --line) */
+  --bserver-edge: 112 110 103; /* #706e67 field outlines, 3:1 on raised */
+  --bserver-inactive: 113 111 104; /* #716f68 disabled text */
+  --bserver-muted: 164 157 142; /* #a49d8e secondary text (--muted) */
+  --bserver-muted-hi: 189 182 168; /* #bdb6a8 */
+  --bserver-text-soft: 208 202 188; /* #d0cabc */
+  --bserver-text: 235 229 216; /* #ebe5d8 (--text) */
+  --bserver-on-accent: 17 19 21; /* #111315 text on accent, accent-2, success, danger and warn fills */
+
+  /* Lead colour (--accent): links, selection, primary buttons. Soft and medium are tints for backgrounds. */
+  --bserver-accent-softer: 48 47 43; /* #302f2b */
+  --bserver-accent-soft: 62 58 50; /* #3e3a32 */
+  --bserver-accent-medium: 72 66 47; /* #48422f */
+  --bserver-accent-dim: 165 141 100; /* #a58d64 */
+  --bserver-accent: 207 176 122; /* #cfb07a */
+  --bserver-accent-hi: 222 201 165; /* #dec9a5 hover */
+  --bserver-accent-strong: 236 223 202; /* #ecdfca */
+  --bserver-accent-pale: 245 238 227; /* #f5eee3 */
+
+  /* Support colour (--accent-2): secondary and play buttons, focus rings, code */
+  --bserver-accent-2-soft: 42 50 55; /* #2a3237 */
+  --bserver-accent-2-medium: 56 67 73; /* #384349 */
+  --bserver-accent-2-dim: 82 101 111; /* #52656f */
+  --bserver-accent-2: 158 196 216; /* #9ec4d8 */
+  --bserver-accent-2-strong: 227 238 244; /* #e3eef4 */
+
+  /* Success, danger and warning, as text on panel and as fills */
+  --bserver-success-soft: 37 45 39; /* #252d27 */
+  --bserver-success-medium: 50 63 51; /* #323f33 */
+  --bserver-success: 147 192 139; /* #93c08b */
+  --bserver-success-strong: 184 213 178; /* #b8d5b2 */
+  --bserver-success-pale: 215 232 212; /* #d7e8d4 */
+  --bserver-danger-soft: 44 26 27; /* #2c1a1b */
+  --bserver-danger-medium: 61 31 32; /* #3d1f20 */
+  --bserver-danger: 240 98 98; /* #f06262 */
+  --bserver-danger-strong: 245 147 147; /* #f59393 */
+  --bserver-danger-pale: 249 196 196; /* #f9c4c4 */
+  --bserver-warn-soft: 46 37 28; /* #2e251c */
+  --bserver-warn-medium: 67 49 32; /* #433120 */
+  --bserver-warn-dim: 195 126 61; /* #c37e3d */
+  --bserver-warn: 242 154 72; /* #f29a48 (--warn) */
+  --bserver-warn-strong: 250 215 182; /* #fad7b6 */
+  --bserver-warn-pale: 252 230 209; /* #fce6d1 */
+
+  /* The sign-in page's background, over bg: cold mist from the top, darker corners. The mist is fainter than
+     the dashboard's (9%), so Authelia's red error text keeps 4.5:1 where it is brightest. */
+  --bserver-page:
+    radial-gradient(1100px 460px at 50% -6%, rgb(196 210 222 / 0.06), transparent 70%),
+    radial-gradient(700px 380px at 100% 30%, rgb(158 196 216 / 0.04), transparent 70%),
+    radial-gradient(140% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.45));
+}

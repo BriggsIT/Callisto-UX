@@ -1,0 +1,19 @@
+# Nightly restic backup (backup.sh), started by restic-backup.timer.
+# Installed to /etc/systemd/system/. Run by hand: sudo systemctl start restic-backup.service
+[Unit]
+Description=Restic backup of myserver
+# At a catch-up run after boot, wait for the network and for Docker (the script pauses containers).
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic/restic.env
+# System services get no $HOME, and without this restic would run with no cache (slow, more API calls).
+Environment=RESTIC_CACHE_DIR=/var/cache/restic
+# Creates /var/lib/restic, where backup.sh keeps the weekly check stamp and last-run/last-success for the dashboard.
+StateDirectory=restic
+ExecStart=/usr/local/sbin/restic-backup
+# A stalled upload must not keep Authelia, the vault and Jellyfin frozen: systemd stops the run after 3 hours
+# (its SIGTERM reaches backup.sh's trap, which unfreezes them). A first upload to a new provider may need longer.
+TimeoutStartSec=3h

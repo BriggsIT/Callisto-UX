@@ -1,0 +1,50 @@
+/* The dashboard's theme on FileBrowser Quantum 2.1.0's own dark mode, with a dark or a light palette. FileBrowser
+   reads this file at start (restart after editing) and puts it in its page. The colours and fonts come from the
+   palette of the theme picked in the dashboard (dashboard/site/themes/apps/<theme>.css), which Caddy serves at
+   /bserver-palette.css on this address, with the fonts at /bserver-fonts/ (proxy/Caddyfile). The @import must stay
+   first. Two things FileBrowser picks in script for dark mode stay dark on a light palette: the code editor's
+   theme and the colours of code in Markdown previews. */
+
+@import url("/bserver-palette.css");
+
+.dark-mode {
+  --background: rgb(var(--bserver-bg)); /* over config.yaml's darkBackground, which is Cyberpunk's */
+  --alt-background: rgb(var(--bserver-panel));
+  --surfacePrimary: rgb(var(--bserver-panel));
+  --surfaceSecondary: rgb(var(--bserver-line));
+  --divider: rgb(var(--bserver-line));
+  --iconBackground: rgb(var(--bserver-bg));
+  --textPrimary: rgb(var(--bserver-text));
+  --textSecondary: rgb(var(--bserver-muted));
+  /* Form controls, scrollbars and the light-dark() below. FileBrowser writes "dark" on <html> itself, which stays
+     if the palette is missing. */
+  color-scheme: var(--bserver-scheme, dark) !important;
+}
+
+/* Dark mode's own two plain colours, white-based, kept on a dark palette; a light one takes the ink. A browser
+   without light-dark() keeps FileBrowser's in every theme. */
+@supports (color: light-dark(#000, #fff)) {
+  .dark-mode {
+    --hoverOverlay: light-dark(rgb(var(--bserver-text) / 10%), rgb(255 255 255 / 12%));
+    --activeWhiteIcon: light-dark(rgb(var(--bserver-text)), white);
+  }
+}
+
+/* The accent. FileBrowser sets each user's own (config.yaml's themeColor, Cyberpunk's) on <html> itself. */
+:root {
+  --primaryColor: rgb(var(--bserver-accent)) !important;
+}
+
+body {
+  font-family: var(--bserver-body), var(--bserver-body-fallback);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--bserver-display), var(--bserver-display-fallback);
+}
+
+/* White text on the accent is under 2:1. */
+.button:not(.button--flat, .button--red),
+.action .counter {
+  color: rgb(var(--bserver-on-accent));
+}

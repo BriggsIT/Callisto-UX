@@ -1,0 +1,46 @@
+# Jellyfin at https://jellyfin.example.com: your films and shows, inside the dashboard and in Jellyfin's apps.
+# It keeps its own login (the TV app can't sign in to Authelia), so it's reachable from the home network and
+# Tailscale only (authelia/config/configuration.yml). First-time setup and why it's laid out like this: README.md
+# in this folder.
+services:
+  jellyfin:
+    # Latest stable as of Dec 2026. Digest on 26 Oct 2026 (the same image as the 12.4.20261026-211555 tag):
+    # sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "1000:1000"               # myserver, so data/ stays yours
+    group_add:
+      - ${RENDER_GID:?run the RENDER_GID line in jellyfin/README.md first}   # the GPU's render node
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TZ: Europe/London
+      # The address Jellyfin gives apps for itself, instead of its container's.
+      JELLYFIN_PublishedServerUrl: https://jellyfin.example.com
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # Intel Quick Sync: decoding, encoding, HDR tone mapping. No GPU: README.md, What runs
+    volumes:
+      - ./data:/config   # settings, database, artwork, logs: backed up. Create it first (mkdir -p data), or Docker makes it root's
+      # On the media filesystem (/mnt/media, system/README.md): not the SSD's free space, not backed up. Long syntax:
+      # if it isn't mounted, Docker refuses to start Jellyfin rather than let it scan an empty folder and drop the library.
+      - type: bind
+        source: /mnt/media/library   # the films and shows, read-only: copied in over the Windows share (system/samba/)
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/media/cache     # transcodes (up to a whole film per browser stream), image and font caches
+        target: /cache
+        bind:
+          create_host_path: false
+    networks: [jellyfin]             # shared with Caddy only (proxy/compose.yaml)
+    logging:
+      options:                       # keep at most 30 MB
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  jellyfin:
+    external: true

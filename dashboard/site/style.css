@@ -1,0 +1,1388 @@
+/* THEMES. Cyberpunk is the default: the variables on :root below. Another theme is one file,
+   themes/<id>.css, linked from index.html and offline.html after this one. A family of themes may share one
+   design file, scoped with html:is([data-theme="<a>"], [data-theme="<b>"]) (as specific as html[data-theme]),
+   and keep only its colours in each theme's own file: creamy.css, with latte.css, periwinkle.css and
+   matcha.css. theme.js sets data-theme="<id>" on <html> before the page paints; the picker in the top bar
+   (#theme) changes it on the fly.
+
+   A theme file
+   - sets any of the :root variables in one html[data-theme="<id>"] { } block. Anything not set stays Cyberpunk.
+     Text needs 4.5:1 against --bg and --panel (--muted too); borders, dots and focus colours 3:1.
+   - may restyle any selector, always scoped: html[data-theme="<id>"] .chip { }. Change the look, not the
+     layout or what's shown and hidden. @keyframes names are global: start them with the id (in a family's
+     shared design file, the family's name: creamy-).
+   - brings its own fonts: @font-face in its own file, src: url("../fonts/<file>.woff2"), with the font's OFL
+     text in fonts/. A font only downloads while a theme that uses it is on. Offline, a theme's fonts are there
+     if it was used online since the service worker updated; otherwise the next font in the stack.
+   - color-scheme: set it to light in the block for a light theme (scrollbars, form controls, select menus).
+   - --theme-color: the phone browser's toolbar (theme.js reads it after each switch). Default: --bg.
+
+   Hooks
+   - Background: body has background: var(--bg-layers), var(--bg). --bg-layers is a list of background
+     layers (Cyberpunk's glows and grid), or none.
+     body::before is an empty fixed layer behind the content: background var(--backdrop), none by default.
+     body::after is a fixed layer over everything that clicks pass through: background var(--overlay)
+     (Cyberpunk's scanlines), or none. It's hidden while an app is open (body.app-mode).
+     Either may be animated from the theme file; prefers-reduced-motion stops every animation.
+   - Corners: --cut (panels, search box) and --cut-sm (chips, icons, app frame) size the angled cuts.
+     --corners, --corners-sm and --corners-search are the clip-paths: set all three to none to turn the
+     cuts off, then round corners with --radius if you like.
+   - Title: <h1 data-text="bserver"> in the top bar. h1::before and h1::after are hidden copies of its text
+     (content: attr(data-text)) that --title-glitch animates. For your own effect: --title-glitch: none,
+     then style html[data-theme="<id>"] h1, h1::before and h1::after (h1::first-letter is --accent).
+   - Site name: "bserver", or the theme's own name from theme.js (the Creamy themes: "Fserver"), which
+     renames the title's link and data-text, the tab title and the favicon; <html data-name> has it. The
+     title is renamed only once the page is parsed: hide it until data-text has the name (creamy.css).
+   - Text marks you can change or empty with content: h2::before "// ", .search::before ">",
+     .notes li::before "> ", .app-loading::after "_".
+   - Layout settings (settings.js), styled here from --line, --muted, --warn and .chip, so a theme needn't
+     touch them: #gear (a .chip.small, Settings), [data-off] (an item hidden on this device: kept in the page,
+     last in its list, display: none outside edit mode), body.editing (Edit layout on Home: .edit-bar, and in
+     each item .edit-tools: a .grip and buttons, all .chip.small; hidden items dimmed and marked "Hidden").
+
+   - Linked card: Home's Electricity card, and Health's System card, are each a .stat whose .card-link stretches over
+     it; hover lifts it, focus and hover give it --edge-focus (as on a tile) and focus a ring in --accent. #energy and
+     #updates use the Zomboid page's parts (#updates' cards are Health's .device cards).
+
+   Pages to check a theme on: #home (also in Edit layout), #keys, #zomboid, #settings, #energy, #updates, an app (#terminal: title bar and frame), offline.html,
+   at 390 px and desktop widths. The apps inside the frame follow the theme too, from its palette in
+   themes/apps/<id>.css and the terminal's colours (README.md, "Themes"). */
+
+/* CYBERPUNK
+   VOICE   personal start page for a home server: loud, but every number readable
+   IDEA    a netrunner's deck HUD: cut-corner panels on a neon grid, faint CRT scanlines
+   PICTURE the live server readout: segmented neon meters that turn hot above 85%
+   COLOUR  near-black blue ground, cyan lead (--accent), magenta support, yellow warning
+   TYPE    Orbitron 700 for names, Share Tech Mono for everything else (both in fonts/)
+   LAYOUT  title and clock across the top, search, six readouts, app tiles; one column on a phone */
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("fonts/orbitron-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("fonts/share-tech-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Colours */
+  --bg: #05070d; /* the page */
+  --panel: #0b1120; /* cards, inputs, the console */
+  --bar: color-mix(in srgb, var(--bg) 88%, transparent); /* the top bar (blurs what scrolls under it) */
+  --line: #1c2a44; /* borders, rules, empty meter segments, offline dots */
+  --text: #e4f6ff;
+  --muted: #8ea3c4; /* labels and secondary text */
+  --accent: #22d3ee; /* main neon; the favicon in index.html uses it too */
+  --accent-2: #ff2bd6; /* support: headings, panel edges, the far end of meters */
+  --ok: #3cf07c; /* status dots: green and red from the terminal's theme (terminal/compose.yaml) */
+  --warn: #fcee0a; /* warnings, danger buttons, meters at 85% and over */
+  --bad: #ff4d6d;
+  --theme-color: var(--bg); /* <meta name="theme-color">, the phone browser's toolbar (set by theme.js) */
+  color-scheme: dark;
+
+  /* Glows and shadows (none, or 0px for --glow-dot, turns one off) */
+  --glow-title: 0 0 6px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent);
+  --glow-heading: 0 0 8px color-mix(in srgb, var(--accent-2) 55%, transparent);
+  --glow-text: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); /* clock, readings, current nav link */
+  --glow-readout: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); /* big readings: uptime, offline cards */
+  --glow-icon: 0 0 8px var(--accent); /* the letter or emoji in a tile's icon */
+  --glow-dot: 8px; /* blur round status dots, in each dot's own colour */
+  --glow-tile: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); /* hovered or focused tile */
+  --glow-meter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent));
+  --glow-meter-hot: drop-shadow(0 0 5px color-mix(in srgb, var(--warn) 60%, transparent));
+  --glow-search: inset 0 0 0 1px var(--accent), inset 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent); /* focused search box */
+  --glow-input: inset 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent); /* focused input on Keys and Zomboid */
+
+  /* Fonts */
+  --display: "Orbitron", system-ui, sans-serif; /* title, headings, names */
+  --body: "Share Tech Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; /* everything else */
+  --mono: "Share Tech Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; /* the Zomboid console */
+
+  /* Page background (body::before and body::after are the optional layers) */
+  --bg-layers:
+    radial-gradient(900px 500px at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 100% 100%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px;
+  --backdrop: none;
+  --overlay: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.14) 2px 3px); /* CRT scanlines */
+
+  /* Corners */
+  --cut: 14px; /* panels and the search box */
+  --cut-sm: 8px; /* chips, icons, the app frame */
+  --corners: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  --corners-sm: polygon(0 0, calc(100% - var(--cut-sm)) 0, 100% var(--cut-sm), 100% 100%, var(--cut-sm) 100%, 0 calc(100% - var(--cut-sm)));
+  --corners-search: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  --radius: 0;
+
+  /* Panel edges: a gradient border drawn as the border-box background */
+  --edge: linear-gradient(135deg, var(--accent), var(--line) 35%, var(--line) 65%, var(--accent-2));
+  --edge-focus: linear-gradient(135deg, var(--accent), var(--accent-2)); /* a focused tile */
+  --edge-frame: linear-gradient(135deg, var(--accent), var(--line) 30%, var(--line) 70%, var(--accent-2)); /* the app frame */
+
+  /* Meters */
+  --meter-track: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 10px); /* empty segments */
+  --meter-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px); /* cuts the fill into segments; none: solid */
+  --meter-fill: linear-gradient(90deg, var(--accent), var(--accent-2)); /* runs across the whole track; the value reveals it */
+  --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--accent-2));
+
+  /* Title */
+  --title-glitch: glitch 0.9s steps(2, end) 1; /* animation of h1::before and h1::after; none turns it off */
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+/* Display rules below must never un-hide something hidden. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 16px/1.5 var(--body);
+  background: var(--bg-layers), var(--bg);
+  background-attachment: fixed;
+  overflow-x: clip;
+}
+
+/* Optional theme layer behind the content (--backdrop) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--backdrop);
+}
+
+/* Over everything (--overlay: CRT scanlines, faint enough that text keeps its contrast) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--overlay);
+}
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px max(16px, 4vw) 56px;
+}
+
+/* Keep the sticky top bar off whatever is scrolled to: #home links and keyboard focus (the bar is at most 143 px) */
+html { scroll-padding-top: 160px; }
+
+/* Top bar: title, nav to the dashboard and each embedded app, clock. Stays put in every view. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 14px max(16px, 4vw);
+  background: var(--bar);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.bar #clock { margin-left: auto; }
+
+/* Theme picker (theme.js): a chip, after the clock */
+#theme { padding-right: 6px; }
+
+/* With the clock off (Settings), the picker keeps to the right */
+.bar #clock[hidden] ~ #theme { margin-left: auto; }
+
+/* Settings (settings.js): a gear just after the picker. Its margins cancel its width and the gap before it, so
+   the bar wraps exactly as it would without it: it hangs into the bar's padding (4vw: 28.8px or more here). */
+#gear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0 -28px 0 -20px;
+}
+
+#gear svg { width: 16px; height: 16px; }
+
+/* Up to 1199 px the clock and picker have a row of their own with room for it: no need to hang near the edge */
+@media (min-width: 721px) and (max-width: 1199px) {
+  #gear { margin-right: 0; }
+}
+
+#theme option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  #nav {
+    order: 3;
+    width: 100%;
+  }
+
+  /* The picker moves up beside the title; the clock keeps to the right of its own line */
+  #theme {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .bar #clock {
+    order: 2;
+    flex-grow: 1;
+    text-align: right;
+  }
+
+  /* The gear beside the picker, in the room the title's row has left over (the bar's padding is too narrow) */
+  #gear { order: 1; margin-right: 0; }
+
+  /* On a phone every pixel of height goes to the app */
+  body.app-mode #clock { display: none; }
+  body.app-mode .bar { padding-block: 10px; }
+}
+
+/* Where the title's row has no room for it, the gear ends the links' row instead (the links scroll): 382 px or
+   narrower (Starship's title is the widest), and from 500 px, where on some days the clock fits on the title's row too */
+@media (max-width: 382px), (min-width: 500px) and (max-width: 720px) {
+  #gear { order: 3; }
+  #nav { flex: 1 1 calc(100% - 40px); }
+}
+
+/* Nav links and frame buttons */
+.chip {
+  flex: none;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  color: var(--muted);
+  font: 0.85rem/1.4 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius);
+  clip-path: var(--corners-sm);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  color: var(--text);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.chip[aria-current="page"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  text-shadow: var(--glow-text);
+}
+
+/* Its border is already the focus colour: a second, inner line shows focus */
+.chip[aria-current="page"]:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* App view: the embedded app fills the space under the bar */
+body.app-mode {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  /* body's min-height is 100vh, which phones measure with the address bar hidden: the page would be
+     taller than the screen by the bar, and the app's bottom unreachable (overflow is hidden here) */
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* No scanlines over a terminal or a vault: readability first */
+body.app-mode::after { display: none; }
+
+.app-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px max(12px, 2vw) 14px;
+}
+
+.app-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.app-head h2 { margin: 0; }
+
+.app-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Phones: page buttons drop below the title, then onto more rows, rather than running off the screen */
+@media (max-width: 480px) {
+  .keys-view :is(.app-head, .app-actions) { flex-wrap: wrap; }
+}
+
+/* A phone on its side: one slim row for the bar (title and scrolling nav), so the app gets the height.
+   The clock, theme picker and gear are on the home page. */
+@media (max-height: 500px) {
+  body.app-mode .bar { flex-wrap: nowrap; padding-block: 6px; }
+  body.app-mode .bar h1 { flex: none; font-size: 1.1rem; }
+  body.app-mode #nav { flex: 1 1 auto; min-width: 0; order: 0; width: auto; }
+  body.app-mode :is(#clock, #theme, #gear) { display: none; }
+  body.app-mode .app-view { padding-block: 6px; gap: 6px; }
+}
+
+/* An app's title bar takes height from the app: it wraps only on a small phone, after its buttons tighten */
+@media (max-width: 359px) {
+  .app-view .app-head { flex-wrap: wrap; }
+  .app-view .chip { padding-inline: 10px; letter-spacing: 0.04em; }
+}
+
+.frames {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--edge-frame) border-box;
+  border-radius: var(--radius);
+  /* A small cut: it also clips the app's own corners */
+  clip-path: var(--corners-sm);
+}
+
+.frames iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  /* Matches pages that declare no colour scheme (ttyd), so the dark background shows through while they load, not white */
+  color-scheme: normal;
+}
+
+.frames iframe.inactive { visibility: hidden; }
+
+.app-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--bg);
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app-loading::after {
+  content: "_";
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Title with a chromatic glitch (--title-glitch): plays once on load and on hover */
+h1 {
+  position: relative;
+  margin: 0;
+  font: 700 clamp(1.5rem, 3vw, 1.9rem)/1.05 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: var(--glow-title);
+}
+
+h1::first-letter { color: var(--accent); }
+
+h1::before,
+h1::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+h1::before { color: var(--accent-2); text-shadow: none; }
+h1::after { color: var(--accent); text-shadow: none; }
+
+h1::before,
+h1::after { animation: var(--title-glitch); }
+
+/* A new animation name is what makes it replay on hover (no effect once --title-glitch is none: 0 s long) */
+h1:hover::before,
+h1:hover::after { animation-name: glitch-again; }
+
+h1::after { animation-direction: reverse; }
+
+@keyframes glitch {
+  0% { opacity: 0.9; clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
+  20% { clip-path: inset(60% 0 15% 0); transform: translate(4px, 0); }
+  40% { clip-path: inset(30% 0 45% 0); transform: translate(-3px, 1px); }
+  60% { clip-path: inset(80% 0 5% 0); transform: translate(3px, -1px); }
+  80% { clip-path: inset(5% 0 85% 0); transform: translate(-2px, 0); }
+  100% { opacity: 0; clip-path: inset(50% 0 50% 0); transform: none; }
+}
+
+@keyframes glitch-again {
+  0% { opacity: 0.9; clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
+  20% { clip-path: inset(60% 0 15% 0); transform: translate(4px, 0); }
+  40% { clip-path: inset(30% 0 45% 0); transform: translate(-3px, 1px); }
+  60% { clip-path: inset(80% 0 5% 0); transform: translate(3px, -1px); }
+  80% { clip-path: inset(5% 0 85% 0); transform: translate(-2px, 0); }
+  100% { opacity: 0; clip-path: inset(50% 0 50% 0); transform: none; }
+}
+
+#clock {
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--glow-text);
+}
+
+h2 {
+  margin: 36px 0 12px;
+  font: 700 0.85rem/1.2 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  text-shadow: var(--glow-heading);
+}
+
+h2::before {
+  content: "// ";
+  content: "// " / "";
+  color: var(--muted);
+  text-shadow: none;
+}
+
+/* Search as a command prompt */
+.search {
+  position: relative;
+  margin-top: 28px;
+}
+
+.search::before {
+  content: ">";
+  content: ">" / "";
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  color: var(--accent-2);
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  padding: 14px 18px 14px 44px;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--text);
+  caret-color: var(--accent-2);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  clip-path: var(--corners-search);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.keys-view :is(input, textarea)::placeholder { color: var(--muted); } /* the browser's grey is under 4.5:1 */
+
+.search input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--glow-search);
+}
+
+/* Panels: cut corners, a neon edge fading cyan to magenta */
+.stat,
+.tile,
+.device,
+.key-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--edge) border-box;
+  border-radius: var(--radius);
+  clip-path: var(--corners);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.stat { padding: 14px 18px 16px; }
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.label span + span {
+  color: var(--accent);
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--glow-text);
+}
+
+/* Segmented meter: dim empty blocks; the beam runs cyan to magenta across the whole
+   track and is revealed up to the value (app.js sets the clip), so colour shows the level */
+.meter {
+  height: 10px;
+  margin-top: 10px;
+  background: var(--meter-track);
+  filter: var(--glow-meter);
+}
+
+.meter > div {
+  height: 100%;
+  clip-path: inset(0 100% 0 0);
+  background: var(--meter-fill);
+  -webkit-mask: var(--meter-mask);
+  mask: var(--meter-mask);
+  transition: clip-path 0.5s ease;
+}
+
+.meter.hot { filter: var(--glow-meter-hot); }
+.meter.hot > div { background: var(--meter-fill-hot); }
+
+.detail {
+  min-height: 1.4em;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.big {
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--glow-readout);
+}
+
+.status {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#stats-status { color: var(--warn); }
+
+/* Home's Electricity card (energy.js) and Health's System card: the whole card is a link (to the Energy page, to
+   Updates), through a layer the link stretches over it. Edit layout takes the href away (settings.js), and with it the layer, so the card's controls
+   work. Hover lifts it like an app tile, in every theme. Focus and hover give it a tile's focus edge, at a panel's
+   own weight (:where) so a theme's panel rules still win, and focus a ring, which only a panel with cut corners
+   clips away. The reading never splits or touches the name: if both can't fit (Steampunk's wide capitals), it
+   takes a line of its own. */
+.stat:has(> .card-link) { position: relative; transition: translate 0.15s; }
+.stat:has(> .card-link[href]:hover) { translate: 0 -2px; }
+[data-id="power"] .label { flex-wrap: wrap; column-gap: 8px; }
+#power-value { margin-left: auto; white-space: nowrap; }
+a.card-link { display: block; color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.card-link:not([href]) { color: var(--muted); } /* Edit layout: not a link for now */
+.card-link[href]::after { content: ""; position: absolute; inset: 0; }
+.card-link:focus-visible { outline: none; }
+.stat:where(:has(> .card-link[href]:is(:hover, :focus-visible))) {
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--edge-focus) border-box;
+}
+.stat:has(> .card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The card grows into the Energy page and back: app.js adds the class while the transition runs. Both keep their
+   own size, from the top left, while the panel grows or shrinks round them: no stretched text. */
+.energy-transition :is(.stat[data-id="power"], #energy-view) { view-transition-name: energy; }
+::view-transition-group(energy) { overflow: clip; }
+::view-transition-old(energy),
+::view-transition-new(energy) { width: 100%; height: 100%; object-fit: none; object-position: left top; }
+/* One picture at a time: what goes, goes quickly, and what comes waits for it, so text never lies over text. The bar
+   is the same on both pages: a group of its own, so it stays put. */
+.energy-transition .bar { view-transition-name: energy-bar; }
+.energy-transition::view-transition-old(root),
+::view-transition-old(energy) { animation-duration: 0.12s; }
+.energy-transition::view-transition-new(root),
+::view-transition-new(energy) { animation-delay: 0.08s; animation-duration: 0.17s; }
+
+.status:empty { display: none; }
+
+/* App tiles */
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The glow sits on the list item: a filter on the clipped tile itself would be cut off */
+.apps li { transition: filter 0.15s; }
+.apps li:hover,
+.apps li:focus-within { filter: var(--glow-tile); }
+
+.tile {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-content: center;
+  align-items: center;
+  column-gap: 14px;
+  height: 100%;
+  padding: 14px 18px;
+  color: inherit;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.tile:hover { translate: 0 -2px; }
+
+.tile:focus-visible {
+  outline: none;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--edge-focus) border-box;
+}
+
+.icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font: 700 1.1rem/1 var(--display);
+  border-radius: var(--radius);
+  clip-path: var(--corners-sm);
+  text-shadow: var(--glow-icon);
+}
+
+.icon img {
+  width: 24px;
+  height: 24px;
+}
+
+.name {
+  font: 700 0.95rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.desc {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Tailnet */
+.summary {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.notes {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.notes:empty { display: none; }
+
+.notes li::before {
+  content: "> ";
+  content: "> " / "";
+  color: var(--accent);
+}
+
+.notes li.warn,
+.notes li.warn::before { color: var(--warn); }
+
+.devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device { padding: 12px 18px 14px; }
+
+.device-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.device.online .dot {
+  background: var(--accent);
+  box-shadow: 0 0 var(--glow-dot) var(--accent);
+}
+
+.device-name {
+  font: 700 0.9rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.device:not(.online) .device-name { color: var(--muted); }
+
+.tag {
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 60%, transparent);
+  color: var(--accent-2);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.device-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.device-warn {
+  margin-top: 6px;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+/* Health (system/health-status/): status dots on app tiles and containers. Never colour alone:
+   tiles add a word when not green, containers show Docker's status text. */
+.led {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.led.ok { background: var(--ok); box-shadow: 0 0 var(--glow-dot) var(--ok); }
+.led.warn { background: var(--warn); box-shadow: 0 0 var(--glow-dot) var(--warn); }
+.led.bad { background: var(--bad); box-shadow: 0 0 var(--glow-dot) var(--bad); }
+
+.name .led {
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.tile-health {
+  grid-column: 2;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+.summary.warn,
+#health-status,
+#energy-status { color: var(--warn); }
+
+.devices.containers { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+/* Two columns on a phone: smaller names so "vaultwarden" doesn't break mid-word. */
+@media (max-width: 480px) {
+  .containers .device { padding: 12px; }
+  .containers .device-name { font-size: 0.72rem; letter-spacing: 0; }
+}
+
+.checks { margin-top: 12px; }
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+}
+
+.facts dt { color: var(--muted); }
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts dd.warn { color: var(--warn); }
+
+/* Keys page (keys.js) */
+.keys-view {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px max(16px, 4vw) 56px;
+}
+
+.keys-form {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+  margin-top: 16px;
+}
+
+.keys-form label,
+.keys-form legend {
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.keys-form p b {
+  font-weight: 400;
+  color: var(--warn);
+}
+
+.keys-form fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.keys-form.editor { max-width: 900px; }
+
+.keys-view input:not([type="checkbox"]),
+.keys-view textarea {
+  width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.keys-view textarea { resize: vertical; }
+
+.keys-view input:focus-visible,
+.keys-view textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--glow-input);
+}
+
+/* A native checkbox shows no border or glow: it gets a ring */
+.keys-view input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.keys-search { margin: 16px 0 14px; }
+
+.key-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-card { padding: 14px 18px 16px; }
+
+.key-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.key-title {
+  font: 700 0.95rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.key-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.key-label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.key-value {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.key-actions {
+  display: flex;
+  gap: 6px;
+  align-self: center;
+}
+
+.key-notes {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ed-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.ed-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ed-secret {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ed-secret input { accent-color: var(--accent-2); }
+
+@media (max-width: 600px) {
+  .ed-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ed-row .ed-value { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.chip.small {
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+
+.chip.danger {
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+  color: var(--warn);
+}
+
+.chip.danger:focus-visible {
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+/* Zomboid page (zomboid.js). Layout, forms and inputs come from the Keys page's rules (.keys-view). */
+.keys-view select {
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.keys-view select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.zomboid-view h3 {
+  margin: 0 0 10px;
+  font: 700 0.8rem/1.2 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.zb-part {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.zb-alert {
+  margin: 10px 0;
+  color: var(--warn);
+}
+
+.zb-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+}
+
+.zb-inline label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.zomboid-view .zb-inline input { flex: 1 1 180px; width: auto; }
+
+.app-actions.wrap { flex-wrap: wrap; margin-top: 12px; }
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.zb-log {
+  max-height: 50vh;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.8125rem/1.45 var(--mono);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.zb-log:empty::before {
+  content: "Nothing yet.";
+  color: var(--muted);
+}
+
+.zb-log:focus-visible { outline: 1px solid var(--accent); }
+
+.zb-reply {
+  max-height: 30vh;
+  margin-top: 10px;
+  border-left: 3px solid var(--accent-2);
+}
+
+.zb-online {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zb-name {
+  margin-right: auto;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.zb-none { color: var(--muted); }
+
+.zb-filter { margin: 4px 0 10px; }
+
+.zb-settings { margin-bottom: 12px; }
+
+.zb-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 4px 14px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.zb-key { overflow-wrap: anywhere; }
+
+.zb-setting input[type="checkbox"] {
+  justify-self: start;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent-2);
+}
+
+.zb-help {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Messages stay in sight at the bottom of the screen: the page is long */
+.zb-status {
+  position: sticky;
+  bottom: 0;
+  margin: 16px 0 0;
+  padding: 8px 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  white-space: pre-line;
+}
+
+@media (max-width: 600px) {
+  .zb-setting { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Layout settings (settings.js). Hidden items stay in the page, last in their list, and show only while editing. */
+body:not(.editing) [data-off] { display: none !important; }
+
+/* Edit layout: the bar and its links grow to show every link with its controls, and scroll away with the page;
+   the edit bar (Done, Cancel) stays in sight instead. No scroll anchoring: the page would jump under a drag. */
+body.editing { overflow-anchor: none; }
+.editing .bar { position: relative; }
+.editing #nav { flex-wrap: wrap; overflow: visible; }
+
+.edit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: -16px calc(-1 * max(16px, 4vw)) 0;
+  padding: 10px max(16px, 4vw);
+  background: var(--bar);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+
+.edit-bar p {
+  flex: 1 1 16em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.edit-bar b { font-weight: inherit; color: var(--accent); }
+.edit-bar .app-actions { margin-left: auto; }
+#edit-status { margin: 12px 0 0; color: var(--text); }
+
+/* Each part of Home in a dashed frame, so its controls read as its own and not its first card's */
+.editing #home > [data-id] { outline: 1px dashed var(--line); outline-offset: 6px; }
+
+.edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font: 0.8125rem/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#nav .edit-tools { display: inline-flex; margin: 0 0 0 10px; vertical-align: middle; }
+
+/* Each tile's controls sit closer to it than to the tile above, and a part's closer to its heading */
+.editing .apps { row-gap: 28px; }
+#home > [data-id] > .edit-tools { margin-bottom: 18px; }
+
+/* The drag handle: a .chip.small (the theme's colours and padding), as tall as the buttons, holding four dots */
+.grip {
+  display: inline-grid;
+  place-items: center;
+  align-self: stretch;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.grip::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 7px 7px;
+}
+
+/* A hidden item dims, but not the lists inside a hidden part, whose items keep their own controls and state */
+.editing [data-off] > :not(.edit-tools, .stats:not(.checks), .apps) { opacity: 0.45; }
+/* On a panel of its own: it often sits straight on the page's backdrop (Steampunk's sky) */
+[data-off] > .edit-tools::after { content: "Hidden"; padding: 0 6px; color: var(--warn); background: var(--panel); border-radius: var(--radius); }
+/* Being dragged: outlined (dimmed would look hidden); over a chip's hover style and a part's own frame */
+.editing .dragging,
+.editing #home > .dragging { outline: 2px dashed var(--accent); }
+.editing .dragging { outline-offset: 3px; }
+.editing .tile { height: auto; }
+.editing .search::before { display: none; } /* it centres on the box, which now holds the controls too */
+
+/* Energy page (energy.js): the Zomboid page's parts; past bill periods in a table */
+.energy-table {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-table :is(th, td) {
+  padding: 6px 0 6px 12px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  font-weight: inherit;
+}
+
+.energy-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.energy-table td { white-space: nowrap; }
+.energy-table thead th { border-top: 0; color: var(--muted); font-size: 0.8125rem; }
+.energy-kind { display: block; color: var(--muted); font-size: 0.8125rem; }
+#energy-view .facts + .summary { margin-top: 12px; }
+
+/* Updates page (updates.js): the Zomboid page's parts, with Health's cards for the apps. */
+#updates-view .devices { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); margin-bottom: 12px; }
+#updates-view .tag { flex: none; }
+#up-status { color: var(--warn); }
+#up-progress, #up-summary { margin-top: 10px; }
+#updates-view .devices + .summary { margin-top: 24px; }
+.up-details { margin-bottom: 10px; font-size: 0.9rem; }
+.up-details summary { cursor: pointer; }
+.up-details .notes { margin-top: 8px; }
+
+/* Settings page: the keys-view layout; a checkbox with its words */
+#settings-form p { margin: 0; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent-2);
+}
+
+/* Offline page (offline.html) */
+.offline-chip {
+  margin-left: auto;
+  border-color: var(--warn);
+  color: var(--warn);
+  cursor: default;
+}
+
+.lead {
+  max-width: 60ch;
+  font-size: 1.05rem;
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  max-width: 70ch;
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.steps li::marker { color: var(--accent-2); }
+
+.steps b {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.retry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+code { color: var(--accent); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

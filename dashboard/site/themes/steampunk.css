@@ -1,0 +1,415 @@
+/* STEAMPUNK (id "steampunk"). The contract is at the top of ../style.css.
+   VOICE   the same start page, read off an airship's instrument deck on a bright day: every number plain
+   IDEA    riveted steel-teal plates bound in copper and brass, floating in a painted daylight sky
+   PICTURE cream clouds over a misty city of spires, verdigris domes and terracotta roofs, a rose-gold airship
+           with a blue glass dome, another far off in the haze; readings in brass-ringed glass tubes, copper
+           rising to bright brass, window-light orange to deep red when hot; a glint runs along the engraved
+           brass title
+   COLOUR  a soft blue sky behind deep petrol plates, ivory text, rose-gold copper lead (--accent), verdigris
+           for headings and marks (--accent-2), brass for highlights and focus, window-light orange for
+           warnings, deep red for faults
+   TYPE    Playfair Display SC (Victorian small capitals) for the title, headings and names; Libre Baskerville
+           (a book face) for the rest; the system monospace for the Zomboid console. Both SIL OFL 1.1, latin
+           only, fonts/OFL-steampunk-*.txt. The drawings are data: SVGs made for this file.
+   SKY     Text never sits on the sky itself: the bar, headings and loose lines on the start page have a plate
+           of their own, and Keys, Zomboid and the offline page sit on one large plate. */
+
+@font-face {
+  font-family: "Playfair Display SC";
+  src: url("../fonts/steampunk-playfair-display-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("../fonts/steampunk-libre-baskerville-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html[data-theme="steampunk"] {
+  /* Colours (contrast on --bg / --panel: text 14.9 / 11.6, muted 9.8 / 7.7, copper 7.9 / 6.2, verdigris 9.3 / 7.3,
+     brass 10.2 / 8.0, warn 9.3 / 7.3, ok 10.5 / 8.2; deep red 4.1 / 3.3 and line 5.0 / 3.9, both only for dots and
+     borders). The sky is never behind text (SKY above): measured over it, every text keeps 4.5:1 or more. */
+  --bg: #0a1c21; /* deep petrol: behind an app, and under the sky */
+  --panel: #15313a; /* steel-teal plate */
+  --bar: rgb(13 32 38 / 0.9);
+  --line: #a88159; /* dull brass */
+  --text: #f4ecd8; /* ivory */
+  --muted: #b3c6c1; /* sea mist */
+  --accent: #e89b80; /* rose-gold copper */
+  --accent-2: #74cdb5; /* verdigris */
+  --ok: #a6d67f;
+  --warn: #ffab4f; /* window light */
+  --bad: #d9493f; /* deep red, lit */
+  --steampunk-brass: #e8c06c; /* highlights and focus */
+  scrollbar-color: var(--line) var(--bg);
+
+  /* Brass letters standing off the plate; a little warmth on the readings */
+  --glow-title: 0 1px 0 #3b2412, 0 2px 0 #08171c, 0 3px 7px rgb(0 0 0 / 0.6);
+  --glow-heading: none;
+  --glow-text: 0 0 10px rgb(232 155 128 / 0.22);
+  --glow-readout: 0 0 10px rgb(232 155 128 / 0.18);
+  --glow-icon: 0 1px 1px #04121a;
+  --glow-dot: 5px;
+  --glow-tile: drop-shadow(0 0 10px rgb(255 238 196 / 0.75));
+  --glow-meter: none;
+  --glow-meter-hot: drop-shadow(0 0 5px rgb(255 171 79 / 0.45));
+  --glow-input: inset 0 0 0 1px var(--steampunk-brass), inset 0 1px 4px rgb(0 0 0 / 0.7); /* with the brass border: a 2 px ring */
+  --glow-search: var(--glow-input);
+
+  /* One weight of each face (display 700, body 400): never a faux bold */
+  --display: "Playfair Display SC", "Libre Baskerville", Georgia, serif;
+  --body: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-synthesis: none;
+
+  /* The sky is the fixed layer behind the content (body::before), so it stays put on phones too: a rose-gold
+     airship over a misty city along the bottom, a far one in the haze, clouds, sunlight from the top right, a soft
+     blue deepening upwards. The ships are layers of their own, so they never repeat with the city. */
+  --bg-layers: none;
+  --steampunk-city: clamp(170px, 30vh, 320px);
+  --backdrop:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 232 116'%3E%3Cdefs%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop offset='.05' stop-color='%23f8d6c0'/%3E%3Cstop offset='.45' stop-color='%23dc9a7c'/%3E%3Cstop offset='1' stop-color='%238b513c'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.3' r='.8'%3E%3Cstop stop-color='%23e6f5ff'/%3E%3Cstop offset='.35' stop-color='%2386c0e6'/%3E%3Cstop offset='1' stop-color='%232f5f8c'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M180 38L222 14L218 44ZM180 62L222 86L218 56Z' fill='%23b06e52' stroke='%23e8c06c' stroke-width='1.5'/%3E%3Cpath d='M70 74L82 96M150 74L140 96' stroke='%235a3a2c' stroke-width='2'/%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z' fill='url(%23e)'/%3E%3Cg clip-path='url(%23c)' fill='none' stroke='%23e8c06c' stroke-opacity='.75' stroke-width='2'%3E%3Cpath d='M54 10v80M92 10v80M130 10v80M166 10v80'/%3E%3Cpath d='M0 51H230' stroke-width='3'/%3E%3C/g%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z' fill='none' stroke='%236e3f2e' stroke-width='1.5'/%3E%3Cpath d='M70 28A26 17 0 0 1 122 28Z' fill='url(%23g)' stroke='%23e8c06c' stroke-width='2'/%3E%3Cpath d='M80 23Q90 14 102 15' stroke='%23fff' stroke-opacity='.85' stroke-width='2' fill='none'/%3E%3Cpath d='M64 94H164L156 110H76Z' fill='%237c4734' stroke='%23e8c06c' stroke-width='1.5'/%3E%3Cpath fill='%23ffc677' d='M86 99h5v5h-5ZM98 99h5v5h-5ZM110 99h5v5h-5ZM122 99h5v5h-5ZM134 99h5v5h-5Z'/%3E%3Cpath d='M206 50H220' stroke='%23e8c06c' stroke-width='3'/%3E%3Cellipse cx='224' cy='50' rx='4' ry='22' fill='%23e8c06c' fill-opacity='.8'/%3E%3Ccircle cx='222' cy='50' r='3' fill='%237c4734'/%3E%3C/svg%3E") right clamp(22px, 1.6vw, 48px) bottom calc(var(--steampunk-city) * 0.82) / clamp(130px, 13vw, 230px) auto no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 360' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='h' x2='0' y2='1'%3E%3Cstop offset='.35' stop-color='%23e4ecf1' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23e4ecf1' stop-opacity='.75'/%3E%3C/linearGradient%3E%3Cfilter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='%23c3d2de' d='M133.5 250.7h15.1v109.3h-15.1ZM132.5 251.2L141.1 160.6L149.6 251.2ZM33.5 251.3h15v108.7h-15ZM32.5 251.8L41 159L49.5 251.8ZM32.9 242.7h13.3v117.3h-13.3ZM31.9 243.2L39.6 180.5L47.2 243.2ZM138.6 247.2h12.8v112.8h-12.8ZM137.6 247.7L144.9 144.1L152.3 247.7ZM72.9 249.7h11.8v110.3h-11.8ZM71.9 250.2L78.8 141.7L85.7 250.2ZM129.8 233.5h13.4v126.5h-13.4ZM128.8 234L136.4 180.8L144.1 234ZM-5 250h170v110h-170ZM401.7 239.8h13.2v120.2h-13.2ZM400.7 240.3L408.3 137.1L415.9 240.3ZM320 239.1h10.4v120.9h-10.4ZM319 239.6L325.2 189.1L331.4 239.6ZM383.2 241.8h9.6v118.2h-9.6ZM382.2 242.3L388 142.6L393.8 242.3ZM297.5 238.1h15.5v121.9h-15.5ZM296.5 238.6L305.2 120.4L314 238.6ZM275 250h170v110h-170ZM649.5 234.6h9.2v125.4h-9.2ZM648.5 235.1L654.1 175.4L659.7 235.1ZM575 232.4h11v127.6h-11ZM574 232.9L580.5 121.3L587.1 232.9ZM704.1 233.3h10.5v126.7h-10.5ZM703.1 233.8L709.3 150L715.6 233.8ZM628 245.6h14v114.4h-14ZM627 246.1L634.9 178.2L642.9 246.1ZM615.5 239.5h13.7v120.5h-13.7ZM614.5 240L622.4 188.6L630.3 240ZM555 250h170v110h-170ZM872.7 237.9h14.3v122.1h-14.3ZM871.7 238.4L879.9 179.3L888 238.4ZM974.6 236.3h9.4v123.7h-9.4ZM973.6 236.8L979.3 136.4L985 236.8ZM883.6 249.6h12.1v110.4h-12.1ZM882.6 250.1L889.7 188.3L896.7 250.1ZM872.5 242.1h13.5v117.9h-13.5ZM871.5 242.6L879.2 173.4L887 242.6ZM1000.6 251.3h10.9v108.7h-10.9ZM999.6 251.8L1006.1 174.4L1012.5 251.8ZM886.6 241.5h15.2v118.5h-15.2ZM885.6 242L894.2 115.1L902.8 242ZM845 250h170v110h-170ZM1157 242.6h9.3v117.4h-9.3ZM1156 243.1L1161.6 192.2L1167.2 243.1ZM1259.5 241.3h13.3v118.7h-13.3ZM1258.5 241.8L1266.2 185.1L1273.8 241.8ZM1230.5 232.4h10.5v127.6h-10.5ZM1229.5 232.9L1235.7 149.7L1241.9 232.9ZM1125 250h170v110h-170ZM1513.1 252h9.9v108h-9.9ZM1512.1 252.5L1518 190.3L1524 252.5ZM1519.1 239.5h11.7v120.5h-11.7ZM1518.1 240L1524.9 169.4L1531.8 240ZM1533.8 235.8h13.3v124.2h-13.3ZM1532.8 236.3L1540.4 129.7L1548.1 236.3ZM1528 241.3h12.9v118.7h-12.9ZM1527 241.8L1534.5 148.4L1541.9 241.8ZM1432.1 234.6h9.5v125.4h-9.5ZM1431.1 235.1L1436.9 139L1442.7 235.1ZM1536 241.4h10.8v118.6h-10.8ZM1535 241.9L1541.4 154L1547.8 241.9ZM1415 250h170v110h-170ZM1741.3 249.3h11.1v110.7h-11.1ZM1740.3 249.8L1746.8 193.6L1753.4 249.8ZM1798.9 252.5h10.6v107.5h-10.6ZM1797.9 253L1804.2 147.7L1810.5 253ZM1852.6 236.9h11v123.1h-11ZM1851.6 237.4L1858.1 185.9L1864.6 237.4ZM1781.9 233.5h10.9v126.5h-10.9ZM1780.9 234L1787.3 168.1L1793.7 234ZM1800.8 235.2h11.6v124.8h-11.6ZM1799.8 235.7L1806.6 153.1L1813.4 235.7ZM1862.1 247.8h15.2v112.2h-15.2ZM1861.1 248.3L1869.7 136.1L1878.3 248.3ZM1705 250h170v110h-170ZM2123.5 243.4h13.1v116.6h-13.1ZM2122.5 243.9L2130.1 161.7L2137.7 243.9ZM1990 246.4h11.2v113.6h-11.2ZM1989 246.9L1995.6 190.1L2002.2 246.9ZM2031.7 235.3h9.5v124.7h-9.5ZM2030.7 235.8L2036.4 179.3L2042.1 235.8ZM2040.2 233.1h12.2v126.9h-12.2ZM2039.2 233.6L2046.3 99.3L2053.3 233.6ZM1975 250h170v110h-170ZM2392.3 240.4h14.6v119.6h-14.6ZM2391.3 240.9L2399.5 129.3L2407.8 240.9ZM2385.7 242h15.3v118h-15.3ZM2384.7 242.5L2393.3 121.4L2402 242.5ZM2340.9 247h15v113h-15ZM2339.9 247.5L2348.4 163.1L2357 247.5ZM2346.3 233.9h13.1v126.1h-13.1ZM2345.3 234.4L2352.9 126.9L2360.4 234.4ZM2245 250h170v110h-170ZM0 360V262L0 262.9L40 261.6L80 259.7L120 255.7L160 259.8L200 258L240 256.3L280 261.1L320 252L360 260L400 251.4L440 258.2L480 256.8L520 253.8L560 259.4L600 257L640 258.4L680 262L720 254.1L760 251.1L800 254.6L840 259.1L880 253.4L920 253L960 261.9L1000 258.9L1040 256.3L1080 261.7L1120 254.9L1160 259L1200 253.4L1240 256.2L1280 260.7L1320 262L1360 261.6L1400 255.6L1440 258L1480 254.8L1520 252.6L1560 257L1600 261L1640 261.2L1680 259.5L1720 262.4L1760 254.3L1800 253L1840 256.4L1880 254.3L1920 253.6L1960 256L2000 258.5L2040 256.9L2080 254.8L2120 261.1L2160 262.8L2200 256.4L2240 251.9L2280 251.4L2320 261.5L2360 251.5L2400 259.5V360Z'/%3E%3Crect width='2400' height='360' fill='url(%23h)'/%3E%3Cpath fill='%23a5b8c8' d='M250 160h34v125h-34ZM249 160.5L267 50.5L285 160.5ZM248 160.5L250.5 134.5L253 160.5ZM281 160.5L283.5 134.5L286 160.5ZM316 160h34v125h-34ZM315 160.5L333 50.5L351 160.5ZM314 160.5L316.5 134.5L319 160.5ZM347 160.5L349.5 134.5L352 160.5ZM282 200h40v85h-40ZM280 200.5L302 158.5L324 200.5ZM220 232h165v53h-165ZM700 228h74v60h-74ZM735 180h8v20h-8ZM733 181L739 159L745 181ZM860 150h30v135h-30ZM856 146h38v8h-38ZM854 146.5L875 92.5L896 146.5ZM872 98h6v14h-6ZM930 236h90v50h-90ZM1130 185h22v100h-22ZM1129 185.5L1141 97.5L1153 185.5ZM1170 209h16v76h-16ZM1169 209.5L1178 145.5L1187 209.5ZM1196 195h20v90h-20ZM1195 195.5L1206 115.5L1217 195.5ZM1105 246h120v40h-120ZM1500 140h36v145h-36ZM1497 140.5L1518 78.5L1539 140.5ZM1460 222h120v63h-120ZM1610 221h18v64h-18ZM1609 221.5L1619 171.5L1629 221.5ZM1880 175h26v110h-26ZM1879 175.5L1893 79.5L1907 175.5ZM1878 175.5L1880.5 155.5L1883 175.5ZM1903 175.5L1905.5 155.5L1908 175.5ZM1840 240h110v45h-110ZM2010 215h16v70h-16ZM2009 215.5L2018 157.5L2027 215.5ZM2240 167h28v118h-28ZM2239 167.5L2254 67.5L2269 167.5ZM2238 167.5L2240.5 145.5L2243 167.5ZM2265 167.5L2267.5 145.5L2270 167.5ZM2200 238h120v47h-120ZM0 258h2400v102h-2400ZM10 244.6h50v19.4h-50ZM8 245.1L35 208.7L62 245.1ZM54.9 242.3h42v21.7h-42ZM52.9 242.8L75.9 221.1L98.9 242.8ZM126.3 246.3h50v17.7h-50ZM124.3 246.8L151.3 221.8L178.3 246.8ZM172.4 241.3h34v22.7h-34ZM170.4 241.8L189.4 219L208.4 241.8ZM230.6 229h50v35h-50ZM228.6 229.5L255.6 195L282.6 229.5ZM283.7 245.9h58v18.1h-58ZM281.7 246.4L312.7 205.8L343.7 246.4ZM370.5 247.7h34v16.3h-34ZM368.5 248.2L387.5 229.7L406.5 248.2ZM414.4 242.6h42v21.4h-42ZM412.4 243.1L435.4 212.5L458.4 243.1ZM492 242.1h34v21.9h-34ZM490 242.6L509 216.7L528 242.6ZM537.9 241.1h58v22.9h-58ZM535.9 241.6L566.9 202.8L597.9 241.6ZM631.8 238.8h58v25.2h-58ZM629.8 239.3L660.8 200L691.8 239.3ZM706.9 240.9h50v23.1h-50ZM704.9 241.4L731.9 207.5L758.9 241.4ZM760.3 246.9h34v17.1h-34ZM758.3 247.4L777.3 221.4L796.3 247.4ZM833.4 239.1h50v24.9h-50ZM831.4 239.6L858.4 203.3L885.4 239.6ZM892.1 243.6h34v20.4h-34ZM890.1 244.1L909.1 227.9L928.1 244.1ZM940.4 233.6h58v30.4h-58ZM938.4 234.1L969.4 198.1L1000.4 234.1ZM993.7 241.7h34v22.3h-34ZM991.7 242.2L1010.7 226.5L1029.7 242.2ZM1046.3 240.7h42v23.3h-42ZM1044.3 241.2L1067.3 207.6L1090.3 241.2ZM1123.7 229.3h58v34.7h-58ZM1121.7 229.8L1152.7 193.7L1183.7 229.8ZM1219.3 233.8h34v30.2h-34ZM1217.3 234.3L1236.3 213.8L1255.3 234.3ZM1273 239.5h42v24.5h-42ZM1271 240L1294 208.7L1317 240ZM1334.8 235.9h50v28.1h-50ZM1332.8 236.4L1359.8 197.2L1386.8 236.4ZM1418.8 244.7h42v19.3h-42ZM1416.8 245.2L1439.8 224.2L1462.8 245.2ZM1479.9 238.2h50v25.8h-50ZM1477.9 238.7L1504.9 212.7L1531.9 238.7ZM1548.5 237.5h34v26.5h-34ZM1546.5 238L1565.5 222.3L1584.5 238ZM1621.1 238.9h58v25.1h-58ZM1619.1 239.4L1650.1 193.3L1681.1 239.4ZM1678.7 235.4h34v28.6h-34ZM1676.7 235.9L1695.7 219.8L1714.7 235.9ZM1731.5 229.9h58v34.1h-58ZM1729.5 230.4L1760.5 188.1L1791.5 230.4ZM1802.1 240.6h42v23.4h-42ZM1800.1 241.1L1823.1 220.4L1846.1 241.1ZM1858.1 239.4h58v24.6h-58ZM1856.1 239.9L1887.1 211.6L1918.1 239.9ZM1929.4 229.8h34v34.2h-34ZM1927.4 230.3L1946.4 213.5L1965.4 230.3ZM1993.2 251.1h34v12.9h-34ZM1991.2 251.6L2010.2 234.5L2029.2 251.6ZM2021.7 244.3h50v19.7h-50ZM2019.7 244.8L2046.7 216.1L2073.7 244.8ZM2094.3 240h34v24h-34ZM2092.3 240.5L2111.3 218.3L2130.3 240.5ZM2161.4 234.8h50v29.2h-50ZM2159.4 235.3L2186.4 200.5L2213.4 235.3ZM2245.9 243h34v21h-34ZM2243.9 243.5L2262.9 223.3L2281.9 243.5ZM2298.2 239.1h42v24.9h-42ZM2296.2 239.6L2319.2 208L2342.2 239.6ZM2358.8 239.3h42v24.7h-42ZM2356.8 239.8L2379.8 208.4L2402.8 239.8Z'/%3E%3Cpath fill='%2393b4b2' d='M701 229A36 37.8 0 0 1 773 229ZM953 237C947.5 217.2 971.7 210.6 975 190.8C978.3 210.6 1002.5 217.2 997 237ZM1490 223A30 28.5 0 0 1 1550 223Z'/%3E%3Crect y='150' width='2400' height='210' fill='url(%23h)'/%3E%3Cpath fill='%238499ae' d='M0 314h2400v50h-2400ZM-20 296.9h48v21.1h-48ZM-23 297.4L4 261.3L31 297.4ZM32.4 297.2h48v20.8h-48ZM29.4 297.7L56.4 260.7L83.4 297.7ZM65 273.2h6v20.2h-6ZM90.6 293.5h56v24.5h-56ZM90.6 284.5h56v9.5h-56ZM97.6 275.5h42v9.5h-42ZM104.6 266.6h28v9.5h-28ZM111.6 257.6h14v9.5h-14ZM154.2 297.6h48v20.4h-48ZM151.2 298.1L178.2 262.1L205.2 298.1ZM186.8 273.6h6v20.2h-6ZM207.2 273.5h22v44.5h-22ZM204.2 274L218.2 241L232.2 274ZM238.8 284.3h48v33.7h-48ZM235.8 284.8L262.8 258.1L289.8 284.8ZM299.5 298.8h64v19.2h-64ZM375.2 281.6h56v36.4h-56ZM375.2 272.6h56v9.5h-56ZM382.2 263.7h42v9.5h-42ZM389.2 254.7h28v9.5h-28ZM396.2 245.8h14v9.5h-14ZM444.5 300.3h64v17.7h-64ZM488.1 268.3h6v26.9h-6ZM511.5 301.7h56v16.3h-56ZM508.5 302.2L539.5 259.6L570.5 302.2ZM549.6 273.7h6v23.5h-6ZM577.8 255.7h18v62.3h-18ZM574.8 256.2L586.8 229.2L598.8 256.2ZM596.1 284.4h40v33.6h-40ZM593.1 284.9L604.1 268.4H628.1L639.1 284.9ZM644.9 289.5h64v28.5h-64ZM688.4 257.5h6v26.9h-6ZM712.8 285.6h40v32.4h-40ZM709.8 286.1L732.8 256L755.8 286.1ZM740 265.6h6v16.8h-6ZM765.1 285.1h56v32.9h-56ZM762.1 285.6L793.1 249.1L824.1 285.6ZM825.9 299.8h64v18.2h-64ZM825.9 289.5h64v10.7h-64ZM833.9 279.3h48v10.7h-48ZM841.9 269.1h32v10.7h-32ZM849.9 258.8h16v10.7h-16ZM902.5 296.9h40v21.1h-40ZM899.5 297.4L922.5 268.7L945.5 297.4ZM929.7 276.9h6v16.8h-6ZM950.5 267.4h18v50.6h-18ZM947.5 267.9L959.5 240.9L971.5 267.9ZM979.2 299.5h40v18.5h-40ZM1006.4 279.5h6v16.8h-6ZM1029.8 301.8h64v16.2h-64ZM1098.6 280.7h64v37.3h-64ZM1098.6 270.5h64v10.7h-64ZM1106.6 260.2h48v10.7h-48ZM1114.6 250h32v10.7h-32ZM1122.6 239.8h16v10.7h-16ZM1171.5 289.9h40v28.1h-40ZM1168.5 290.4L1191.5 258.9L1214.5 290.4ZM1198.7 269.9h6v16.8h-6ZM1216.9 283.2h48v34.8h-48ZM1213.9 283.7L1240.9 250.1L1267.9 283.7ZM1249.6 259.2h6v20.2h-6ZM1268.9 262.8h22v55.2h-22ZM1265.9 263.3L1279.9 230.3L1293.9 263.3ZM1294.7 287.4h56v30.6h-56ZM1291.7 287.9L1305.9 271.4H1339.5L1353.7 287.9ZM1361.5 288.1h40v29.9h-40ZM1358.5 288.6L1381.5 259.7L1404.5 288.6ZM1388.7 268.1h6v16.8h-6ZM1407.1 300.4h56v17.6h-56ZM1404.1 300.9L1435.1 264.1L1466.1 300.9ZM1445.1 272.4h6v23.5h-6ZM1466.5 281.4h40v36.6h-40ZM1463.5 281.9L1486.5 255.2L1509.5 281.9ZM1514.9 300.9h40v17.1h-40ZM1514.9 294.5h40v6.9h-40ZM1519.9 288.1h30v6.9h-30ZM1524.9 281.7h20v6.9h-20ZM1529.9 275.3h10v6.9h-10ZM1567 290.4h56v27.6h-56ZM1626.7 268h18v50h-18ZM1623.7 268.5L1635.7 241.5L1647.7 268.5ZM1654.9 291.4h48v26.6h-48ZM1651.9 291.9L1678.9 261.8L1705.9 291.9ZM1706.8 288.1h48v29.9h-48ZM1703.8 288.6L1716.4 272.1H1745.2L1757.8 288.6ZM1758.3 282.7h48v35.3h-48ZM1758.3 275h48v8.2h-48ZM1764.3 267.3h36v8.2h-36ZM1770.3 259.6h24v8.2h-24ZM1776.3 251.9h12v8.2h-12ZM1810.1 301.4h64v16.6h-64ZM1853.6 269.4h6v26.9h-6ZM1886.8 289.9h48v28.1h-48ZM1883.8 290.4L1910.8 259.5L1937.8 290.4ZM1919.5 265.9h6v20.2h-6ZM1939.7 257.6h18v60.4h-18ZM1969.2 292.2h48v25.8h-48ZM1966.2 292.7L1978.8 276.2H2007.6L2020.2 292.7ZM2019.3 287.6h48v30.4h-48ZM2016.3 288.1L2043.3 257.8L2070.3 288.1ZM2080.2 287.6h64v30.4h-64ZM2077.2 288.1L2112.2 245.5L2147.2 288.1ZM2123.7 255.6h6v26.9h-6ZM2150.2 284.1h64v33.9h-64ZM2147.2 284.6L2182.2 236.2L2217.2 284.6ZM2193.7 252.1h6v26.9h-6ZM2227 286.7h40v31.3h-40ZM2227 280.3h40v6.9h-40ZM2232 273.9h30v6.9h-30ZM2237 267.5h20v6.9h-20ZM2242 261.1h10v6.9h-10ZM2271.6 297.2h48v20.8h-48ZM2268.6 297.7L2295.6 267.4L2322.6 297.7ZM2325.7 266.4h22v51.6h-22ZM2322.7 266.9L2336.7 233.9L2350.7 266.9ZM2350.8 300.1h48v17.9h-48ZM2347.8 300.6L2374.8 274L2401.8 300.6ZM1960 250h110v70h-110ZM2008 193h14v18h-14ZM2012 186L2015 168L2018 186ZM560 270h64v50h-64ZM589 236h12v12h-12Z'/%3E%3Cpath fill='%23c3876b' d='M296.5 299.3L312.3 282.8H350.7L366.5 299.3ZM441.5 300.8L476.5 259.3L511.5 300.8ZM641.9 290L676.9 245.4L711.9 290ZM976.2 300L999.2 275.6L1022.2 300ZM1564 290.9L1595 253.9L1626 290.9ZM1807.1 301.9L1842.1 263.1L1877.1 301.9ZM1936.7 258.1L1948.7 231.1L1960.7 258.1Z'/%3E%3Cpath fill='%23b99272' d='M1026.8 302.3L1042.6 285.8H1081L1096.8 302.3Z'/%3E%3Cpath stroke='%236b6f78' stroke-width='2' fill='none' d='M446.5 307.7H506.5M447.5 302.3L463.7 307.7M505.5 302.3L489.3 307.7M646.9 301.5H706.9M647.9 291.5L664.1 301.5M705.9 291.5L689.7 301.5M981.2 307.3H1017.2M982.2 301.5L991.2 307.3M1016.2 301.5L1007.2 307.3M1569 302H1621M1570 292.4L1583.8 302M1620 292.4L1606.2 302M1812.1 308.4H1872.1M1813.1 303.4L1829.3 308.4M1871.1 303.4L1854.9 308.4'/%3E%3Cpath fill='%2378a69e' d='M1969 251A46 43.7 0 0 1 2061 251ZM2006 194A9 9 0 0 1 2024 194ZM564 271A28 25.2 0 0 1 620 271Z'/%3E%3Cpath fill='%23ffc677' d='M389.2 301.6h3.5v5h-3.5ZM409.9 301.6h3.5v5h-3.5ZM779.1 303.2h3.5v5h-3.5ZM799.8 303.2h3.5v5h-3.5ZM1308.7 304.2h3.5v5h-3.5ZM1329.4 304.2h3.5v5h-3.5ZM1718.8 304.5h3.5v5h-3.5ZM1736.5 304.5h3.5v5h-3.5ZM1770.3 302.1h3.5v5h-3.5ZM1788 302.1h3.5v5h-3.5ZM1898.8 305.3h3.5v5h-3.5ZM1916.6 305.3h3.5v5h-3.5Z'/%3E%3Cg fill='%23f4f6f6' fill-opacity='.7' filter='url(%23s)'%3E%3Cellipse cx='2012' cy='165' rx='16' ry='10'/%3E%3Cellipse cx='2026' cy='147' rx='22' ry='12'/%3E%3Cellipse cx='2042' cy='127' rx='28' ry='13'/%3E%3Cellipse cx='867' cy='88' rx='10' ry='6'/%3E%3Cellipse cx='876' cy='72' rx='15' ry='8'/%3E%3Cellipse cx='595' cy='225' rx='10' ry='6'/%3E%3Cellipse cx='603' cy='210' rx='14' ry='7'/%3E%3C/g%3E%3C/svg%3E") center bottom / auto var(--steampunk-city) repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 232 116'%3E%3Cdefs%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop offset='.05' stop-color='%23f8d6c0'/%3E%3Cstop offset='.45' stop-color='%23dc9a7c'/%3E%3Cstop offset='1' stop-color='%238b513c'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.3' r='.8'%3E%3Cstop stop-color='%23e6f5ff'/%3E%3Cstop offset='.35' stop-color='%2386c0e6'/%3E%3Cstop offset='1' stop-color='%232f5f8c'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg opacity='0.5'%3E%3Cpath d='M180 38L222 14L218 44ZM180 62L222 86L218 56Z' fill='%23b06e52' stroke='%23e8c06c' stroke-width='1.5'/%3E%3Cpath d='M70 74L82 96M150 74L140 96' stroke='%235a3a2c' stroke-width='2'/%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z' fill='url(%23e)'/%3E%3Cg clip-path='url(%23c)' fill='none' stroke='%23e8c06c' stroke-opacity='.75' stroke-width='2'%3E%3Cpath d='M54 10v80M92 10v80M130 10v80M166 10v80'/%3E%3Cpath d='M0 51H230' stroke-width='3'/%3E%3C/g%3E%3Cpath d='M14 50C30 20 150 14 196 34L206 44L206 56L196 66C150 86 30 80 14 50Z' fill='none' stroke='%236e3f2e' stroke-width='1.5'/%3E%3Cpath d='M70 28A26 17 0 0 1 122 28Z' fill='url(%23g)' stroke='%23e8c06c' stroke-width='2'/%3E%3Cpath d='M80 23Q90 14 102 15' stroke='%23fff' stroke-opacity='.85' stroke-width='2' fill='none'/%3E%3Cpath d='M64 94H164L156 110H76Z' fill='%237c4734' stroke='%23e8c06c' stroke-width='1.5'/%3E%3Cpath fill='%23ffc677' d='M86 99h5v5h-5ZM98 99h5v5h-5ZM110 99h5v5h-5ZM122 99h5v5h-5ZM134 99h5v5h-5Z'/%3E%3Cpath d='M206 50H220' stroke='%23e8c06c' stroke-width='3'/%3E%3Cellipse cx='224' cy='50' rx='4' ry='22' fill='%23e8c06c' fill-opacity='.8'/%3E%3Ccircle cx='222' cy='50' r='3' fill='%237c4734'/%3E%3C/g%3E%3C/svg%3E") left 8% top 30% / clamp(54px, 5vw, 84px) auto no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c0' gradientUnits='userSpaceOnUse' x1='0' y1='30' x2='0' y2='350'%3E%3Cstop offset='0.1' stop-color='%23f6f1e6'/%3E%3Cstop offset='0.5' stop-color='%23d9dde0'/%3E%3Cstop offset='0.85' stop-color='%23a9bbcd'/%3E%3Cstop offset='1' stop-color='%2397adc5'/%3E%3C/linearGradient%3E%3ClinearGradient id='h0' gradientUnits='userSpaceOnUse' x1='0' y1='30' x2='0' y2='350'%3E%3Cstop offset='0.1' stop-color='%23fffbf0'/%3E%3Cstop offset='0.55' stop-color='%23f2f0ea'/%3E%3Cstop offset='0.9' stop-color='%23c8d3de'/%3E%3C/linearGradient%3E%3ClinearGradient id='c1' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='290'%3E%3Cstop offset='0.1' stop-color='%23f6f1e6'/%3E%3Cstop offset='0.5' stop-color='%23d9dde0'/%3E%3Cstop offset='0.85' stop-color='%23a9bbcd'/%3E%3Cstop offset='1' stop-color='%2397adc5'/%3E%3C/linearGradient%3E%3ClinearGradient id='h1' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='290'%3E%3Cstop offset='0.1' stop-color='%23fffbf0'/%3E%3Cstop offset='0.55' stop-color='%23f2f0ea'/%3E%3Cstop offset='0.9' stop-color='%23c8d3de'/%3E%3C/linearGradient%3E%3ClinearGradient id='c2' gradientUnits='userSpaceOnUse' x1='0' y1='320' x2='0' y2='560'%3E%3Cstop offset='0.1' stop-color='%23f6f1e6'/%3E%3Cstop offset='0.5' stop-color='%23d9dde0'/%3E%3Cstop offset='0.85' stop-color='%23a9bbcd'/%3E%3Cstop offset='1' stop-color='%2397adc5'/%3E%3C/linearGradient%3E%3ClinearGradient id='h2' gradientUnits='userSpaceOnUse' x1='0' y1='320' x2='0' y2='560'%3E%3Cstop offset='0.1' stop-color='%23fffbf0'/%3E%3Cstop offset='0.55' stop-color='%23f2f0ea'/%3E%3Cstop offset='0.9' stop-color='%23c8d3de'/%3E%3C/linearGradient%3E%3ClinearGradient id='c3' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='720'%3E%3Cstop offset='0.1' stop-color='%23f6f1e6'/%3E%3Cstop offset='0.5' stop-color='%23d9dde0'/%3E%3Cstop offset='0.85' stop-color='%23a9bbcd'/%3E%3Cstop offset='1' stop-color='%2397adc5'/%3E%3C/linearGradient%3E%3ClinearGradient id='h3' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='720'%3E%3Cstop offset='0.1' stop-color='%23fffbf0'/%3E%3Cstop offset='0.55' stop-color='%23f2f0ea'/%3E%3Cstop offset='0.9' stop-color='%23c8d3de'/%3E%3C/linearGradient%3E%3ClinearGradient id='c4' gradientUnits='userSpaceOnUse' x1='0' y1='480' x2='0' y2='710'%3E%3Cstop offset='0.1' stop-color='%23f6f1e6'/%3E%3Cstop offset='0.5' stop-color='%23d9dde0'/%3E%3Cstop offset='0.85' stop-color='%23a9bbcd'/%3E%3Cstop offset='1' stop-color='%2397adc5'/%3E%3C/linearGradient%3E%3ClinearGradient id='h4' gradientUnits='userSpaceOnUse' x1='0' y1='480' x2='0' y2='710'%3E%3Cstop offset='0.1' stop-color='%23fffbf0'/%3E%3Cstop offset='0.55' stop-color='%23f2f0ea'/%3E%3Cstop offset='0.9' stop-color='%23c8d3de'/%3E%3C/linearGradient%3E%3Cfilter id='p' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='36' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='1'/%3E%3C/filter%3E%3Cfilter id='l' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='9'/%3E%3C/filter%3E%3Cfilter id='t' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='2' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cfilter id='w' x='-20%25' y='-200%25' width='140%25' height='500%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .06' numOctaves='2' seed='9'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='28' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23w)' fill='%23fbf7ee' fill-opacity='.6'%3E%3Cellipse cx='420' cy='400' rx='250' ry='9'/%3E%3Cellipse cx='470' cy='418' rx='150' ry='5'/%3E%3Cellipse cx='1180' cy='360' rx='280' ry='8'/%3E%3Cellipse cx='1240' cy='378' rx='170' ry='5'/%3E%3Cellipse cx='300' cy='525' rx='170' ry='6'/%3E%3Cellipse cx='980' cy='640' rx='320' ry='10'/%3E%3Cellipse cx='1050' cy='660' rx='200' ry='6'/%3E%3Cellipse cx='600' cy='770' rx='400' ry='12'/%3E%3Cellipse cx='700' cy='792' rx='240' ry='6'/%3E%3C/g%3E%3Cg filter='url(%23p)'%3E%3Cg fill='url(%23c0)'%3E%3Ccircle cx='40' cy='260' r='80'/%3E%3Ccircle cx='150' cy='210' r='100'/%3E%3Ccircle cx='260' cy='150' r='110'/%3E%3Ccircle cx='380' cy='120' r='125'/%3E%3Ccircle cx='500' cy='165' r='100'/%3E%3Ccircle cx='600' cy='215' r='75'/%3E%3Ccircle cx='680' cy='250' r='45'/%3E%3Ccircle cx='330' cy='250' r='95'/%3E%3Ccircle cx='190' cy='300' r='70'/%3E%3Ccircle cx='460' cy='270' r='70'/%3E%3Ccircle cx='560' cy='290' r='45'/%3E%3Ccircle cx='90' cy='320' r='50'/%3E%3Cpath d='M40 260L260 150L380 120L500 165L680 250L560 290L90 320Z'/%3E%3C/g%3E%3Cg fill='url(%23h0)' filter='url(%23t)'%3E%3Ccircle cx='368' cy='99' r='105'/%3E%3Ccircle cx='249' cy='131' r='92'/%3E%3Ccircle cx='490' cy='148' r='84'/%3E%3Ccircle cx='140' cy='193' r='84'/%3E%3Ccircle cx='592' cy='202' r='63'/%3E%3Ccircle cx='676' cy='242' r='38'/%3E%3Ccircle cx='320' cy='234' r='80'/%3E%3Ccircle cx='32' cy='246' r='67'/%3E%3Ccircle cx='453' cy='258' r='59'/%3E%3Ccircle cx='556' cy='282' r='38'/%3E%3Ccircle cx='183' cy='288' r='59'/%3E%3Ccircle cx='85' cy='312' r='42'/%3E%3C/g%3E%3Cg fill='url(%23c1)'%3E%3Ccircle cx='990' cy='170' r='55'/%3E%3Ccircle cx='1080' cy='130' r='85'/%3E%3Ccircle cx='1190' cy='90' r='105'/%3E%3Ccircle cx='1320' cy='60' r='115'/%3E%3Ccircle cx='1450' cy='100' r='100'/%3E%3Ccircle cx='1560' cy='160' r='85'/%3E%3Ccircle cx='1640' cy='210' r='60'/%3E%3Ccircle cx='1260' cy='190' r='85'/%3E%3Ccircle cx='1390' cy='205' r='70'/%3E%3Ccircle cx='1130' cy='210' r='55'/%3E%3Ccircle cx='1500' cy='235' r='50'/%3E%3Cpath d='M990 170L1080 130L1190 90L1320 60L1450 100L1560 160L1640 210L1500 235L1130 210Z'/%3E%3C/g%3E%3Cg fill='url(%23h1)' filter='url(%23t)'%3E%3Ccircle cx='1308' cy='40' r='97'/%3E%3Ccircle cx='1180' cy='72' r='88'/%3E%3Ccircle cx='1440' cy='83' r='84'/%3E%3Ccircle cx='1072' cy='116' r='71'/%3E%3Ccircle cx='1552' cy='146' r='71'/%3E%3Ccircle cx='984' cy='161' r='46'/%3E%3Ccircle cx='1252' cy='176' r='71'/%3E%3Ccircle cx='1383' cy='193' r='59'/%3E%3Ccircle cx='1634' cy='200' r='50'/%3E%3Ccircle cx='1124' cy='201' r='46'/%3E%3Ccircle cx='1495' cy='226' r='42'/%3E%3C/g%3E%3Cg fill='url(%23c2)'%3E%3Ccircle cx='600' cy='480' r='40'/%3E%3Ccircle cx='680' cy='450' r='60'/%3E%3Ccircle cx='780' cy='420' r='80'/%3E%3Ccircle cx='890' cy='400' r='90'/%3E%3Ccircle cx='1000' cy='430' r='70'/%3E%3Ccircle cx='1080' cy='470' r='48'/%3E%3Ccircle cx='1140' cy='495' r='28'/%3E%3Ccircle cx='840' cy='485' r='65'/%3E%3Ccircle cx='960' cy='495' r='55'/%3E%3Ccircle cx='720' cy='500' r='40'/%3E%3Cpath d='M600 480L680 450L780 420L890 400L1000 430L1140 495L720 500Z'/%3E%3C/g%3E%3Cg fill='url(%23h2)' filter='url(%23t)'%3E%3Ccircle cx='881' cy='385' r='76'/%3E%3Ccircle cx='772' cy='406' r='67'/%3E%3Ccircle cx='993' cy='418' r='59'/%3E%3Ccircle cx='674' cy='440' r='50'/%3E%3Ccircle cx='1075' cy='462' r='40'/%3E%3Ccircle cx='596' cy='473' r='34'/%3E%3Ccircle cx='834' cy='474' r='55'/%3E%3Ccircle cx='1137' cy='490' r='24'/%3E%3Ccircle cx='954' cy='486' r='46'/%3E%3Ccircle cx='716' cy='493' r='34'/%3E%3C/g%3E%3Cg fill='url(%23c3)'%3E%3Ccircle cx='30' cy='650' r='50'/%3E%3Ccircle cx='120' cy='610' r='70'/%3E%3Ccircle cx='230' cy='600' r='75'/%3E%3Ccircle cx='330' cy='640' r='55'/%3E%3Ccircle cx='410' cy='675' r='35'/%3E%3Ccircle cx='180' cy='680' r='50'/%3E%3Cpath d='M30 650L120 610L230 600L330 640L410 675L180 680Z'/%3E%3C/g%3E%3Cg fill='url(%23h3)' filter='url(%23t)'%3E%3Ccircle cx='222' cy='587' r='63'/%3E%3Ccircle cx='113' cy='598' r='59'/%3E%3Ccircle cx='324' cy='631' r='46'/%3E%3Ccircle cx='25' cy='642' r='42'/%3E%3Ccircle cx='406' cy='669' r='29'/%3E%3Ccircle cx='175' cy='672' r='42'/%3E%3C/g%3E%3Cg fill='url(%23c4)'%3E%3Ccircle cx='1220' cy='640' r='45'/%3E%3Ccircle cx='1300' cy='600' r='70'/%3E%3Ccircle cx='1410' cy='570' r='85'/%3E%3Ccircle cx='1520' cy='600' r='70'/%3E%3Ccircle cx='1610' cy='640' r='55'/%3E%3Ccircle cx='1380' cy='650' r='55'/%3E%3Ccircle cx='1480' cy='665' r='45'/%3E%3Cpath d='M1220 640L1300 600L1410 570L1520 600L1610 640L1480 665Z'/%3E%3C/g%3E%3Cg fill='url(%23h4)' filter='url(%23t)'%3E%3Ccircle cx='1402' cy='556' r='71'/%3E%3Ccircle cx='1293' cy='588' r='59'/%3E%3Ccircle cx='1513' cy='588' r='59'/%3E%3Ccircle cx='1216' cy='632' r='38'/%3E%3Ccircle cx='1604' cy='631' r='46'/%3E%3Ccircle cx='1374' cy='641' r='46'/%3E%3Ccircle cx='1476' cy='657' r='38'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center top / cover no-repeat,
+    radial-gradient(70% 55% at 88% -4%, rgb(255 246 222 / 0.6), transparent 70%),
+    linear-gradient(#5b8dbe, #87b0d6 38%, #b9d1e4 68%, #dde6ec 90%);
+  --overlay: none;
+
+  /* Square plates */
+  --corners: none;
+  --corners-sm: none;
+  --corners-search: none;
+  --radius: 3px;
+
+  /* Under the riveted frame (border-image below) */
+  --edge: linear-gradient(#24170e, #24170e);
+  --edge-focus: var(--edge);
+  --edge-frame: linear-gradient(135deg, #f4c6a8, #c27c57 25%, #8c5035 50%, #c27c57 75%, var(--steampunk-brass));
+
+  /* Glass tubes (.meter below): copper rising to bright brass, window light to deep red when hot, a sheen on top */
+  --steampunk-sheen: linear-gradient(rgb(255 248 230 / 0.35), transparent 45%, rgb(0 0 0 / 0.25));
+  --meter-track: linear-gradient(#061418, #10282f);
+  --meter-mask: none;
+  --meter-fill: var(--steampunk-sheen), linear-gradient(90deg, #9b5a3c, #d68767 30%, var(--accent) 55%, var(--steampunk-brass) 82%, #f8e2a2);
+  --meter-fill-hot: var(--steampunk-sheen), linear-gradient(90deg, var(--warn), var(--bad));
+
+  --title-glitch: none;
+}
+
+html[data-theme="steampunk"] ::selection {
+  background: rgb(232 192 108 / 0.4);
+  color: #fff;
+}
+
+/* Title: an engraved brass plate. h1::after is a copy of the text filled with brass; a glint runs along it every 8 s. */
+html[data-theme="steampunk"] h1 {
+  font-size: clamp(1.6rem, 3.1vw, 2rem);
+  letter-spacing: 0.05em;
+  color: #cf9468; /* under the brass copy; readable on its own if background-clip: text is missing */
+}
+
+html[data-theme="steampunk"] h1::after {
+  opacity: 1;
+  color: transparent;
+  background:
+    linear-gradient(100deg, transparent 42%, rgb(255 251 236 / 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(#fbe7b0, var(--steampunk-brass) 44%, #a5693d 54%, #e2a07c 76%, #f6d7a0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: steampunk-glint 8s ease-in-out 1s infinite;
+}
+
+/* Left to right; it rests off to the right, which is also where it stays with reduced motion */
+@keyframes steampunk-glint {
+  0% { background-position: 100% 0, 0 0; }
+  22%, 100% { background-position: 0 0, 0 0; }
+}
+
+/* The longest date ("Wednesday 30 September") stays on one line on a 360 px phone */
+html[data-theme="steampunk"] #clock {
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+
+/* The bar: smoked steel over the sky, a copper rule and a darker brass one under it */
+html[data-theme="steampunk"] .bar {
+  border-bottom-color: #c98b66;
+  box-shadow: 0 2px 0 #0a1a1f, 0 3px 0 #8a6a3f, 0 10px 22px -10px rgb(10 30 45 / 0.7);
+}
+
+/* Section headings: a riveted nameplate holding a cog and the name */
+html[data-theme="steampunk"] h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 20px 6px 18px;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: none; /* the face's own small capitals */
+  border: 1px solid #c98b66;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 7px 50%, #f1cf8a 0 1px, #b5813f 2px, #2b1b10 2.6px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 7px) 50%, #f1cf8a 0 1px, #b5813f 2px, #2b1b10 2.6px, transparent 3.2px),
+    linear-gradient(#1b3a44, #10262d);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 4px 10px -4px rgb(16 40 60 / 0.6);
+}
+
+html[data-theme="steampunk"] h2::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23f6dc96'/%3E%3Cstop offset='.5' stop-color='%23d9a74a'/%3E%3Cstop offset='1' stop-color='%238f6428'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23b)' fill-rule='evenodd' d='M20.5 10.1L23.4 10.4L23.4 13.6L20.5 13.9L19.3 16.7L21.2 18.9L18.9 21.2L16.7 19.3L13.9 20.5L13.6 23.4L10.4 23.4L10.1 20.5L7.3 19.3L5.1 21.2L2.8 18.9L4.7 16.7L3.5 13.9L0.6 13.6L0.6 10.4L3.5 10.1L4.7 7.3L2.8 5.1L5.1 2.8L7.3 4.7L10.1 3.5L10.4 0.6L13.6 0.6L13.9 3.5L16.7 4.7L18.9 2.8L21.2 5.1L19.3 7.3ZM15.3 12.0a3.3 3.3 0 1 0 -6.6 0a3.3 3.3 0 1 0 6.6 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-theme="steampunk"] .app-head h2 { flex: 0 1 auto; }
+
+html[data-theme="steampunk"] .keys-view > .summary { margin-top: 12px; } /* clear of the nameplate */
+
+/* An app's title bar: Cyberpunk's size, so it stays one row on a 320 px phone */
+html[data-theme="steampunk"] .app-view h2 {
+  gap: 7px;
+  padding: 3px 14px 4px 13px;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+}
+
+html[data-theme="steampunk"] .app-view h2::before { width: 14px; height: 14px; }
+
+/* Under 360 px: no rivets and tighter buttons, so the title and both buttons still share a row */
+@media (max-width: 359px) {
+  html[data-theme="steampunk"] .app-view h2 {
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    background: linear-gradient(#1b3a44, #10262d);
+  }
+
+  html[data-theme="steampunk"] .app-view .chip {
+    padding-inline: 7px;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+}
+
+html[data-theme="steampunk"] .zomboid-view h3 {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+/* Lines that would sit on the sky get a slim plate: on the start page one at a time */
+html[data-theme="steampunk"] #home :is(.summary, .notes, .status):not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+  background: rgb(12 31 37 / 0.92);
+  box-shadow: 0 3px 8px -4px rgb(16 40 60 / 0.5);
+}
+
+/* Keys, Zomboid and the offline page: one large riveted plate */
+html[data-theme="steampunk"] :is(.keys-view, main:not(#home)) {
+  margin-block: 18px;
+  border: 1px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='c' x2='1' y2='1'%3E%3Cstop stop-color='%23f4c6a8'/%3E%3Cstop offset='.5' stop-color='%23c27c57'/%3E%3Cstop offset='1' stop-color='%238c5035'/%3E%3C/linearGradient%3E%3CradialGradient id='r' cx='.35' cy='.32' r='.7'%3E%3Cstop stop-color='%23fff4d2'/%3E%3Cstop offset='.4' stop-color='%23e2b264'/%3E%3Cstop offset='1' stop-color='%236f4a22'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M.5.5h23v23H.5z' stroke='%2324170e'/%3E%3Cpath d='M2 2h20v20H2z' stroke='url(%23c)' stroke-width='2'/%3E%3Cpath d='M3.5 3.5h17v17h-17z' stroke='%23e8c06c' stroke-opacity='.5'/%3E%3Ccircle cx='5' cy='5' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='5' cy='19' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='19' cy='5' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='19' cy='19' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3C/svg%3E") 8 / 8px;
+  background: rgb(12 31 37 / 0.94);
+  box-shadow: 0 12px 30px -12px rgb(10 30 45 / 0.6);
+}
+
+/* Panels: steel-teal in a copper frame, a domed rivet in each corner (9-slice border image), floating a little */
+html[data-theme="steampunk"] :is(.stat, .tile, .device, .key-card) {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='c' x2='1' y2='1'%3E%3Cstop stop-color='%23f4c6a8'/%3E%3Cstop offset='.5' stop-color='%23c27c57'/%3E%3Cstop offset='1' stop-color='%238c5035'/%3E%3C/linearGradient%3E%3CradialGradient id='r' cx='.35' cy='.32' r='.7'%3E%3Cstop stop-color='%23fff4d2'/%3E%3Cstop offset='.4' stop-color='%23e2b264'/%3E%3Cstop offset='1' stop-color='%236f4a22'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M.5.5h23v23H.5z' stroke='%2324170e'/%3E%3Cpath d='M2 2h20v20H2z' stroke='url(%23c)' stroke-width='2'/%3E%3Cpath d='M3.5 3.5h17v17h-17z' stroke='%23e8c06c' stroke-opacity='.5'/%3E%3Ccircle cx='5' cy='5' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='5' cy='19' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='19' cy='5' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3Ccircle cx='19' cy='19' r='2.3' fill='url(%23r)' stroke='%232b1b10' stroke-width='.6'/%3E%3C/svg%3E") 8 / 8px;
+  box-shadow: inset 0 0 26px rgb(2 14 18 / 0.45), 0 8px 16px -8px rgb(16 40 60 / 0.55);
+}
+
+/* On the large plate the cards sit a shade lighter */
+html[data-theme="steampunk"] .keys-view .key-card { --panel: #183641; }
+
+html[data-theme="steampunk"] :is(.name, .device-name, .key-title) { letter-spacing: 0.05em; }
+
+/* App and entry names in the face's small capitals; device and container names stay in full capitals, as ids */
+html[data-theme="steampunk"] :is(.name, .key-title) { text-transform: none; }
+
+/* "vaultwarden" stays whole in the narrowest container card (a phone has its own size in style.css) */
+@media (min-width: 481px) {
+  html[data-theme="steampunk"] .containers .device-name {
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* App icons: a porthole, blue glass in a brass rim */
+html[data-theme="steampunk"] .icon {
+  border: 2px solid;
+  border-color: #f3d48e #a8703f #7d4f2b #dba45e;
+  border-radius: 50%;
+  background:
+    radial-gradient(46% 20% at 50% 12%, rgb(200 236 250 / 0.42), transparent), /* the dome's reflection, above the letter */
+    radial-gradient(circle at 50% 58%, #1f4f66, #0c2734 72%);
+  box-shadow: 0 0 0 1px #24170e, inset 0 0 0 1px #071820;
+  color: var(--text);
+}
+
+/* Glass tubes in a brass ring, with a mark every tenth */
+html[data-theme="steampunk"] .meter {
+  position: relative;
+  height: 14px;
+  padding: 2px;
+  border: 1px solid #c9a15e;
+  border-radius: 7px;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.8), 0 0 0 1px #24170e;
+}
+
+html[data-theme="steampunk"] .meter > div { border-radius: 5px; }
+
+html[data-theme="steampunk"] .meter::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  background:
+    linear-gradient(rgb(230 248 255 / 0.14), transparent 50%),
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(6 20 24 / 0.6) calc(10% - 1px) 10%);
+  pointer-events: none;
+}
+
+/* Lamps: every status dot sits in a small brass bezel */
+html[data-theme="steampunk"] :is(.dot, .led) {
+  outline: 1px solid #a07a48;
+  outline-offset: 1px;
+}
+
+/* An offline device: an unlit lamp, so it doesn't rely on colour */
+html[data-theme="steampunk"] .device:not(.online) .dot {
+  background: #071418;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+html[data-theme="steampunk"] .tag { border-radius: 2px; }
+
+/* Controls: steel buttons with a copper edge, brass on hover; the current page is a polished copper plate */
+html[data-theme="steampunk"] .chip {
+  letter-spacing: 0.02em; /* Libre Baskerville's capitals run wide: this and the padding keep the nav on Cyberpunk's rows */
+  border-color: var(--line);
+  background: linear-gradient(#1b3a44, #10262d);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+html[data-theme="steampunk"] #nav .chip { padding-inline: 10px; }
+
+html[data-theme="steampunk"] .chip:is(:hover, :focus-visible) { border-color: var(--steampunk-brass); }
+
+html[data-theme="steampunk"] .chip[aria-current="page"] {
+  color: #1d110b;
+  border-color: #f9d9c4;
+  background: linear-gradient(#f9d4bd, #eaa585 50%, #cc8462);
+  text-shadow: 0 1px 0 rgb(255 236 222 / 0.5);
+}
+
+/* Focus is brass everywhere: border plus an inner line, a 2 px ring (an outline would be cut off by the nav) */
+html[data-theme="steampunk"] .chip:focus-visible { box-shadow: inset 0 0 0 1px var(--steampunk-brass); }
+
+html[data-theme="steampunk"] .chip[aria-current="page"]:focus-visible { box-shadow: inset 0 0 0 1px var(--steampunk-brass), inset 0 0 0 2px #1d110b; } /* a dark line inside: brass alone barely shows on copper */
+
+html[data-theme="steampunk"] :is(.chip.danger, .offline-chip) { border-color: color-mix(in srgb, var(--warn) 70%, transparent); }
+
+html[data-theme="steampunk"] .chip.danger:not(:disabled):hover {
+  border-color: var(--warn);
+  background: linear-gradient(#4a1f17, #2c120d);
+}
+
+html[data-theme="steampunk"] .chip.danger:focus-visible {
+  border-color: var(--steampunk-brass);
+  box-shadow: inset 0 0 0 1px var(--steampunk-brass);
+}
+
+html[data-theme="steampunk"] .chip:disabled { filter: grayscale(0.7); }
+
+html[data-theme="steampunk"] :is(#theme, select) option { background: var(--panel); }
+
+/* A focused tile: a brass ring between two dark ones, so it shows on the plate and on the sky alike */
+html[data-theme="steampunk"] .tile:focus-visible {
+  outline: 2px solid var(--steampunk-brass);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #071418, 0 0 0 6px #071418;
+}
+
+html[data-theme="steampunk"] .zb-log:focus-visible { outline: 2px solid var(--steampunk-brass); }
+
+html[data-theme="steampunk"] input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--steampunk-brass);
+  outline-offset: 2px;
+}
+
+/* Inputs: a sunken slot, copper on the left */
+html[data-theme="steampunk"] :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
+  border-color: var(--line);
+  border-left-color: var(--accent);
+  background: #091a1f;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.7);
+}
+
+html[data-theme="steampunk"] .search input { box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.7), 0 8px 16px -8px rgb(16 40 60 / 0.55); }
+
+/* After the rules above: same weight, so focus wins */
+html[data-theme="steampunk"] :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select):focus-visible {
+  border-color: var(--steampunk-brass);
+  box-shadow: var(--glow-input);
+}
+
+html[data-theme="steampunk"] .search::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23f6dc96'/%3E%3Cstop offset='.5' stop-color='%23d9a74a'/%3E%3Cstop offset='1' stop-color='%238f6428'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23b)' fill-rule='evenodd' d='M20.5 10.1L23.4 10.4L23.4 13.6L20.5 13.9L19.3 16.7L21.2 18.9L18.9 21.2L16.7 19.3L13.9 20.5L13.6 23.4L10.4 23.4L10.1 20.5L7.3 19.3L5.1 21.2L2.8 18.9L4.7 16.7L3.5 13.9L0.6 13.6L0.6 10.4L3.5 10.1L4.7 7.3L2.8 5.1L5.1 2.8L7.3 4.7L10.1 3.5L10.4 0.6L13.6 0.6L13.9 3.5L16.7 4.7L18.9 2.8L21.2 5.1L19.3 7.3ZM15.3 12.0a3.3 3.3 0 1 0 -6.6 0a3.3 3.3 0 1 0 6.6 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Notes: a copper rivet head, window light for a warning */
+html[data-theme="steampunk"] .notes li::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 10px 0 2px;
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0e6, var(--accent) 40%, #6e3a22);
+}
+
+html[data-theme="steampunk"] .notes li.warn::before { background: radial-gradient(circle at 35% 30%, #fff0d2, var(--warn) 40%, #7a3d0c); }
+
+html[data-theme="steampunk"] :is(.keys-form fieldset, .zb-part) { border-top: 3px double var(--line); }
+
+html[data-theme="steampunk"] :is(.key-field, .key-notes, .zb-setting) { border-top-color: color-mix(in srgb, var(--line) 50%, transparent); }
+
+/* The console: a dark slate */
+html[data-theme="steampunk"] .zb-log {
+  background: #091a1f;
+  box-shadow: inset 0 1px 6px rgb(0 0 0 / 0.7);
+}
+
+html[data-theme="steampunk"] code { font: 0.9em var(--mono); }
+
+/* App view: a dark rule and a copper one round the frame */
+html[data-theme="steampunk"] .frames { box-shadow: 0 0 0 3px #0a1a1f, 0 0 0 4px #b07a55, 0 12px 26px -12px rgb(10 30 45 / 0.6); }
+
+/* Loading: a turning cog instead of the cursor */
+html[data-theme="steampunk"] .app-loading::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23f6dc96'/%3E%3Cstop offset='.5' stop-color='%23d9a74a'/%3E%3Cstop offset='1' stop-color='%238f6428'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23b)' fill-rule='evenodd' d='M20.5 10.1L23.4 10.4L23.4 13.6L20.5 13.9L19.3 16.7L21.2 18.9L18.9 21.2L16.7 19.3L13.9 20.5L13.6 23.4L10.4 23.4L10.1 20.5L7.3 19.3L5.1 21.2L2.8 18.9L4.7 16.7L3.5 13.9L0.6 13.6L0.6 10.4L3.5 10.1L4.7 7.3L2.8 5.1L5.1 2.8L7.3 4.7L10.1 3.5L10.4 0.6L13.6 0.6L13.9 3.5L16.7 4.7L18.9 2.8L21.2 5.1L19.3 7.3ZM15.3 12.0a3.3 3.3 0 1 0 -6.6 0a3.3 3.3 0 1 0 6.6 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: steampunk-turn 3s linear infinite;
+}
+
+@keyframes steampunk-turn { to { rotate: 1turn; } }

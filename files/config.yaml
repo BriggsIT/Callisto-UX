@@ -1,0 +1,66 @@
+# FileBrowser Quantum 2.1.0 settings (keys checked against its config reference; unknown keys stop
+# it from starting). Read at start: docker compose restart filebrowser after editing.
+http:
+  port: 80                      # the image's health check calls :80/health
+  disableWebDAV: true
+
+server:
+  disableUpdateCheck: true
+  cacheDir: /home/filebrowser/data/cache   # search index, thumbnails; left out of the backups
+  sources:
+    - path: /srv/storage
+      name: storage
+      config:
+        defaultEnabled: true
+        private: true           # no share links
+        # One template for every source (FileBrowser takes it from the first that sets it). Home stays
+        # read-only through readOnly below and the :ro mount in compose.yaml.
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: true
+    - path: /srv/home
+      name: home
+      config:
+        defaultEnabled: true
+        private: true
+        readOnly: true
+        # Out of listings and search only (downloads ignore these): what must stay unreadable is
+        # masked in compose.yaml.
+        rules:
+          - folderStartsWith: "."
+          - fileStartsWith: "."
+          - folderName: secrets
+          - folderPath: /storage   # already the read-write "storage" source
+    - path: /srv/media
+      name: media
+      config:
+        defaultEnabled: true
+        private: true
+        readOnly: true           # and the :ro mount in compose.yaml: rips arrive over the Windows share only
+
+auth:
+  methods:
+    password:
+      enabled: false            # no admin account is created either
+    proxy:
+      enabled: true
+      header: Remote-User       # set by Caddy from Authelia's reply (proxy/Caddyfile)
+
+frontend:
+  name: bserver files
+  disableDefaultLinks: true
+  styling:
+    disableEventThemes: true
+    customCSS: /home/filebrowser/theme/files.css   # the dashboard's theme; it overrides darkBackground and themeColor (Cyberpunk's)
+    darkBackground: "#05070d"
+
+userDefaults:
+  listing:
+    # FileBrowser's default deletes the originals after making or unpacking an archive, and refuses
+    # archives from the read-only home folder until that's switched off.
+    deleteAfterArchive: false
+  ui:
+    themeColor: "#22d3ee"

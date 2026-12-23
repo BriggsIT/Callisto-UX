@@ -1,0 +1,61 @@
+# Stremio, with your own Stremio account. Two containers:
+#   stremio-server  Stremio's official streaming server. No login of its own, so it's reachable from
+#                   Tailscale and the home network only: https://stremio-server.example.com
+#   stremio-web     the open-source Stremio web app, built from its source (web/Dockerfile), behind
+#                   two-factor sign-in at https://stremio.example.com (opens inside the dashboard).
+# First-time setup and why it's laid out like this: README.md in this folder.
+services:
+  stremio-server:
+    image: stremio/server:v4.23.0   # latest release as of Dec 2026
+    container_name: stremio-server
+    restart: unless-stopped
+    # The image runs as root by default; uid 1000 is its "node" user (and myserver), so data/ stays
+    # yours and the server can't write anywhere else that matters.
+    user: "1000:1000"
+    group_add:
+      - ${RENDER_GID:?run the RENDER_GID line in stremio/README.md first}   # the GPU's render node
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      # Settings (server-settings.json) and the cache (stremio-cache/) go here instead of the
+      # image's /root/.stremio-server. The cache size is capped in server-settings.json (README.md).
+      APP_PATH: /data
+      # Answer CORS for any website (the image's documented switch for a self-hosted web app). The
+      # server's own list matches look-alike domains; Caddy instead refuses every browser request
+      # not made by https://stremio.example.com (proxy/Caddyfile), so only the web app gets this.
+      NO_CORS: "1"
+    devices:
+      # Intel Quick Sync, for converting video a browser can't play. The image's jellyfin-ffmpeg 4.4.1
+      # ships Intel's VA-API and QSV drivers; the server tests them each time it starts with no
+      # result saved yet (docker logs stremio-server | grep hls-converter).
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    volumes:
+      - ./data:/data   # create it first (mkdir -p data), or Docker makes it root's and the server can't write
+    # Its own network, shared with Caddy only: the server fetches whatever address it's asked for, so
+    # it must not be able to reach the other containers (proxy/compose.yaml defines this network).
+    networks: [stremio]
+    logging:
+      options:                  # every request is logged with its full address (the add-on's account key included): keep at most 30 MB
+        max-size: 10m
+        max-file: "3"
+
+  stremio-web:
+    build: ./web
+    image: homeserver/stremio-web
+    container_name: stremio-web
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      # The dashboard's theme: index.html links bserver-theme/stremio.css (web/Dockerfile), which imports the
+      # theme's palette from Caddy. Folder mounts, so an edit or a git pull shows up on the next page load, no rebuild.
+      - ./theme:/var/www/stremio-web/build/bserver-theme:ro
+      - ../dashboard/site/fonts:/var/www/stremio-web/build/bserver-fonts:ro
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true
+  stremio:
+    external: true

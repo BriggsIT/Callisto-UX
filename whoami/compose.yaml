@@ -1,0 +1,18 @@
+# Test page: https://test.example.com shows the request Caddy forwarded.
+# Publishes no ports; reached through Caddy on the "proxy" network.
+services:
+  whoami:
+    image: traefik/whoami
+    container_name: whoami
+    restart: unless-stopped
+    # Open to every home and tailnet device without sign-in, on the shared proxy network: no capabilities, nothing
+    # written (a single static binary).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,25 @@
+# Runs the Updates page's jobs (homeserver-update.sh). Started by homeserver-update.path when the updates container
+# leaves a request, and by homeserver-update.timer for the morning check. Installed to /etc/systemd/system/.
+# Abort a run (apt finishes by itself first): sudo systemctl kill --kill-whom=main homeserver-update.service
+[Unit]
+Description=Jobs from the dashboard's Updates page
+Wants=network-online.target
+# After= only, never Requires=, BindsTo= or PartOf= on Docker or Tailscale: apt restarts them, which would stop
+# this halfway through an upgrade.
+After=network-online.target docker.service
+# needrestart restarts services whose libraries an upgrade replaced, and would restart this one halfway through
+# its own job. It skips units with RefuseManualStop=yes, and systemd refuses the restart anyway.
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homeserver-update
+# Makes /var/lib/homeserver-update: the step, results and pending lists health-status reads.
+StateDirectory=homeserver-update
+# No sandboxing: apt writes /usr, /etc and /boot. Like Ubuntu's apt-daily-upgrade.service, a time-out signals
+# only the script (which waits for the command running), never dpkg halfway.
+KillMode=process
+TimeoutStartSec=90min
+TimeoutStopSec=15min
+# After every run, however it ended (even killed): the nightly backup's timer, if the job stopped it, starts again.
+ExecStopPost=-/bin/sh -c 'if [ -e /var/lib/homeserver-update/held ]; then systemctl start restic-backup.timer && rm -f /var/lib/homeserver-update/held; fi'

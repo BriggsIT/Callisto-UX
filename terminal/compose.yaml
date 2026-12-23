@@ -1,0 +1,81 @@
+# Browser terminal: https://term.example.com (shell), https://term.example.com/?arg=claude (Claude).
+# ttyd runs ssh to the host as myserver with a key that can only run session.sh,
+# so the shell is the real server. sudo asks for the password, but myserver is in the docker group,
+# so this shell (and Claude in it) can get root without it.
+# First-time setup (key, known_hosts, .env, authorized_keys): README.md in this folder.
+services:
+  terminal:
+    build: .
+    image: homeserver/terminal
+    container_name: terminal
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./keys:/keys:ro   # SSH key pair, made on the server, gitignored
+      - ./data:/data:ro   # known_hosts: the host's own key, so nothing can impersonate the host
+    command:
+      - ttyd
+      - -W                # writable
+      - -a                # ?arg=claude is appended to the ssh command; session.sh decides
+      - -O                # refuse websockets opened from another site
+      - -d
+      - "3"               # errors and warnings only: ttyd's startup notice prints the credential
+      # Caddy sends this credential. ttyd also hands it to every signed-in browser (/token), so the terminal network,
+      # not the credential, is what keeps other containers out.
+      - -c
+      - ${TTYD_CREDENTIAL:?see terminal/.env.example}
+      # Look (-t: the page's xterm.js options; checked against ttyd 1.7.7, which bundles xterm.js 5.4).
+      # ttyd cuts each value at any further "=" and reads it as JSON when it parses,
+      # so no "=" in values, and fontFamily must not start with a quote.
+      - -t
+      - titleFixed=myserver
+      - -t
+      - disableLeaveAlert=true      # closing the tab only detaches tmux, so no "close terminal?" prompt
+      - -t
+      - disableResizeOverlay=true   # no "80x24" flash each time the dashboard panel resizes
+      - -t
+      - fontSize=15                 # ttyd's default is 13
+      - -t
+      - lineHeight=1.2              # keep above fontFamily: ttyd only refits the rows after a font* option
+      - -t
+      - 'fontFamily=ui-monospace, Cascadia Mono, Consolas, Menlo, monospace'
+      - -t
+      - cursorBlink=true
+      - -t
+      - minimumContrastRatio=4.5    # xterm.js lifts any too-dark text colour to WCAG AA
+      - -t
+      - macOptionClickForcesSelection=true   # tmux has the mouse: Shift-drag copies, Option-drag on a Mac
+      - -t
+      # Dashboard colours (dashboard/site/style.css): bg #05070d, text #e4f6ff, cyan #22d3ee,
+      # magenta #ff2bd6, yellow #fcee0a. Every colour but black is at least 6:1 on the background.
+      - >-
+        theme={"background": "#05070d", "foreground": "#e4f6ff",
+        "cursor": "#22d3ee", "cursorAccent": "#05070d",
+        "selectionBackground": "#22d3ee", "selectionForeground": "#05070d",
+        "selectionInactiveBackground": "#8ea3c4",
+        "black": "#1c2a44", "red": "#ff4d6d", "green": "#3cf07c", "yellow": "#fcee0a",
+        "blue": "#5c8dff", "magenta": "#ff2bd6", "cyan": "#22d3ee", "white": "#c3d3e8",
+        "brightBlack": "#8ea3c4", "brightRed": "#ff8095", "brightGreen": "#86ffb0",
+        "brightYellow": "#fff67a", "brightBlue": "#8fb4ff", "brightMagenta": "#ff7ae6",
+        "brightCyan": "#80ecff", "brightWhite": "#ffffff"}
+      - ssh
+      - -t
+      - -e
+      - none              # no ~ escapes: keystrokes go to the server untouched
+      - -i
+      - /keys/id_ed25519
+      - -o
+      - StrictHostKeyChecking=yes
+      - -o
+      - UserKnownHostsFile=/data/known_hosts
+      - --                # URL args land after this, so ssh can never read them as options
+      - myserver@host.docker.internal
+    networks: [terminal]   # shared with Caddy only (proxy/compose.yaml)
+
+networks:
+  terminal:
+    external: true

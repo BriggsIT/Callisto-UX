@@ -1,0 +1,5 @@
+# The line for /etc/fstab (README.md, Install): the Updates page's request folder, a tmpfs of its own. 64 KB and at
+# most 15 files, so the updates container can't fill the host's /run; owned by uid 2001, which only that container
+# runs as (no account on the host); in /run, so a restart never replays a request; mounted before Docker starts.
+# nofail: as the media line, nothing here may stop the boot (the server is headless: no keyboard or screen to answer a boot prompt).
+tmpfs /run/homeserver-update tmpfs size=64k,nr_inodes=16,mode=0700,uid=2001,gid=2001,nosuid,nodev,noexec,nofail,x-systemd.before=docker.service 0 0

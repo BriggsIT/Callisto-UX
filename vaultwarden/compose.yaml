@@ -1,0 +1,33 @@
+# Password vault at https://vault.example.com. Caddy puts single sign-on in front of
+# /admin only: the app and API have their own login, and the Bitwarden apps call them
+# directly. First-time setup: README.md in this folder.
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5   # latest stable as of Dec 2026
+    container_name: vaultwarden
+    restart: unless-stopped
+    # Root in its image, but no capabilities (it can't sniff or spoof the proxy network): Docker lets it bind :80
+    # anyway, and its data/ is root's own (README.md).
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    env_file: .env                     # SIGNUPS_ALLOWED; ADMIN_TOKEN only if the admin page is ever turned on
+    environment:
+      DOMAIN: https://vault.example.com
+      SHOW_PASSWORD_HINT: "false"      # the default, pinned: with no email server, true shows hints on the login page to anyone
+      # WebSocket notifications need no settings: on by default, on port 80 since 1.29.
+      # Only the dashboard may show the vault in a frame. Added to Vaultwarden's own CSP
+      # frame-ancestors list ('self' and the Bitwarden browser extensions).
+      ALLOWED_IFRAME_ANCESTORS: https://example.com
+      TEMPLATES_FOLDER: /templates     # the dashboard theme: templates/scss/user.vaultwarden.scss.hbs
+    volumes:
+      - ./data:/data                   # database, attachments, keys: must be in the backups
+      - ./templates:/templates:ro      # theme (committed, no secrets); restart the container after editing
+      # The dashboard's fonts, served from the vault's own address because the theme can only use
+      # fonts from there. Anything in /web-vault is served as a static file.
+      - ../dashboard/site/fonts:/web-vault/bserver-fonts:ro
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

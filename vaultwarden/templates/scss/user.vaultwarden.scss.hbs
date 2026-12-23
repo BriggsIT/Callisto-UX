@@ -1,0 +1,295 @@
+/* The dashboard's theme for the web vault (the official "user.vaultwarden.scss.hbs" hook).
+   Vaultwarden adds this to /css/vaultwarden.css, which the web vault's index.html links.
+   Plain CSS on purpose: the file goes through Handlebars and then SCSS. Never write two opening
+   curly braces in a row, not even in a comment: it can stop Vaultwarden starting. An SCSS mistake
+   only drops this theme (log: "Compiling the Vaultwarden SCSS styles failed").
+
+   The colours and fonts come from the palette of the theme picked in the dashboard
+   (dashboard/site/themes/apps/<theme>.css), which Caddy serves at /bserver-palette.css on this address
+   (proxy/Caddyfile). Vaultwarden's SCSS compiler moves the @import to the top of /css/vaultwarden.css,
+   where browsers need it. Vaultwarden builds that file once, so changing a palette needs no restart.
+
+   Checked against Vaultwarden 1.37.5 with web vault v2026.10.1 (vaultwarden/vw_web_builds
+   2470758a): variable names from libs/components/src/tw-theme.css and theme.css, the logo rule
+   from apps/web/src/css/tailwind.css. After a Vaultwarden update, check those still exist.
+
+   Every theme (Light, Dark, System) gets the dashboard theme's palette, dark or light like the dashboard itself
+   (--bserver-scheme). In a light one, the few things the web vault draws only for its own Dark theme (the white
+   logo, card logos, rules, form controls) go back to its Light theme's (the end of this file).
+   Not recoloured: the small decorative tags and avatar colours, which carry their own readable
+   text and background pair in either theme. Body text is at least 4.5:1 on every background here. */
+
+@import url("/bserver-palette.css");
+
+/* Each theme's text face, a little larger here, so text is never smaller than in the vault's Inter (x-height
+   0.546): Share Tech Mono, Titillium Web and Nunito are 0.500, Alegreya 0.469, Libre Baskerville 0.530. These come
+   after the palette's own rules for them, so these are used; each only downloads in its own theme. */
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("/bserver-fonts/share-tech-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 109.2%;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("/bserver-fonts/starship-titillium-web-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 109.2%;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("/bserver-fonts/starship-titillium-web-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 109.2%;
+}
+@font-face {
+  font-family: "Alegreya";
+  src: url("/bserver-fonts/nordic-alegreya.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 116%;
+}
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/bserver-fonts/steampunk-libre-baskerville-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/bserver-fonts/creamy-nunito.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  size-adjust: 109.2%;
+}
+
+/* html.theme_* beats the web vault's own :root and .theme_dark blocks, whatever the load order. */
+html.theme_light,
+html.theme_dark {
+  color-scheme: var(--bserver-scheme, dark); /* dark, as before the light palettes, if the palette is missing */
+
+  /* If the theme's fonts are missing, the web vault's own are used instead. */
+  --font-sans: var(--bserver-body), Inter, "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* --font-mono (passwords, codes) stays the system monospace: clearer 0/O and 1/l/I. */
+
+  /* Text */
+  --color-fg-dark: rgb(var(--bserver-on-accent));
+  --color-fg-contrast: rgb(var(--bserver-on-accent)); /* on solid accent, red, yellow and green buttons */
+  --color-fg-contrast-strong: rgb(var(--bserver-line));
+  --color-fg-heading: rgb(var(--bserver-text));
+  --color-fg-body: rgb(var(--bserver-text));
+  --color-fg-body-subtle: rgb(var(--bserver-muted));
+  --color-fg-inactive: rgb(var(--bserver-inactive));
+  --color-fg-brand-soft: rgb(var(--bserver-accent-dim));
+  --color-fg-brand: rgb(var(--bserver-accent));
+  --color-fg-brand-strong: rgb(var(--bserver-accent-hi));
+  --color-fg-success: rgb(var(--bserver-success));
+  --color-fg-success-strong: rgb(var(--bserver-success-strong));
+  --color-fg-danger: rgb(var(--bserver-danger));
+  --color-fg-danger-strong: rgb(var(--bserver-danger-strong));
+  --color-fg-warning: rgb(var(--bserver-warn));
+  --color-fg-warning-strong: rgb(var(--bserver-warn-strong));
+  --color-fg-sensitive: rgb(var(--bserver-accent-2));
+  --color-fg-accent-primary-soft: rgb(var(--bserver-accent-dim));
+  --color-fg-accent-primary: rgb(var(--bserver-accent));
+  --color-fg-accent-primary-strong: rgb(var(--bserver-accent-strong));
+  --color-fg-accent-secondary-soft: rgb(var(--bserver-accent-2));
+  --color-fg-accent-secondary: rgb(var(--bserver-accent-2));
+  --color-fg-accent-secondary-strong: rgb(var(--bserver-accent-2-strong));
+  --color-fg-accent-tertiary-soft: rgb(var(--bserver-warn-dim));
+  --color-fg-accent-tertiary: rgb(var(--bserver-warn));
+  --color-fg-accent-tertiary-strong: rgb(var(--bserver-warn-pale));
+
+  /* Backgrounds */
+  --color-bg-dark: rgb(var(--bserver-bg));
+  --color-bg-primary: rgb(var(--bserver-panel));
+  --color-bg-secondary: rgb(var(--bserver-raised));
+  --color-bg-tertiary: rgb(var(--bserver-bg));
+  --color-bg-quaternary: rgb(var(--bserver-hover));
+  --color-bg-inactive: rgb(var(--bserver-sunken));
+  --color-bg-contrast-soft: rgb(var(--bserver-text-soft));
+  --color-bg-contrast: rgb(var(--bserver-text));
+  --color-bg-contrast-strong: #ffffff; /* a light palette's: the @supports block after this one */
+  --color-bg-brand-softer: rgb(var(--bserver-accent-softer));
+  --color-bg-brand-soft: rgb(var(--bserver-accent-soft));
+  --color-bg-brand-medium: rgb(var(--bserver-accent-medium));
+  --color-bg-brand: rgb(var(--bserver-accent));
+  --color-bg-brand-strong: rgb(var(--bserver-accent-hi));
+  --color-bg-brand-stronger: rgb(var(--bserver-accent-strong));
+  --color-bg-success-soft: rgb(var(--bserver-success-soft));
+  --color-bg-success-medium: rgb(var(--bserver-success-medium));
+  --color-bg-success: rgb(var(--bserver-success));
+  --color-bg-success-strong: rgb(var(--bserver-success-strong));
+  --color-bg-danger-soft: rgb(var(--bserver-danger-soft));
+  --color-bg-danger-medium: rgb(var(--bserver-danger-medium));
+  --color-bg-danger: rgb(var(--bserver-danger));
+  --color-bg-danger-strong: rgb(var(--bserver-danger-strong));
+  --color-bg-warning-soft: rgb(var(--bserver-warn-soft));
+  --color-bg-warning-medium: rgb(var(--bserver-warn-medium));
+  --color-bg-warning: rgb(var(--bserver-warn));
+  --color-bg-warning-strong: rgb(var(--bserver-warn-strong));
+  --color-bg-accent-primary-soft: rgb(var(--bserver-accent-softer));
+  --color-bg-accent-primary-medium: rgb(var(--bserver-accent-soft));
+  --color-bg-accent-primary: rgb(var(--bserver-accent));
+  --color-bg-accent-primary-strong: rgb(var(--bserver-accent-strong));
+  --color-bg-accent-secondary-soft: rgb(var(--bserver-accent-2-soft));
+  --color-bg-accent-secondary-medium: rgb(var(--bserver-accent-2-medium));
+  --color-bg-accent-secondary: rgb(var(--bserver-accent-2));
+  --color-bg-accent-tertiary-soft: rgb(var(--bserver-warn-soft));
+  --color-bg-accent-tertiary-medium: rgb(var(--bserver-warn-medium));
+  --color-bg-accent-tertiary: rgb(var(--bserver-warn));
+  --color-bg-hover: rgb(var(--bserver-accent) / 0.08);
+  --color-bg-hover-contrast: rgb(var(--bserver-bg) / 0.08);
+  --color-bg-overlay: rgb(var(--bserver-bg) / 0.85);
+
+  /* Borders and focus (accent-2 ring, so focus stands out from the accent controls) */
+  --color-border-muted: rgb(var(--bserver-line-faint));
+  --color-border-light: rgb(var(--bserver-line-soft));
+  --color-border-base: rgb(var(--bserver-line));
+  --color-border-strong: rgb(var(--bserver-edge));
+  --color-border-stronger: rgb(var(--bserver-muted));
+  --color-border-buffer: rgb(var(--bserver-bg));
+  --color-border-brand-soft: rgb(var(--bserver-accent-medium));
+  --color-border-brand: rgb(var(--bserver-accent));
+  --color-border-brand-strong: rgb(var(--bserver-accent-hi));
+  --color-border-success-soft: rgb(var(--bserver-success-medium));
+  --color-border-success: rgb(var(--bserver-success));
+  --color-border-success-strong: rgb(var(--bserver-success-strong));
+  --color-border-danger-soft: rgb(var(--bserver-danger-medium));
+  --color-border-danger: rgb(var(--bserver-danger));
+  --color-border-danger-strong: rgb(var(--bserver-danger-strong));
+  --color-border-warning-soft: rgb(var(--bserver-warn-medium));
+  --color-border-warning: rgb(var(--bserver-warn));
+  --color-border-warning-strong: rgb(var(--bserver-warn-strong));
+  --color-border-accent-primary-soft: rgb(var(--bserver-accent-medium));
+  --color-border-accent-primary: rgb(var(--bserver-accent));
+  --color-border-accent-secondary-soft: rgb(var(--bserver-accent-2-medium));
+  --color-border-accent-secondary: rgb(var(--bserver-accent-2));
+  --color-border-accent-tertiary-soft: rgb(var(--bserver-warn-medium));
+  --color-border-accent-tertiary: rgb(var(--bserver-warn));
+  --color-border-focus: rgb(var(--bserver-accent-2));
+  --color-border-focus-contrast: rgb(var(--bserver-on-accent));
+  --tw-ring-offset-color: rgb(var(--bserver-panel));
+
+  /* Side navigation: both nav styles, plus the admin console (accent-2 for the active item) */
+  --color-nav-border: rgb(var(--bserver-line));
+  --color-nav-fg-body: rgb(var(--bserver-text));
+  --color-nav-fg-heading: rgb(var(--bserver-muted));
+  --color-nav-border-focus: rgb(var(--bserver-accent-2));
+  --color-nav-bg-brand: rgb(var(--bserver-panel));
+  --color-nav-bg-brand-soft: rgb(var(--bserver-accent-soft));
+  --color-nav-bg-brand-hover: rgb(var(--bserver-accent) / 0.1);
+  --color-nav-bg-admin: rgb(var(--bserver-panel));
+  --color-nav-bg-admin-soft: rgb(var(--bserver-accent-2-soft));
+  --color-nav-bg-admin-hover: rgb(var(--bserver-accent-2) / 0.12);
+  --color-nav-fg-primary: rgb(var(--bserver-text));
+  --color-nav-fg-secondary: rgb(var(--bserver-text));
+  --color-nav-bg-primary: rgb(var(--bserver-panel));
+  --color-nav-bg-secondary: rgb(var(--bserver-panel));
+  --color-nav-bg-primary-strong: rgb(var(--bserver-accent-soft));
+  --color-nav-bg-secondary-strong: rgb(var(--bserver-accent-soft));
+  --color-nav-bg-primary-hover: rgb(var(--bserver-accent) / 0.1);
+  --color-nav-bg-secondary-hover: rgb(var(--bserver-accent) / 0.1);
+  --color-nav-bg-primary-hover-strong: rgb(var(--bserver-accent) / 0.22);
+  --color-nav-bg-secondary-hover-strong: rgb(var(--bserver-accent) / 0.22);
+  --color-nav-border-primary: rgb(var(--bserver-line));
+  --color-nav-border-secondary: rgb(var(--bserver-line));
+  --color-nav-border-primary-focus: rgb(var(--bserver-accent-2));
+  --color-nav-border-secondary-focus: rgb(var(--bserver-accent-2));
+
+  /* Older variables, still used by many screens. They must stay "R G B" triplets, which is why the
+     palette is written that way. */
+  --color-transparent-hover: rgb(var(--bserver-accent) / 0.04);
+  --color-shadow: 0 0 0;
+  --color-background: var(--bserver-panel);
+  --color-background-alt: var(--bserver-bg);
+  --color-background-alt2: var(--bserver-panel);
+  --color-background-alt3: var(--bserver-raised);
+  --color-background-alt4: var(--bserver-bg);
+  --color-primary-100: var(--bserver-accent-soft);
+  --color-primary-300: var(--bserver-accent-medium);
+  --color-primary-600: var(--bserver-accent);
+  --color-primary-700: var(--bserver-accent-hi);
+  --color-secondary-100: var(--bserver-line);
+  --color-secondary-300: var(--bserver-line-strong);
+  --color-secondary-500: var(--bserver-edge);
+  --color-secondary-600: var(--bserver-muted);
+  --color-secondary-700: var(--bserver-muted-hi);
+  --color-success-100: var(--bserver-success-soft);
+  --color-success-600: var(--bserver-success);
+  --color-success-700: var(--bserver-success-pale);
+  --color-danger-100: var(--bserver-danger-soft);
+  --color-danger-600: var(--bserver-danger);
+  --color-danger-700: var(--bserver-danger-pale);
+  --color-warning-100: var(--bserver-warn-soft);
+  --color-warning-600: var(--bserver-warn);
+  --color-warning-700: var(--bserver-warn-pale);
+  --color-info-100: var(--bserver-accent-softer);
+  --color-info-600: var(--bserver-accent);
+  --color-info-700: var(--bserver-accent-pale);
+  --color-notification-100: var(--bserver-accent-2-soft);
+  --color-notification-600: var(--bserver-accent-2);
+  --color-text-main: var(--bserver-text);
+  --color-text-muted: var(--bserver-muted);
+  --color-text-contrast: var(--bserver-on-accent);
+  --color-text-alt2: var(--bserver-text);
+  --color-text-code: var(--bserver-accent-2);
+  --color-hover-default: rgb(var(--bserver-accent) / 0.1);
+  --color-hover-contrast: rgb(var(--bserver-bg) / 0.15);
+  --color-marketing-logo: var(--bserver-text);
+  --color-illustration-outline: var(--bserver-accent);
+  --color-illustration-bg-primary: var(--bserver-accent-medium);
+  --color-illustration-bg-secondary: var(--bserver-accent-2-dim);
+  --color-illustration-bg-tertiary: var(--bserver-panel);
+  --color-illustration-tertiary: var(--bserver-warn);
+  --color-illustration-logo: var(--bserver-text);
+}
+
+/* Under fg-contrast-strong: white on a dark palette, deeper than the text on a light one. A browser without
+   light-dark() keeps the white above in every theme. */
+@supports (color: light-dark(#000, #fff)) {
+  html.theme_light,
+  html.theme_dark {
+    --color-bg-contrast-strong: light-dark(color-mix(in oklab, rgb(var(--bserver-text)), black 30%), #ffffff);
+  }
+}
+
+/* Page and dialog titles in the theme's display font. */
+h1,
+h2,
+h3 {
+  font-family: var(--bserver-display), var(--font-sans);
+}
+
+/* The Light theme's logo is dark grey, which would vanish on the dark background.
+   "html" outranks the web vault's own .theme_light rule, which may load after this file. */
+html.theme_light img.new-logo-themed {
+  content: url("../images/logo-white.svg");
+}
+
+/* A light palette (--bserver-scheme: light): the logo above, and what the web vault does only for its Dark theme,
+   go back to its Light theme's. A style query, so the dark palettes never see these rules. */
+@container style(--bserver-scheme: light) {
+  html:is(.theme_light, .theme_dark) img.new-logo-themed {
+    content: url("../images/logo.svg");
+  }
+  html.theme_dark :is(input, textarea, select) {
+    color-scheme: light;
+  }
+  html.theme_dark hr {
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+  html.theme_dark .card-visa { background-image: url("../images/visa-light.png"); }
+  html.theme_dark .card-amex { background-image: url("../images/amex-light.png"); }
+  html.theme_dark .card-diners-club { background-image: url("../images/diners_club-light.png"); }
+  html.theme_dark .card-discover { background-image: url("../images/discover-light.png"); }
+  html.theme_dark .card-jcb { background-image: url("../images/jcb-light.png"); }
+  html.theme_dark .card-maestro { background-image: url("../images/maestro-light.png"); }
+  html.theme_dark .card-mastercard { background-image: url("../images/mastercard-light.png"); }
+  html.theme_dark .card-union-pay { background-image: url("../images/union_pay-light.png"); }
+  html.theme_dark .card-ru-pay { background-image: url("../images/ru_pay-light.png"); }
+}

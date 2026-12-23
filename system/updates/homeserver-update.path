@@ -1,0 +1,12 @@
+# Starts homeserver-update.service when the updates container leaves a request (an empty file named after a job)
+# in /run/homeserver-update. Installed to /etc/systemd/system/ (README.md, Install).
+[Unit]
+Description=Requests from the dashboard's Updates page
+# Watch the folder only once its own tmpfs is mounted over it (fstab.line): a watch on the folder underneath never fires.
+RequiresMountsFor=/run/homeserver-update
+
+[Path]
+DirectoryNotEmpty=/run/homeserver-update
+
+[Install]
+WantedBy=paths.target

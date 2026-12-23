@@ -1,0 +1,87 @@
+/* The dashboard's theme for Authelia's pages at auth.example.com. Caddy links this file into Authelia's page
+   and serves it, the fonts and the palette from auth.example.com, because Authelia's CSP only allows styles
+   and fonts from its own address. The palette (dashboard/site/themes/apps/<theme>.css) is the theme picked in
+   the dashboard: Caddy picks the file for /bserver-palette.css (proxy/Caddyfile).
+
+   Checked against Authelia 4.39.28, which is built with Tailwind 4 and shadcn/ui (no MUI).
+   Hooks used: the colour variables Authelia defines per theme in web/src/themes/tailwind-themes.css,
+   Tailwind's --font-sans, and the body and h1-h5 elements. After an Authelia upgrade, check that
+   file still has these variable names, and that its dark theme's destructive, success and info values (and
+   success-foreground), and the Tailwind colours below (tailwindcss's theme.css, at the version in
+   web/package.json), are still the ones written in below. Contrast (Cyberpunk): body text 18:1, muted text 7.8:1,
+   links 11:1.
+   Keep this file out of any @layer: Authelia's body font and Tailwind's --font-sans sit in layers,
+   and only unlayered rules are sure to win over them. */
+
+@import url("/bserver-palette.css");
+
+/* Authelia puts data-theme on both <html> and <body>. The html/body element in the selector
+   ranks above Authelia's own [data-theme="dark"] rule, whichever stylesheet loads last. */
+html[data-theme="dark"],
+body[data-theme="dark"] {
+  --background: rgb(var(--bserver-bg));
+  --foreground: rgb(var(--bserver-text));
+  --card: rgb(var(--bserver-panel));
+  --card-foreground: rgb(var(--bserver-text));
+  --popover: rgb(var(--bserver-panel));
+  --popover-foreground: rgb(var(--bserver-text));
+  --primary: rgb(var(--bserver-accent));
+  --primary-foreground: rgb(var(--bserver-on-accent));
+  --secondary: rgb(var(--bserver-accent-2));
+  --secondary-foreground: rgb(var(--bserver-on-accent));
+  --muted: rgb(var(--bserver-subtle));
+  --muted-foreground: rgb(var(--bserver-muted));
+  --accent: rgb(var(--bserver-line));
+  --accent-foreground: rgb(var(--bserver-text));
+  --warning: rgb(var(--bserver-warn));
+  --warning-foreground: rgb(var(--bserver-warn)); /* 4.39.28 only uses it for text on a faint warning tint */
+  --border: rgb(var(--bserver-line));
+  --input: rgb(var(--bserver-outline)); /* field outlines need 3:1 against the page; the line colour is too faint */
+  --ring: rgb(var(--bserver-accent));
+  --radius: var(--bserver-radius);
+  --custom-icon: rgb(var(--bserver-accent));
+  --custom-loading-bar: rgb(var(--bserver-accent));
+  --divider: rgb(var(--bserver-line));
+  /* Form controls and scrollbars, and which light-dark() colour below is used. Dark, as Authelia's own dark theme,
+     if the palette is missing. */
+  color-scheme: var(--bserver-scheme, dark);
+}
+
+/* Red, green and blue (destructive, success, info), and the plain Tailwind greens, ambers and reds Authelia writes
+   in (passkey and one-time password dialogs, the copy button), stay Authelia's on a dark palette: as text they read
+   4.5:1 or more on cards and on the page there, except right in the corner of Cyberpunk's grid, where the glow is
+   brightest. On a light palette they read 1.5-3.5:1, so they take the palette's. The second colour in each is
+   Authelia's (tailwind-themes.css) or Tailwind 4.3.3's own (theme.css). A browser without light-dark() keeps
+   Authelia's in every theme, so the dark ones never change. */
+@supports (color: light-dark(#000, #fff)) {
+  html[data-theme="dark"],
+  body[data-theme="dark"] {
+    --destructive: light-dark(rgb(var(--bserver-danger)), oklch(0.643 0.215 28.806));
+    --success: light-dark(rgb(var(--bserver-success)), oklch(0.673 0.162 144.208));
+    --success-foreground: light-dark(rgb(var(--bserver-on-accent)), oklch(0.248 0 0));
+    --info: light-dark(rgb(var(--bserver-accent)), oklch(0.658 0.169 248.814));
+    --color-green-500: light-dark(rgb(var(--bserver-success)), oklch(72.3% 0.219 149.579));
+    --color-green-600: light-dark(rgb(var(--bserver-success)), oklch(62.7% 0.194 149.214));
+    --color-amber-400: light-dark(rgb(var(--bserver-warn)), oklch(82.8% 0.189 84.429));
+    --color-amber-500: light-dark(rgb(var(--bserver-warn)), oklch(76.9% 0.188 70.08));
+    --color-amber-700: light-dark(rgb(var(--bserver-warn)), oklch(55.5% 0.163 48.998));
+    --color-red-400: light-dark(rgb(var(--bserver-danger)), oklch(70.4% 0.191 22.216));
+  }
+}
+
+:root {
+  --font-sans: var(--bserver-body), var(--bserver-body-fallback);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bserver-page), var(--background);
+  background-attachment: fixed;
+}
+
+/* h6 is left alone: Authelia also uses it for subtitles, which read better in the text font. */
+h1, h2, h3, h4, h5 {
+  font-family: var(--bserver-display), var(--bserver-display-fallback);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

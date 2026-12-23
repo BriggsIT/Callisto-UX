@@ -1,0 +1,14 @@
+# Writes /run/homeserver-dashboard/tailscale.json for the dashboard (see tailscale_status.py).
+# Installed to /etc/systemd/system/; started every 30 s by tailscale-status.timer.
+[Unit]
+Description=Trimmed Tailscale status for the dashboard
+# After= only: Wants= would restart tailscaled every 30 s if someone stopped it on purpose.
+After=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tailscale-status /run/homeserver-dashboard/tailscale.json
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

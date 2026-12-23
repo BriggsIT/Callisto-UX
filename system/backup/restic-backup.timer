@@ -1,0 +1,14 @@
+# Starts restic-backup.service every night. Installed to /etc/systemd/system/.
+# Enable: sudo systemctl enable --now restic-backup.timer
+[Unit]
+Description=Nightly restic backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# The server may be off at night: then run soon after the next boot instead of skipping the day.
+Persistent=true
+# Also delays a catch-up run after boot, giving Docker and the containers time to come up.
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

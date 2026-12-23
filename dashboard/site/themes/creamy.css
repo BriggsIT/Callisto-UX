@@ -1,0 +1,605 @@
+/* CREAMY: one design for three themes, Creamy Latte, Creamy Periwinkle and Creamy Matcha (ids "latte",
+   "periwinkle", "matcha"). The contract is at the top of ../style.css. The first light themes.
+   VOICE   the same start page, made soft and friendly: a desk with a cream keyboard on it
+   IDEA    everything is a keycap: rounded caps with a lighter top face and a darker skirt under it that
+           sink when pressed. Like the reference keyboards, cream caps carry two accent key colours, set
+           out in a pattern the way modifier keys are; the site is "Fserver" (theme.js), the F on its own key
+   PICTURE pill meters running from one accent to the other, rounded cards with coloured header strips,
+           on a plain cream page, no glow anywhere
+   COLOUR  each theme's own file (latte.css, periwinkle.css, matcha.css) sets five colours: two creams
+           (--creamy-base, -cap), two accents (--creamy-accent, -accent-2) and an ink that is the deep shade
+           of one accent (--creamy-ink). Every other colour here is mixed from them; status green, amber and
+           red are the only extra hues
+   TYPE    Fredoka for the title and headings, Nunito for the rest (both SIL OFL 1.1, latin only,
+           fonts/OFL-creamy-*.txt), the system monospace for the Zomboid console */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/creamy-fredoka.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/creamy-nunito.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+html:is([data-theme="latte"], [data-theme="periwinkle"], [data-theme="matcha"]) {
+  /* Mixed from the theme file's five colours */
+  --creamy-face-low: color-mix(in oklab, var(--creamy-cap), var(--creamy-ink) 5%); /* bottom of a cap's face */
+  --creamy-rim: color-mix(in oklab, var(--creamy-cap), var(--creamy-ink) 16%); /* a cap's thin outline */
+  --creamy-skirt: color-mix(in oklab, var(--creamy-base), var(--creamy-ink) 22%); /* the side under a cap, in the ground's warmth */
+  --creamy-shadow: color-mix(in srgb, var(--creamy-ink) 16%, transparent);
+  --creamy-rule: color-mix(in oklab, var(--line) 40%, var(--creamy-cap)); /* rules inside a card */
+  --creamy-wash: color-mix(in oklab, var(--creamy-base), var(--creamy-accent) 18%); /* the bar, the console */
+  --creamy-key: var(--creamy-accent); /* the accent an element is keyed to; the derived key colours follow it */
+
+  --bg: var(--creamy-base);
+  --panel: var(--creamy-cap);
+  --bar: color-mix(in srgb, var(--creamy-wash) 88%, transparent);
+  --line: color-mix(in oklab, var(--creamy-ink) 60%, var(--creamy-base)); /* 3:1 on the ground and on cards: input edges, offline dots */
+  --text: var(--creamy-ink);
+  --muted: color-mix(in oklab, var(--creamy-ink) 78%, var(--creamy-base));
+  /* Each accent deep enough for text: mixed into the ink, then no lighter than L 0.48 (4.5:1 on every tint) */
+  --accent: oklch(from color-mix(in oklab, var(--creamy-accent) 42%, var(--creamy-ink)) min(l, 0.48) c h);
+  --accent-2: oklch(from color-mix(in oklab, var(--creamy-accent-2) 52%, var(--creamy-ink)) min(l, 0.48) c h);
+  --ok: #5b7f3c;
+  --warn: #9a5410;
+  --bad: #b23b3b;
+  --theme-color: var(--creamy-base);
+  color-scheme: light;
+  scrollbar-color: color-mix(in oklab, var(--creamy-accent), var(--creamy-ink) 20%) transparent;
+
+  --glow-title: none;
+  --glow-heading: none;
+  --glow-text: none;
+  --glow-readout: none;
+  --glow-icon: none;
+  --glow-dot: 0px;
+  --glow-tile: none;
+  --glow-meter: none;
+  --glow-meter-hot: none;
+  --glow-search: none;
+  --glow-input: none;
+
+  --display: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --bg-layers: none;
+  --backdrop: none;
+  --overlay: none;
+
+  --corners: none;
+  --corners-sm: none;
+  --corners-search: none;
+  --radius: 20px;
+
+  --edge-frame: linear-gradient(var(--creamy-rim), var(--creamy-rim));
+
+  /* Pill meters: the fill runs from one accent to the other (to amber when hot), each no lighter than L 0.6 so
+     it stands 3:1 off the pale track (the track is keyed to the card, below) */
+  --meter-mask: none;
+  --meter-fill: linear-gradient(90deg in oklch, oklch(from var(--creamy-accent) min(l, 0.6) c h), oklch(from var(--creamy-accent-2) min(l, 0.6) c h));
+  --meter-fill-hot: linear-gradient(90deg in oklch, oklch(from var(--creamy-accent) min(l, 0.6) c h), var(--warn));
+
+  --title-glitch: none;
+
+  /* The key colours, worked out on every element from the key it inherits or sets (custom properties take
+     their var() from the element that declares them, so these must be declared where the key can change) */
+  &,
+  & * {
+    /* A cap's lighter top face; a dark key (with a light legend) keeps its own lightness, so the legend keeps 4.5:1 */
+    --creamy-key-top: oklch(from color-mix(in oklab, var(--creamy-key), var(--creamy-cap) 14%) calc(l - clamp(0, (0.66 - l) * 1000, 0.065)) c h);
+    --creamy-key-skirt: color-mix(in oklab, var(--creamy-key), var(--creamy-ink) 36%);
+    --creamy-key-tint: color-mix(in oklab, var(--creamy-key) 26%, var(--creamy-cap)); /* header strips, badges, tracks */
+    --creamy-key-deep: oklch(from color-mix(in oklab, var(--creamy-key) 45%, var(--creamy-ink)) min(l, 0.48) c h); /* text in the key's colour */
+    /* The legend on a key: dark on a light key, light on a dark one, in the key's own hue */
+    --creamy-key-legend: oklch(from var(--creamy-key) clamp(0.25, (0.62 - l) * 1000, 0.99) calc(c * 0.4) h);
+    --meter-track: linear-gradient(color-mix(in oklab, var(--creamy-key) 12%, var(--creamy-cap)), color-mix(in oklab, var(--creamy-key) 12%, var(--creamy-cap)));
+  }
+
+  /* The second accent, set out like the modifiers on a keyboard */
+  & :is(
+    main > section:nth-of-type(even) h2,
+    .zb-part:nth-of-type(even) h3,
+    .stat:nth-child(even),
+    .apps li:nth-child(even) .icon,
+    .key-card:nth-child(even),
+    .tag,
+    .keys-view button[type="submit"],
+    #keys-new,
+    #retry,
+    .search
+  ) { --creamy-key: var(--creamy-accent-2); }
+
+  & #devices > :first-child .tag { --creamy-key: var(--creamy-accent); }
+
+  & body { font-weight: 500; }
+
+  & ::selection {
+    background: color-mix(in srgb, var(--creamy-accent) 45%, transparent);
+    color: var(--text);
+  }
+
+  & .bar {
+    border-bottom: 0;
+    box-shadow: 0 2px 0 color-mix(in oklab, var(--creamy-wash), var(--creamy-ink) 14%), 0 10px 22px -16px var(--creamy-shadow);
+  }
+
+  /* Title: "Fserver" (theme.js renames the site), its F on an accent keycap. Hidden until theme.js has
+     renamed it, so "bserver" never shows. */
+  & h1 {
+    font: 600 1.75rem/1 var(--display);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & h1:not([data-text="Fserver"]) { visibility: hidden; }
+
+  & h1::before,
+  & h1::after { content: none; }
+
+  /* The key is a float (the only way ::first-letter takes a height): the link's padding brings "server" level
+     with the key's face, and vertical-align sets the link where the key sits on the bar's line */
+  & h1 a {
+    display: inline-block;
+    padding-top: 1.5px;
+    vertical-align: -4.875px;
+    border-radius: 12px;
+  }
+
+  & h1 a::first-letter {
+    float: left;
+    margin: -1.5px 2px 3px 0;
+    padding: 0 0.3156em; /* 1.25em wide round Fredoka's F (::first-letter takes no padding-inline) */
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: var(--creamy-key-legend);
+    background: linear-gradient(var(--creamy-key-top), var(--creamy-key));
+    border-radius: 10px;
+    box-shadow: 0 3px 0 var(--creamy-key-skirt), 0 6px 10px -4px var(--creamy-shadow);
+  }
+
+  & h1 a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  & #clock {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  /* Section headings in their key's colour, after a small keycap of it */
+  & :is(h2, .zomboid-view h3) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 600 1.25rem/1.2 var(--display);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--creamy-key-deep);
+  }
+
+  & .zomboid-view h3 { font-size: 1.1rem; }
+
+  & :is(h2, .zomboid-view h3)::before {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-bottom: 3px;
+    border-radius: 6px;
+    background: linear-gradient(var(--creamy-key-top), var(--creamy-key));
+    box-shadow: 0 3px 0 var(--creamy-key-skirt);
+  }
+
+  & .zomboid-view h3::before { width: 26px; height: 14px; border-radius: 999px; }
+
+  /* The Keys and Zomboid pages: the title (and the page's buttons) on a strip tinted with the first accent */
+  & .keys-view > .app-head {
+    margin-bottom: 14px;
+    padding: 12px 14px 12px 18px;
+    border: 1px solid color-mix(in oklab, var(--creamy-key-tint), var(--creamy-key) 35%);
+    border-radius: 22px;
+    background: linear-gradient(color-mix(in oklab, var(--creamy-key-tint), var(--creamy-cap) 25%), var(--creamy-key-tint));
+    box-shadow: 0 3px 0 color-mix(in oklab, var(--creamy-key-tint), var(--creamy-ink) 22%), 0 10px 22px -14px var(--creamy-shadow);
+  }
+
+  & .keys-view > .app-head h2 { --creamy-key: var(--creamy-accent-2); min-height: 34px; }
+
+  /* Keycaps: chips (nav links, buttons, the picker). The nav is a scroll box, which clips: its padding makes
+     room for the skirts and the 5px focus ring, and the negative margin gives that room back to the bar. */
+  & #nav {
+    gap: 10px;
+    padding: 6px 6px 8px;
+    margin: -4px -4px -6px;
+  }
+
+  /* On a phone the nav is a full-width scrolling row: it fades out at the right to show there is more, and
+     keeps a focused or last link clear of the fade */
+  @media (max-width: 720px) {
+    & #nav {
+      width: calc(100% + 8px);
+      padding-right: 28px;
+      scroll-padding-inline: 6px 28px;
+      -webkit-mask-image: linear-gradient(to left, transparent, #000 24px);
+      mask-image: linear-gradient(to left, transparent, #000 24px);
+    }
+  }
+
+  & .chip {
+    --creamy-chip-skirt: var(--creamy-skirt);
+    padding: 6px 16px;
+    border: 1px solid var(--creamy-rim);
+    background: linear-gradient(var(--creamy-cap), var(--creamy-face-low));
+    color: var(--text);
+    font: 700 0.9rem/1.4 var(--body);
+    letter-spacing: 0.01em;
+    text-transform: none;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--creamy-chip-skirt), 0 5px 9px -3px var(--creamy-shadow);
+    transition: translate 0.12s, box-shadow 0.12s, color 0.15s;
+  }
+
+  & .chip.small { padding: 3px 12px; font-size: 0.85rem; }
+
+  /* A button beside a field is as tall as the field */
+  & .zb-inline .chip { align-self: stretch; min-height: 42px; padding-inline: 18px; }
+
+  /* Pressed: the cap sinks and its skirt shrinks */
+  & .chip:not(:disabled, .offline-chip):hover {
+    translate: 0 1px;
+    box-shadow: 0 2px 0 var(--creamy-chip-skirt), 0 3px 6px -3px var(--creamy-shadow);
+  }
+
+  & .chip:not(:disabled, .offline-chip):active {
+    translate: 0 3px;
+    box-shadow: 0 0 0 var(--creamy-chip-skirt), 0 1px 2px var(--creamy-shadow);
+  }
+
+  & .chip:not(.danger, .offline-chip, [aria-current="page"]):is(:hover, :focus-visible) {
+    color: var(--text);
+    border-color: var(--creamy-rim);
+  }
+
+  & .chip:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Accent keys: the current page (the first accent, like the coloured modifiers) and each form's main
+     button (the second accent, like the Enter key) */
+  & :is(.chip[aria-current="page"], .keys-view button[type="submit"], #keys-new, #retry),
+  & :is(.chip[aria-current="page"], .keys-view button[type="submit"], #keys-new, #retry):is(:hover, :focus-visible) {
+    --creamy-chip-skirt: var(--creamy-key-skirt);
+    color: var(--creamy-key-legend);
+    border-color: var(--creamy-key-skirt);
+    background: linear-gradient(var(--creamy-key-top), var(--creamy-key));
+  }
+
+  & .chip[aria-current="page"]:focus-visible { box-shadow: 0 3px 0 var(--creamy-chip-skirt); }
+
+  & .chip.danger,
+  & .chip.danger:is(:hover, :focus-visible) {
+    --creamy-chip-skirt: color-mix(in oklab, var(--warn) 55%, var(--creamy-cap));
+    color: var(--warn);
+    border-color: color-mix(in oklab, var(--warn) 40%, var(--creamy-cap));
+    background: linear-gradient(var(--creamy-cap), color-mix(in oklab, var(--warn) 9%, var(--creamy-cap)));
+  }
+
+  & .chip.danger:focus-visible { outline-color: var(--warn); }
+
+  & .chip:disabled { opacity: 0.5; box-shadow: 0 1px 0 var(--creamy-chip-skirt); translate: 0 2px; }
+
+  /* "Offline" is a status, not a key: a flat amber badge */
+  & .offline-chip {
+    color: var(--warn);
+    border-color: color-mix(in oklab, var(--warn) 45%, var(--creamy-cap));
+    background: color-mix(in oklab, var(--warn) 8%, var(--creamy-cap));
+    box-shadow: none;
+    cursor: default;
+  }
+
+  & :is(#theme, select) option { background: var(--panel); color: var(--text); }
+
+  /* The picker is a form field: a keycap with a field's 3:1 edge */
+  & #theme,
+  & #theme:is(:hover, :focus-visible) { border-color: var(--line); }
+
+  /* Inputs: a soft sunken well with a 3:1 edge */
+  & :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
+    border: 1.5px solid var(--line);
+    background: var(--creamy-cap);
+    border-radius: 16px;
+    box-shadow: inset 0 2px 4px var(--creamy-shadow);
+  }
+
+  & :is(.search input, .keys-view input[type="search"], .keys-view select) { border-radius: 999px; }
+
+  & :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select):focus-visible {
+    border-color: var(--accent);
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: inset 0 2px 4px var(--creamy-shadow);
+  }
+
+  & .search input { caret-color: var(--accent); }
+
+  & .search input::placeholder {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* The search box's mark: a small dot of the second accent */
+  & .search::before {
+    content: "";
+    left: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--creamy-key);
+  }
+
+  & :is(.keys-view input[type="checkbox"], .ed-secret input, .zb-setting input[type="checkbox"]) { accent-color: var(--accent); }
+
+  /* Panels: soft raised cards */
+  & :is(.stat, .tile, .device, .key-card) {
+    border: 1px solid var(--creamy-rim);
+    background: linear-gradient(var(--creamy-cap), var(--creamy-face-low));
+    border-radius: 20px;
+    box-shadow: 0 2px 0 var(--creamy-skirt), 0 10px 22px -14px var(--creamy-shadow);
+  }
+
+  /* Readout cards and key cards: a header strip tinted with the card's key */
+  & :is(.stat > .label:first-child, .key-head) {
+    margin: -14px -18px 12px;
+    padding: 10px 18px 8px;
+    border-bottom: 1px solid color-mix(in oklab, var(--creamy-key-tint), var(--creamy-key) 30%);
+    border-radius: 19px 19px 0 0;
+    background: linear-gradient(color-mix(in oklab, var(--creamy-key-tint), var(--creamy-cap) 30%), var(--creamy-key-tint));
+    color: var(--creamy-key-deep);
+  }
+
+  & .key-head { padding-block: 10px; }
+
+  /* App tiles are full keycaps: a tall skirt, and they sink when pressed */
+  & .tile {
+    box-shadow: 0 5px 0 var(--creamy-skirt), 0 12px 20px -10px var(--creamy-shadow);
+    transition: translate 0.12s, box-shadow 0.12s, border-color 0.12s;
+  }
+
+  & .tile:hover {
+    translate: 0 2px;
+    border-color: color-mix(in oklab, var(--creamy-accent), var(--creamy-ink) 20%);
+    box-shadow: 0 3px 0 var(--creamy-skirt), 0 8px 14px -10px var(--creamy-shadow);
+  }
+
+  & .tile:active {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 var(--creamy-skirt), 0 3px 6px -4px var(--creamy-shadow);
+  }
+
+  & .tile:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    background: linear-gradient(var(--creamy-cap), var(--creamy-face-low));
+  }
+
+  /* A tile's icon: an accent key, the two accents alternating */
+  & .icon {
+    border: 1px solid var(--creamy-key-skirt);
+    background: linear-gradient(var(--creamy-key-top), var(--creamy-key));
+    color: var(--creamy-key-legend);
+    font: 600 1.15rem/1 var(--display);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--creamy-key-skirt);
+  }
+
+  & :is(.name, .device-name, .key-title) {
+    font: 600 1.05rem/1.3 var(--display);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Rounded tiles don't clip, so a long one-word app name wraps */
+  & .name { overflow-wrap: anywhere; }
+
+  & .containers .device-name { font-size: 0.95rem; letter-spacing: 0; }
+
+  & :is(.label, .keys-form label, .keys-form legend, .zb-inline label, .key-label) {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+
+  & .label { font-size: 0.95rem; }
+
+  & .label span + span { color: inherit; font-weight: 800; font-size: 1.2rem; }
+
+  & .big { color: var(--creamy-key-deep); font-weight: 700; font-size: 1.25rem; }
+
+  & .meter {
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px var(--creamy-shadow);
+  }
+
+  /* Where the browser can read the value (typed attr(), Chromium) the fill gets a rounded end and its gradient
+     spans the fill, so every meter shows both accents. Elsewhere the gradient spans the track and app.js's
+     inline clip-path cuts it square, inside the round track */
+  @supports (x: attr(x type(*))) {
+    & .meter[aria-valuenow] { --creamy-value: attr(aria-valuenow type(<number>), 0); }
+
+    & .meter[aria-valuenow] > div {
+      clip-path: inset(0 calc(100% - var(--creamy-value) * 1%) 0 0 round 999px) !important;
+      background-size: calc(var(--creamy-value) * 1%) 100%;
+      background-repeat: no-repeat;
+    }
+  }
+
+  & .summary { letter-spacing: 0; }
+
+  & .notes li::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 10px 0 2px;
+    vertical-align: 0.1em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  & .notes li:not(.warn)::before { background: var(--accent); }
+
+  /* Status dots: online is a filled green dot, offline a hollow ring, so neither needs colour to be read */
+  & .dot {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+
+  & .device.online .dot {
+    background: var(--ok);
+    box-shadow: none;
+  }
+
+  & .led { width: 10px; height: 10px; }
+
+  /* Badges ("this server", "you"): small accent keys */
+  & .tag {
+    padding: 1px 11px;
+    border: 1px solid var(--creamy-key-skirt);
+    border-radius: 999px;
+    background: var(--creamy-key);
+    color: var(--creamy-key-legend);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    box-shadow: 0 2px 0 var(--creamy-key-skirt);
+  }
+
+  /* The Keys forms and each part of the Zomboid page are cards too; a Zomboid part's heading sits on a strip
+     tinted with its key, like the readout cards */
+  & :is(#keys-view > .keys-form, .zb-part) {
+    padding: 18px 22px 22px;
+    border: 1px solid var(--creamy-rim);
+    border-radius: 22px;
+    background: linear-gradient(var(--creamy-cap), var(--creamy-face-low));
+    box-shadow: 0 2px 0 var(--creamy-skirt), 0 10px 22px -14px var(--creamy-shadow);
+  }
+
+  & .zb-part { margin-top: 18px; }
+
+  & :is(#keys-view > .keys-form, .zb-part > h3 + .keys-form) > p:first-child { margin-top: 0; }
+
+  & .zb-part > h3:first-child {
+    margin: -18px -22px 14px;
+    padding: 12px 22px 10px;
+    border-bottom: 1px solid color-mix(in oklab, var(--creamy-key-tint), var(--creamy-key) 30%);
+    border-radius: 21px 21px 0 0;
+    background: linear-gradient(color-mix(in oklab, var(--creamy-key-tint), var(--creamy-cap) 30%), var(--creamy-key-tint));
+  }
+
+  & .keys-form fieldset { border-top: 2px dashed var(--creamy-rim); }
+
+  /* Form rhythm: a label sits closer to its own field than to the one above it, and two forms in one part
+     are split by the same dashed rule */
+  & .keys-form > :is(input, textarea, div) + label { margin-top: 10px; }
+
+  & .keys-form > label + .zb-inline { margin-top: 0; }
+
+  & .zb-inline + form > .zb-filter:first-child { margin-top: 18px; }
+
+  & .zb-part > .keys-form + .keys-form {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 2px dashed var(--creamy-rim);
+  }
+
+  /* On a phone an editor field's name and value stack: each pair sits on its own tinted pill */
+  @media (max-width: 600px) {
+    & .ed-fields { gap: 12px; }
+    & .ed-row { padding: 8px; border-radius: 22px; background: var(--creamy-key-tint); }
+  }
+
+  /* Phone: when the Keys page's buttons wrap, the lower row's focus ring stays clear of the skirt above */
+  @media (max-width: 480px) {
+    & .keys-view .app-actions { row-gap: 14px; }
+  }
+
+  & .key-head + .key-field { border-top: 0; }
+
+  & :is(.key-field, .key-notes, .zb-setting) { border-top-color: var(--creamy-rule); }
+
+  & .key-value { color: var(--creamy-key-deep); font-weight: 700; }
+
+  & .zb-name { font-weight: 700; }
+
+  /* Zomboid console: a sunken tray washed with the first accent */
+  & .zb-log {
+    padding: 12px 16px;
+    background: var(--creamy-wash);
+    border: 1px solid var(--creamy-rim);
+    border-radius: 16px;
+    box-shadow: inset 0 2px 6px var(--creamy-shadow);
+  }
+
+  & .zb-log:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  & .zb-reply {
+    border-left: 1px solid var(--creamy-rim);
+    box-shadow: inset 5px 0 0 var(--creamy-accent-2), inset 0 2px 6px var(--creamy-shadow);
+  }
+
+  & .zb-status { border-top-color: var(--creamy-rim); }
+
+  & code {
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: var(--creamy-key-tint);
+    color: var(--creamy-key-deep);
+    font-size: 0.88em;
+  }
+
+  /* App view: a rounded frame (overflow rounds the app's own corners) */
+  & .frames {
+    overflow: hidden;
+    box-shadow: 0 3px 0 var(--creamy-skirt), 0 14px 26px -16px var(--creamy-shadow);
+  }
+
+  & .app-loading {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  & .app-loading::after {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-left: 8px;
+    border-radius: 50%;
+    background: var(--creamy-accent-2);
+    animation: creamy-bob 1.1s ease-in-out infinite;
+  }
+
+  /* Offline page */
+  & .steps li::marker { color: var(--accent-2); font-weight: 800; }
+
+  & .steps b { color: var(--accent); font-weight: 800; }
+}
+
+@keyframes creamy-bob { 50% { translate: 0 -5px; } }

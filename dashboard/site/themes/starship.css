@@ -1,0 +1,243 @@
+/* Starship theme (id "starship"). The contract is at the top of ../style.css: every rule here is scoped to
+   html[data-theme="starship"], and anything not set stays Cyberpunk.
+
+   VOICE   calm, polished, military-tech: a ship's command deck, not a nightclub
+   IDEA    holographic glass panels over deep space: thin bracket corners, one chamfer on controls
+   PICTURE fine-ruled meters in holo blue that turn amber, then red, when a reading runs hot
+   COLOUR  near-black navy ground with a faint starfield and nebula, holo blue lead (--accent),
+           cyan headings (--accent-2), amber for actions, focus and warnings, red for danger
+   TYPE    Michroma (wide geometric) for the title, headings and icons; Titillium Web 400 and 600 for the
+           rest (both SIL OFL 1.1, fonts/OFL-starship-*.txt). The Zomboid console uses the system monospace. */
+
+@font-face {
+  font-family: "Michroma";
+  src: url("../fonts/starship-michroma-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../fonts/starship-titillium-web-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../fonts/starship-titillium-web-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+html[data-theme="starship"] {
+  /* Colours */
+  --bg: #050a14;
+  --panel: rgb(11 27 49 / 0.78); /* glass: the stars show faintly through */
+  --line: #1e3a5a;
+  --text: #e3f2ff;
+  --muted: #8eaecd;
+  --accent: #58c4ff; /* holo blue */
+  --accent-2: #7fe6f0; /* cyan */
+  --ok: #5fe3a1;
+  --warn: #ffad42; /* amber: actions, focus, warnings */
+  --bad: #ff6a5c;
+
+  /* Glows: soft, not neon */
+  --glow-title: 0 0 14px rgb(88 196 255 / 0.45);
+  --glow-heading: 0 0 10px rgb(127 230 240 / 0.3);
+  --glow-text: 0 0 6px rgb(88 196 255 / 0.4);
+  --glow-readout: 0 0 8px rgb(88 196 255 / 0.3);
+  --glow-icon: 0 0 6px rgb(88 196 255 / 0.6);
+  --glow-dot: 5px;
+  --glow-tile: drop-shadow(0 0 8px rgb(88 196 255 / 0.28));
+  --glow-meter: drop-shadow(0 0 3px rgb(88 196 255 / 0.45));
+  --glow-meter-hot: drop-shadow(0 0 4px rgb(255 173 66 / 0.55));
+  --glow-search: inset 0 0 16px rgb(255 173 66 / 0.14); /* the search box has focus on load: kept quiet */
+  --glow-input: inset 0 0 12px rgb(255 173 66 / 0.16);
+
+  /* Fonts (Michroma has one weight: no faux bold) */
+  --display: "Michroma", "Titillium Web", system-ui, sans-serif;
+  --body: "Titillium Web", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-synthesis: none;
+
+  /* Deep space: two faint nebulae and two scales of the same star tile; a hex texture in one corner */
+  --starship-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='%23d6ebff'%3E%3Ccircle cx='167' cy='79' r='.7' opacity='.35'/%3E%3Ccircle cx='39' cy='276' r='.5' opacity='.55'/%3E%3Ccircle cx='300' cy='31' r='.8' opacity='.45'/%3E%3Ccircle cx='21' cy='46' r='.7' opacity='.7'/%3E%3Ccircle cx='37' cy='125' r='.5' opacity='.9'/%3E%3Ccircle cx='219' cy='32' r='1.2' opacity='.9'/%3E%3Ccircle cx='65' cy='116' r='1' opacity='.9'/%3E%3Ccircle cx='33' cy='297' r='.8' opacity='.7'/%3E%3Ccircle cx='27' cy='115' r='.5' opacity='.9'/%3E%3Ccircle cx='70' cy='150' r='.7' opacity='.45'/%3E%3Ccircle cx='278' cy='62' r='.8' opacity='.55'/%3E%3Ccircle cx='288' cy='351' r='.5' opacity='.35'/%3E%3Ccircle cx='299' cy='294' r='1' opacity='.45'/%3E%3Ccircle cx='192' cy='51' r='.8' opacity='.35'/%3E%3Ccircle cx='290' cy='32' r='.8' opacity='.45'/%3E%3Ccircle cx='256' cy='350' r='.8' opacity='.7'/%3E%3Ccircle cx='162' cy='240' r='.8' opacity='.7'/%3E%3Ccircle cx='187' cy='155' r='.5' opacity='.45'/%3E%3Ccircle cx='359' cy='126' r='.5' opacity='.9'/%3E%3Ccircle cx='155' cy='270' r='.7' opacity='.55'/%3E%3Ccircle cx='375' cy='231' r='.6' opacity='.9'/%3E%3Ccircle cx='39' cy='62' r='.8' opacity='.7'/%3E%3Ccircle cx='86' cy='389' r='.6' opacity='.45'/%3E%3Ccircle cx='252' cy='217' r='.5' opacity='.35'/%3E%3Ccircle cx='393' cy='287' r='.8' opacity='.55'/%3E%3Ccircle cx='176' cy='357' r='.6' opacity='.9'/%3E%3Ccircle cx='256' cy='298' r='1.2' opacity='.7'/%3E%3Ccircle cx='37' cy='49' r='.6' opacity='.7'/%3E%3Ccircle cx='358' cy='342' r='.5' opacity='.35'/%3E%3Ccircle cx='376' cy='361' r='.6' opacity='.9'/%3E%3Ccircle cx='350' cy='230' r='.6' opacity='.7'/%3E%3Ccircle cx='344' cy='179' r='.5' opacity='.7'/%3E%3Ccircle cx='183' cy='88' r='.8' opacity='.35'/%3E%3Ccircle cx='254' cy='32' r='.5' opacity='.55'/%3E%3Ccircle cx='68' cy='380' r='.5' opacity='.7'/%3E%3Ccircle cx='202' cy='256' r='.5' opacity='.45'/%3E%3Ccircle cx='231' cy='207' r='.8' opacity='.55'/%3E%3Ccircle cx='72' cy='222' r='1.2' opacity='.9'/%3E%3Ccircle cx='144' cy='363' r='.7' opacity='.55'/%3E%3Ccircle cx='351' cy='196' r='.5' opacity='.45'/%3E%3Ccircle cx='44' cy='92' r='.5' opacity='.45'/%3E%3Ccircle cx='339' cy='121' r='.5' opacity='.7'/%3E%3Ccircle cx='303' cy='95' r='.6' opacity='.55'/%3E%3Ccircle cx='4' cy='76' r='.7' opacity='.9'/%3E%3C/svg%3E");
+  --bg-layers:
+    radial-gradient(1100px 680px at 88% -12%, rgb(46 104 190 / 0.22), transparent 70%),
+    radial-gradient(900px 620px at -8% 108%, rgb(24 128 160 / 0.14), transparent 70%),
+    radial-gradient(520px 360px at 104% 96%, rgb(255 150 60 / 0.05), transparent 70%),
+    var(--starship-stars) 0 0 / 400px 400px,
+    var(--starship-stars) 137px 211px / 260px 260px;
+  --backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' fill='none' stroke='%2358c4ff'%3E%3Cpath d='M14 0 28 8v16L14 32 0 24V8zm0 32v16'/%3E%3C/svg%3E") 0 0 / 28px 48px;
+  --overlay: none;
+
+  /* Shapes: square glass panels with bracket corners; controls get one chamfer, bottom right */
+  --cut: 12px;
+  --cut-sm: 7px;
+  --corners: none;
+  --corners-sm: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%);
+  --corners-search: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  --radius: 2px;
+
+  /* Panel edges: a dim frame with bright 14 px brackets at each corner (each layer is one stroke) */
+  --edge:
+    linear-gradient(var(--accent), var(--accent)) left top / 14px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) left top / 1px 14px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right top / 14px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right top / 1px 14px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 14px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 1px 14px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 14px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 1px 14px no-repeat border-box,
+    linear-gradient(rgb(88 196 255 / 0.2), rgb(88 196 255 / 0.2));
+  --starship-amber-55: rgb(255 173 66 / 0.55);
+  --edge-focus:
+    linear-gradient(var(--warn), var(--warn)) left top / 14px 1px no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) left top / 1px 14px no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) right bottom / 14px 1px no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) right bottom / 1px 14px no-repeat border-box,
+    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) top / 100% 1px no-repeat border-box,
+    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) bottom / 100% 1px no-repeat border-box,
+    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) left / 1px 100% no-repeat border-box,
+    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) right / 1px 100% no-repeat; /* strips, not a fill: the glass would turn it brown */
+  --edge-frame:
+    linear-gradient(var(--accent), var(--accent)) left top / 18px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) left top / 1px 18px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right top / 18px 1px no-repeat border-box,
+    linear-gradient(var(--accent), var(--accent)) right top / 1px 18px no-repeat border-box,
+    linear-gradient(rgb(88 196 255 / 0.25), rgb(88 196 255 / 0.25));
+
+  /* Meters: fine rule marks; holo blue to cyan, amber to red when hot */
+  --meter-track: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 6px);
+  --meter-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+  --meter-fill: linear-gradient(90deg, #2a86d6, var(--accent) 55%, var(--accent-2));
+  --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--bad));
+
+  /* Title: a slow holographic shimmer (below) instead of the glitch */
+  --title-glitch: none;
+
+  scrollbar-color: #3b7fb0 transparent;
+}
+
+html[data-theme="starship"] ::selection {
+  background: rgb(88 196 255 / 0.35);
+  color: #fff;
+}
+
+/* The hex texture: faint, and only in the top right corner */
+html[data-theme="starship"] body::before {
+  opacity: 0.08;
+  -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
+  mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
+}
+
+html[data-theme="starship"] .bar {
+  border-bottom-color: rgb(88 196 255 / 0.22);
+  box-shadow: 0 10px 24px -18px rgb(88 196 255 / 0.6);
+}
+
+/* Title: light sweeps across the letters every 9 s (h1::after is a copy of the text, clipped to a gradient) */
+html[data-theme="starship"] h1 {
+  color: #a6d2f2; /* pale holo blue, so the white sweep shows */
+  letter-spacing: 0.08em;
+}
+
+html[data-theme="starship"] h1::after {
+  opacity: 1;
+  color: transparent;
+  background: linear-gradient(100deg, transparent 40%, #fff 50%, transparent 60%) 0 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: starship-shimmer 9s ease-in-out 0.6s infinite;
+}
+
+/* 0%: the band is off to the right (also the resting state with reduced motion); 100%: off to the left */
+@keyframes starship-shimmer {
+  0% { background-position: 100% 0; }
+  26%, 100% { background-position: 0 0; }
+}
+
+/* Small phones: Michroma runs wide, so the title shrinks to keep the picker beside it */
+@media (max-width: 340px) {
+  html[data-theme="starship"] h1 { font-size: 1.25rem; letter-spacing: 0.02em; }
+}
+
+html[data-theme="starship"] h2 { letter-spacing: 0.1em; }
+
+/* Headings: a short holo bar instead of "// " */
+html[data-theme="starship"] h2::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: 0.3em;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgb(88 196 255 / 0.6);
+}
+
+html[data-theme="starship"] .search::before { content: "›"; content: "›" / ""; font-size: 1.5rem; }
+html[data-theme="starship"] .notes li::before { content: "› "; content: "› " / ""; }
+html[data-theme="starship"] .app-loading::after { content: " ···"; content: " ···" / ""; }
+
+/* Names in the body face: Michroma is too wide for a tile */
+html[data-theme="starship"] :is(.name, .device-name, .key-title) {
+  font-family: var(--body);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+/* Controls: amber marks the main action, hover and keyboard focus; red marks danger */
+html[data-theme="starship"] .chip:not(:disabled):hover {
+  color: var(--text);
+  border-color: rgb(255 173 66 / 0.7);
+  background: rgb(255 173 66 / 0.08);
+}
+
+html[data-theme="starship"] .chip:focus-visible {
+  color: var(--text);
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn), inset 0 0 14px rgb(255 173 66 / 0.22);
+}
+
+html[data-theme="starship"] .chip[aria-current="page"] {
+  background: rgb(88 196 255 / 0.12);
+}
+
+/* :where keeps it below hover and focus (an id would outrank them) */
+html[data-theme="starship"] :where(.chip[type="submit"], #retry) {
+  color: var(--warn);
+  border-color: rgb(255 173 66 / 0.6);
+  background: rgb(255 173 66 / 0.07);
+}
+
+html[data-theme="starship"] .chip.danger {
+  color: var(--bad);
+  border-color: rgb(255 106 92 / 0.6);
+}
+
+html[data-theme="starship"] .chip.danger:not(:disabled):hover { border-color: var(--bad); background: rgb(255 106 92 / 0.1); }
+html[data-theme="starship"] .chip.danger:focus-visible { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad), inset 0 0 14px rgb(255 106 92 / 0.22); }
+
+/* Native select menus: an opaque panel, not the glass */
+html[data-theme="starship"] :is(#theme, select) option { background: #0b1a30; }
+
+html[data-theme="starship"] .tile:focus-visible {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
+
+html[data-theme="starship"] .search input:focus-visible,
+html[data-theme="starship"] .keys-view :is(input, textarea, select):focus-visible { border-color: var(--warn); }
+
+html[data-theme="starship"] .zb-log { box-shadow: inset 0 0 24px rgb(88 196 255 / 0.06); }
+html[data-theme="starship"] .zb-log:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+html[data-theme="starship"] .keys-view input[type="checkbox"]:focus-visible { outline-color: var(--warn); }
+
+/* Offline devices: a hollow ring, so the dot is visible without colour */
+html[data-theme="starship"] .device:not(.online) .dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}

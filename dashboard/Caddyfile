@@ -1,0 +1,51 @@
+# Serves the dashboard page, passes four read-only stats requests to Glances,
+# and serves the host's trimmed Tailscale and health status and its electricity figures. (The Keys, Zomboid and Updates pages' APIs are routed by the main Caddy.)
+# HTTPS is handled by the main Caddy in proxy/, so this listens on plain :80 inside Docker.
+:80 {
+	# The page handles decrypted secrets on the Keys page, so it only ever runs its own scripts.
+	# Frames: only this server's own apps. Nothing may frame the dashboard itself.
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; frame-src https://*.example.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action https://duckduckgo.com"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		# Browsers must recheck each file (a quick 304 if unchanged). Without this they guess a lifetime from
+		# Last-Modified, and after a git pull a page can mix old and new scripts: one missing import stops them all.
+		Cache-Control no-cache
+	}
+
+	@stats {
+		method GET
+		path_regexp stat ^/api/(cpu|mem|fs|uptime)$
+	}
+	handle @stats {
+		rewrite * /api/4/{re.stat.1}
+		reverse_proxy glances:61208 {
+			# Third-party container: never hand it the single sign-on cookie.
+			header_up -Cookie
+		}
+	}
+
+	# Files timers on the host rewrite: tailscale.json every 30 s (system/tailscale-status/),
+	# health.json every 60 s (system/health-status/) and energy.json every 60 s (system/energy-status/).
+	@status path_regexp file ^/api/(tailscale|health|energy)$
+	handle @status {
+		root * /status
+		rewrite * /{re.file.1}.json
+		file_server
+	}
+
+	# The visitor's own address, so the page can say which tailnet device you're on.
+	# The main Caddy overwrites X-Forwarded-For, so a client can't fake it.
+	handle /api/client {
+		respond "{http.request.header.X-Forwarded-For}" 200
+	}
+
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		root * /srv
+		file_server
+	}
+}

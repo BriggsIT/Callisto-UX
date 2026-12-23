@@ -1,0 +1,11 @@
+# Refreshes the dashboard's Tailscale status every 30 s, starting 15 s after boot.
+[Unit]
+Description=Refresh the dashboard's Tailscale status
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,392 @@
+# Sites for example.com. After editing or a git pull, validate, then restart (not reload): git replaces
+# the file, and a single-file mount keeps showing the old one until the container restarts.
+#   cd ~/homeserver/proxy && docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && docker restart caddy
+# After changing proxy/.env, recreate instead: cd ~/homeserver/proxy && docker compose up -d --force-recreate
+
+# Certificates: Let's Encrypt via the Cloudflare DNS challenge (tls blocks).
+#
+# Never add trusted_proxies: without it Caddy replaces any X-Forwarded-For a client sends,
+# and Authelia's network rules (term, files, stremio-server, jellyfin, /api/zomboid, /api/updates) and its IP bans rely on that,
+# as do Jellyfin's "Known proxies" (jellyfin/README.md).
+
+# Caddy's log (docker logs caddy) leaves out request addresses. It logs one for each request it couldn't pass on or that
+# was cut short (Authelia or stremio-server restarting, a video stopped), and Stremio's carry the add-on's account key.
+{
+	log {
+		format filter {
+			request>uri delete
+			request>headers>X-Forwarded-Uri delete   # the same address, in each sign-in check sent to Authelia
+		}
+	}
+}
+
+# Single sign-on (authelia/): "import authelia" as the first line of a handle requires a login.
+# Must stay above every import: Caddy only knows a snippet once it has read it.
+(authelia) {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	}
+}
+
+# The apps' palette (dashboard/site/themes/apps/): each app's own stylesheet imports /bserver-palette.css,
+# and this answers with the palette of the theme picked in the dashboard ({bserver_theme}, the map below).
+# no-store: the same address serves a different file per theme, so a cached copy would be the wrong one.
+(bserver-palette) {
+	handle /bserver-palette.css {
+		root * /srv/bserver-palettes
+		rewrite * /{bserver_theme}.css
+		header Cache-Control no-store
+		file_server
+	}
+}
+
+# Wildcard site: one certificate for *.example.com, so individual service
+# names never show up in public certificate logs.
+# Never "import authelia" at this level: auth.example.com would end up behind itself.
+*.example.com {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		# Check the challenge record on public resolvers, not the router's.
+		resolvers 1.1.1.1 1.0.0.1
+	}
+	# Browsers go straight to HTTPS next time, even for a typed http:// address: every name here is HTTPS. No preload.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# The theme picked in the dashboard: dashboard/site/theme.js keeps it in the bserver_theme cookie for
+	# every example.com address. Only these names get through, so the cookie never reaches a file path.
+	# Same names as THEMES in theme.js and the list in terminal/session.sh.
+	map {cookie.bserver_theme} {bserver_theme} {
+		starship starship
+		nordic nordic
+		steampunk steampunk
+		latte latte
+		periwinkle periwinkle
+		matcha matcha
+		default cyberpunk
+	}
+
+	@test host test.example.com
+	handle @test {
+		reverse_proxy whoami:80 {
+			# whoami prints every request header: never hand it the single sign-on cookie.
+			header_up -Cookie
+		}
+	}
+
+	# Authelia's own login page: never behind forward auth.
+	@auth host auth.example.com
+	handle @auth {
+		# The dashboard's theme (authelia/theme/, the palette and the dashboard's fonts), served from this
+		# address because Authelia's CSP only allows styles and fonts from its own origin.
+		import bserver-palette
+		handle_path /bserver-theme/* {
+			root * /srv/authelia-theme
+			# Checked on every load, so an edit or a git pull shows straight away.
+			header Cache-Control no-cache
+			file_server
+		}
+		handle_path /bserver-fonts/* {
+			root * /srv/bserver-fonts
+			file_server
+		}
+		handle {
+			# Link the theme into Authelia's page (replace-response module, proxy/Dockerfile).
+			# Authelia 4.39.28 never compresses that page (only its static files), so the text is found.
+			replace {
+				match header Content-Type text/html*
+				</head> `<link rel="stylesheet" href="/bserver-theme/authelia.css"></head>`
+			}
+			# Authelia's CSP (authelia/config/configuration.yml) lets only the dashboard frame its page.
+			# Drop the X-Frame-Options: DENY that contradicts it, on those pages only. API replies keep it.
+			header {
+				-X-Frame-Options
+				match header Content-Security-Policy "*frame-ancestors https://example.com*"
+			}
+			reverse_proxy authelia:9091
+		}
+	}
+
+	# Browser terminal (terminal/). Authelia: two-factor, from Tailscale or the trusted desktop only.
+	@term host term.example.com
+	handle @term {
+		import authelia
+		# Authelia's address rule again, by the connection's own address (no header can fake it), in case that
+		# rule is ever edited wrongly. 192.168.0.20 is a convenience filter, not proof of the desktop: another
+		# home device can claim it.
+		@term-elsewhere not remote_ip 100.64.0.0/10 192.168.0.20
+		respond @term-elsewhere "Terminal: from Tailscale or the trusted desktop only" 403
+		# Only the dashboard may put the terminal in a frame; every other site is refused
+		# (clickjacking). ttyd has no setting for this. No X-Frame-Options: it can't name a site.
+		header Content-Security-Policy "frame-ancestors https://example.com"
+		# The theme, as the terminal's last word (terminal/session.sh picks its colours). Only on the
+		# websocket, where ttyd reads its words: ?arg=claude becomes ?arg=claude&arg=<theme>.
+		uri /ws query +arg {bserver_theme}
+		reverse_proxy terminal:7681 {
+			# ttyd's credential (TERMINAL_AUTH in proxy/.env). ttyd also hands it to signed-in browsers, so the
+			# terminal network (proxy/compose.yaml), not this, is what keeps other containers from skipping Authelia.
+			header_up Authorization "Basic {env.TERMINAL_AUTH}"
+		}
+	}
+
+	# File explorer (files/). Authelia: two-factor, from Tailscale or the trusted desktop only, like the
+	# terminal. FileBrowser signs you in as the Remote-User that forward_auth copies from Authelia's
+	# reply; copy_headers first deletes any Remote-User the client sent (Caddy 2.11.9), so it can't be
+	# faked. Caddy reaches the container on its own network, "files" (proxy/compose.yaml).
+	@files host files.example.com
+	handle @files {
+		import authelia
+		# The terminal's address check. A handle, first in the block: Caddy puts respond after every handle,
+		# and leaves handles like these in the order written.
+		@files-elsewhere not remote_ip 100.64.0.0/10 192.168.0.20
+		handle @files-elsewhere {
+			respond "Files: from Tailscale or the trusted desktop only" 403
+		}
+		# FileBrowser doesn't check which site sent a request, so another app on this domain could make
+		# changes with your sign-in. Only its own pages may change anything (the terminal and the Keys
+		# page refuse other sites too). Browsers send Sec-Fetch-Site; anything without it can only read.
+		@files-other-site {
+			not method GET HEAD
+			not header Sec-Fetch-Site same-origin
+		}
+		handle @files-other-site {
+			respond "Only from files.example.com" 403
+		}
+		# The palette and the dashboard's fonts, for files/theme/files.css.
+		import bserver-palette
+		handle_path /bserver-fonts/* {
+			root * /srv/bserver-fonts
+			file_server
+		}
+		handle {
+			# Added next to FileBrowser's own CSP; browsers apply both. Only the dashboard (and FileBrowser's
+			# own PDF preview) may frame it. No scripts from other sites: its editor would load code from
+			# cdn.jsdelivr.net. FileBrowser's own policy still requires its nonce on inline scripts.
+			header +Content-Security-Policy "frame-ancestors 'self' https://example.com; script-src 'self' 'unsafe-inline'; worker-src blob:"
+			reverse_proxy filebrowser:80 {
+				# Third-party container: never hand it the single sign-on cookie. Its own session cookie
+				# stays, or it would start a new session on every request.
+				header_up Cookie "authelia_session=[^;]*(; )?" ""
+			}
+		}
+	}
+
+	# Vault (vaultwarden/): single sign-on for /admin only. The app and API stay open
+	# because Vaultwarden has its own login and the Bitwarden apps call it directly.
+	# X-Real-IP is set here because Vaultwarden trusts that header from Caddy: a
+	# client-supplied one would get round its per-IP login rate limit.
+	@vault host vault.example.com
+	handle @vault {
+		# Vaultwarden always sends X-Frame-Options: SAMEORIGIN, which can't name the dashboard.
+		# Its CSP frame-ancestors (ALLOWED_IFRAME_ANCESTORS in vaultwarden/compose.yaml) does the
+		# limiting, and browsers ignore X-Frame-Options when it's there. So drop X-Frame-Options
+		# only from responses that carry frame-ancestors. Images don't carry it, so they keep it.
+		header {
+			-X-Frame-Options
+			match header Content-Security-Policy "*frame-ancestors*"
+		}
+		# The palette for the theme (templates/scss/user.vaultwarden.scss.hbs). The vault serves the fonts.
+		import bserver-palette
+		@vaultadmin path /admin*
+		handle @vaultadmin {
+			import authelia
+			reverse_proxy vaultwarden:80 {
+				header_up X-Real-IP {remote_host}
+				# Third-party container: never hand it the single sign-on cookie. Its own cookies stay
+				# (the admin page signs in with one).
+				header_up Cookie "authelia_session=[^;]*(; )?" ""
+			}
+		}
+		handle {
+			reverse_proxy vaultwarden:80 {
+				header_up X-Real-IP {remote_host}
+				header_up Cookie "authelia_session=[^;]*(; )?" ""   # as above
+			}
+		}
+	}
+
+	# Stremio web app (stremio/): two-factor, like every app. stremio-web sends no framing
+	# headers, so only the dashboard may put it in a frame; every other site is refused.
+	@stremio host stremio.example.com
+	handle @stremio {
+		header Content-Security-Policy "frame-ancestors https://example.com"
+		# The palette for the theme (stremio/theme/stremio.css). stremio-web serves the theme file and the fonts.
+		import bserver-palette
+		# Optional: only for a stream add-on that ties its links to the connection that asked (README, "Make it
+		# yours", Stream add-on). Delete this matcher and handle if none of yours does.
+		# The stream add-on's lookups from the web app (stremio/web/addon-fetch.js), so the add-on sees them
+		# come from home, like the streaming server that opens the links (stremio/README.md, "No audio in the
+		# browser"). GET stream requests only, to that add-on only: not a general proxy. Caddy checks its
+		# certificate. The request looks like the browser's own: Host without Caddy's default ":443", and
+		# nothing about you or Caddy: no cookie, page address, Remote-* (Authelia), X-Forwarded-*, Via or Early-Data.
+		@stremio-addon {
+			method GET
+			path_regexp ^/bserver-addon/[^/]+/stream/[^/]+/[^/]+\.json$
+		}
+		handle @stremio-addon {
+			# "import authelia", but Authelia only sees /bserver-addon/: the add-on address holds its
+			# account key, and Authelia logs the address of every request it refuses.
+			forward_auth authelia:9091 {
+				uri /api/authz/forward-auth
+				header_up X-Forwarded-Uri /bserver-addon/
+			}
+			uri strip_prefix /bserver-addon
+			reverse_proxy https://stream-addon.example.net {
+				header_up Host stream-addon.example.net
+				header_up -Via
+				header_up -Early-Data
+				header_up -Cookie
+				header_up -Referer
+				header_up -Remote-User
+				header_up -Remote-Groups
+				header_up -Remote-Email
+				header_up -Remote-Name
+				header_up -X-Forwarded-For
+				header_up -X-Forwarded-Host
+				header_up -X-Forwarded-Proto
+				# The add-on's reply is served as this address's own: only ever JSON, never a cookie
+				# (a Domain=example.com cookie or Clear-Site-Data would reach every app).
+				header_down -Set-Cookie
+				header_down -Clear-Site-Data
+				header_down Content-Type application/json
+				header_down X-Content-Type-Options nosniff
+			}
+		}
+		handle {
+			import authelia
+			reverse_proxy stremio-web:8080 {
+				# Third-party container: never hand it the single sign-on cookie.
+				header_up -Cookie
+			}
+		}
+	}
+
+	# Stremio streaming server (stremio/). It has no login, the web app's requests to it carry no
+	# cookies, and Stremio's apps can't sign in here, so Authelia lets it through from Tailscale and
+	# the home network only and refuses everyone else (configuration.yml). Caddy reaches it on its
+	# own network, "stremio" (proxy/compose.yaml).
+	@stremio-server host stremio-server.example.com
+	handle @stremio-server {
+		import authelia
+		# In a browser, only the web app's pages may use it. Requests a browser makes for any other
+		# site carry Sec-Fetch-Site: cross-site (images, links) or that site's Origin (fetches, POSTs);
+		# Stremio's own apps send neither. This also limits the server's NO_CORS to the web app.
+		@stremio-cross-site header Sec-Fetch-Site cross-site
+		handle @stremio-cross-site {
+			respond "Only from stremio.example.com" 403
+		}
+		@stremio-other-origin {
+			header Origin *
+			not header Origin https://stremio.example.com
+		}
+		handle @stremio-other-origin {
+			respond "Only from stremio.example.com" 403
+		}
+		# Lists every conversion of the last 2 to 4 minutes with its source address, and an add-on link holds
+		# the add-on's account key. No Stremio app calls it (they use /hlsv2/probe and /hlsv2/<id>/ only).
+		handle /hlsv2/status* {
+			respond "Not found" 404
+		}
+		handle {
+			reverse_proxy stremio-server:11470 {
+				# Third-party container: never hand it the single sign-on cookie.
+				header_up -Cookie
+			}
+		}
+	}
+
+	# Jellyfin (jellyfin/). Its own login: the TV app can't sign in to Authelia, so Authelia lets it through from
+	# Tailscale and the home network only and refuses everyone else (configuration.yml), like stremio-server.
+	# Caddy reaches it on its own network, "jellyfin" (proxy/compose.yaml).
+	@jellyfin host jellyfin.example.com
+	handle @jellyfin {
+		import authelia
+		# Jellyfin's password reset: an 8-hex-digit PIN with no attempt limit that any home device can start.
+		# Trusted desktop only (remote_ip is the connection's own address: no header can fake it). 192.168.0.20 is a
+		# convenience filter, not proof of the desktop: another home device can claim it.
+		@jellyfin-reset {
+			path /Users/ForgotPassword*
+			not remote_ip 192.168.0.20
+		}
+		handle @jellyfin-reset {
+			respond "Password reset: from the trusted desktop only" 403
+		}
+		# Jellyfin sends no framing headers, so only the dashboard may put it in a frame.
+		header Content-Security-Policy "frame-ancestors https://example.com"
+		# Jellyfin answers every site (CorsHosts "*"), and its setup wizard (until it's finished) and /System/Restart
+		# need no sign-in from the home network. Browsers send Origin with every POST and every request another
+		# site's page makes (fetch and XHR send the real one despite Jellyfin's no-referrer); Jellyfin's own pages
+		# send its address; the TV app sends none.
+		@jellyfin-other-origin {
+			header Origin *
+			not header Origin https://jellyfin.example.com
+		}
+		handle @jellyfin-other-origin {
+			respond "Only from jellyfin.example.com" 403
+		}
+		# The dashboard's theme: Jellyfin's Custom CSS imports /bserver-theme/jellyfin.css (jellyfin/theme/), which
+		# imports the palette and uses the dashboard's fonts, all from this address.
+		import bserver-palette
+		handle_path /bserver-theme/* {
+			root * /srv/jellyfin-theme
+			# Checked on every load, so an edit or a git pull shows straight away.
+			header Cache-Control no-cache
+			file_server
+		}
+		handle_path /bserver-fonts/* {
+			root * /srv/bserver-fonts
+			file_server
+		}
+		handle {
+			reverse_proxy jellyfin:8096 {
+				# Third-party container: never hand it the single sign-on cookie (Jellyfin uses none).
+				header_up -Cookie
+			}
+		}
+	}
+
+	# Unknown names get a plain 404.
+	handle {
+		respond "Not found" 404
+	}
+}
+
+# Bare domain: the dashboard (dashboard/), behind single sign-on.
+example.com {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		resolvers 1.1.1.1 1.0.0.1
+	}
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"   # as in the wildcard site
+	import authelia
+	# Keys page storage (dashboard/keys/): only Caddy can reach the keys container.
+	handle /api/keys {
+		reverse_proxy keys:8080
+	}
+	# The Zomboid page's API (zomboid/supervisor.py), on the zomboid network that only Caddy shares.
+	# Authelia allows it from Tailscale and the trusted desktop only, like the terminal: it can run any
+	# command on the game server. remote_ip checks the same, as for /api/updates below. It refuses changes requested
+	# by other sites (Origin) itself.
+	handle /api/zomboid/* {
+		@zomboid-elsewhere not remote_ip 100.64.0.0/10 192.168.0.20
+		respond @zomboid-elsewhere "Zomboid: from Tailscale or the trusted desktop only" 403
+		reverse_proxy zomboid:8080 {
+			# Never hand the game server's container the single sign-on cookie.
+			header_up -Cookie
+		}
+	}
+	# The Updates page's buttons (dashboard/updates/), on the updates network that only Caddy shares: each queues one
+	# of five fixed jobs that root runs on the host (system/updates/). Authelia allows it from Tailscale and the trusted
+	# desktop only, like /api/zomboid. remote_ip says the same with the connection's own address (no header can fake
+	# it), in case that rule is ever edited wrongly. The container refuses requests other sites or apps start itself.
+	handle /api/updates/* {
+		@updates-elsewhere not remote_ip 100.64.0.0/10 192.168.0.20
+		respond @updates-elsewhere "Updates: from Tailscale or the trusted desktop only" 403
+		reverse_proxy updates:8080 {
+			header_up -Cookie
+		}
+	}
+	handle {
+		reverse_proxy dashboard:80
+	}
+}

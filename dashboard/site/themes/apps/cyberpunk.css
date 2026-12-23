@@ -1,0 +1,99 @@
+/* The apps' palette for Cyberpunk: colours and fonts for Account (authelia/theme/authelia.css), Vault
+   (vaultwarden/templates/scss/user.vaultwarden.scss.hbs), Files (files/theme/files.css), Stremio
+   (stremio/theme/stremio.css) and Jellyfin (jellyfin/theme/jellyfin.css). Each of those imports
+   /bserver-palette.css from its own address, and Caddy answers with this folder's file for the theme picked
+   in the dashboard (proxy/Caddyfile).
+
+   Another theme's palette sets every name below, no more (dashboard/theme.test.mjs checks); copy this file.
+   Colours are "R G B" because the Vault needs them that way; the apps use them as rgb(var(--bserver-…)).
+   Text needs 4.5:1 on bg, panel, raised and hover; outline 3:1 on bg, edge 3:1 on raised.
+   Fonts come from dashboard/site/fonts, which every app's address serves at /bserver-fonts/.
+   Authelia's CSP allows no images, data: ones included: --bserver-page is gradients only. */
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("/bserver-fonts/orbitron-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("/bserver-fonts/share-tech-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts: the theme's face, then what shows while it loads */
+  --bserver-display: "Orbitron"; /* headings */
+  --bserver-display-fallback: system-ui, sans-serif;
+  --bserver-body: "Share Tech Mono";
+  --bserver-body-fallback: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --bserver-radius: 4px; /* softer than the dashboard's cut corners */
+  /* dark or light: the apps' form controls and scrollbars, and which of their own colours each app sheet keeps */
+  --bserver-scheme: dark;
+
+  /* Neutrals, darkest first */
+  --bserver-bg: 5 7 13; /* #05070d the page (dashboard --bg) */
+  --bserver-sunken: 8 12 22; /* #080c16 */
+  --bserver-panel: 11 17 32; /* #0b1120 cards, menus, dialogs (--panel) */
+  --bserver-line-faint: 15 23 41; /* #0f1729 */
+  --bserver-raised: 16 26 46; /* #101a2e fields, secondary panels */
+  --bserver-subtle: 17 26 46; /* #111a2e muted backgrounds (Account) */
+  --bserver-line-soft: 20 31 53; /* #141f35 */
+  --bserver-hover: 23 34 56; /* #172238 */
+  --bserver-line: 28 42 68; /* #1c2a44 rules and dividers, a hovered item (--line) */
+  --bserver-line-strong: 46 68 112; /* #2e4470 */
+  --bserver-outline: 74 100 136; /* #4a6488 field outlines, 3:1 on bg */
+  --bserver-edge: 79 109 154; /* #4f6d9a field outlines, 3:1 on raised */
+  --bserver-inactive: 93 111 143; /* #5d6f8f disabled text */
+  --bserver-muted: 142 163 196; /* #8ea3c4 secondary text (--muted) */
+  --bserver-muted-hi: 174 191 216; /* #aebfd8 */
+  --bserver-text-soft: 195 214 234; /* #c3d6ea */
+  --bserver-text: 228 246 255; /* #e4f6ff (--text) */
+  --bserver-on-accent: 5 7 13; /* #05070d text on accent, accent-2, success, danger and warn fills */
+
+  /* Lead colour (--accent): links, selection, primary buttons. Soft and medium are tints for backgrounds. */
+  --bserver-accent-softer: 14 40 57; /* #0e2839 */
+  --bserver-accent-soft: 16 56 73; /* #103849 */
+  --bserver-accent-medium: 18 75 94; /* #124b5e */
+  --bserver-accent-dim: 26 166 188; /* #1aa6bc */
+  --bserver-accent: 34 211 238; /* #22d3ee */
+  --bserver-accent-hi: 103 232 249; /* #67e8f9 hover */
+  --bserver-accent-strong: 165 243 252; /* #a5f3fc */
+  --bserver-accent-pale: 207 250 254; /* #cffafe */
+
+  /* Support colour (--accent-2): secondary and play buttons, focus rings, code */
+  --bserver-accent-2-soft: 42 16 54; /* #2a1036 */
+  --bserver-accent-2-medium: 61 20 80; /* #3d1450 */
+  --bserver-accent-2-dim: 122 26 104; /* #7a1a68 */
+  --bserver-accent-2: 255 43 214; /* #ff2bd6 */
+  --bserver-accent-2-strong: 255 194 242; /* #ffc2f2 */
+
+  /* Success, danger and warning, as text on panel and as fills */
+  --bserver-success-soft: 13 42 28; /* #0d2a1c */
+  --bserver-success-medium: 18 64 42; /* #12402a */
+  --bserver-success: 74 222 128; /* #4ade80 */
+  --bserver-success-strong: 134 239 172; /* #86efac */
+  --bserver-success-pale: 187 247 208; /* #bbf7d0 */
+  --bserver-danger-soft: 46 15 24; /* #2e0f18 */
+  --bserver-danger-medium: 74 20 36; /* #4a1424 */
+  --bserver-danger: 255 92 122; /* #ff5c7a */
+  --bserver-danger-strong: 255 143 163; /* #ff8fa3 */
+  --bserver-danger-pale: 255 194 204; /* #ffc2cc */
+  --bserver-warn-soft: 38 36 10; /* #26240a */
+  --bserver-warn-medium: 61 58 12; /* #3d3a0c */
+  --bserver-warn-dim: 201 190 8; /* #c9be08 */
+  --bserver-warn: 252 238 10; /* #fcee0a (--warn) */
+  --bserver-warn-strong: 255 245 157; /* #fff59d */
+  --bserver-warn-pale: 255 250 194; /* #fffac2 */
+
+  /* The sign-in page's background, over bg: the dashboard's neon grid. The cyan glow is 7%, half the
+     dashboard's, so Authelia's red error text stays readable over it. */
+  --bserver-page:
+    radial-gradient(900px 500px at 0% 0%, color-mix(in srgb, rgb(var(--bserver-accent)) 7%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 100% 100%, color-mix(in srgb, rgb(var(--bserver-accent-2)) 12%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, rgb(var(--bserver-accent)) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, color-mix(in srgb, rgb(var(--bserver-accent)) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px;
+}

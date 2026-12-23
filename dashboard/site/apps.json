@@ -1,0 +1,78 @@
+[
+  {
+    "id": "terminal",
+    "embed": true,
+    "name": "Terminal",
+    "url": "https://term.example.com/",
+    "description": "Shell on the server",
+    "icon": ">_",
+    "containers": ["terminal"]
+  },
+  {
+    "id": "claude",
+    "embed": true,
+    "name": "Claude",
+    "url": "https://term.example.com/?arg=claude",
+    "description": "Claude Code in ~/homeserver",
+    "icon": "✳",
+    "containers": ["terminal"]
+  },
+  {
+    "id": "files",
+    "embed": true,
+    "name": "Files",
+    "url": "https://files.example.com",
+    "description": "Storage, and the home folder read-only",
+    "containers": ["filebrowser"]
+  },
+  {
+    "id": "vault",
+    "embed": true,
+    "name": "Vault",
+    "url": "https://vault.example.com",
+    "description": "Passwords and tokens",
+    "containers": ["vaultwarden"]
+  },
+  {
+    "id": "stremio",
+    "embed": true,
+    "name": "Stremio",
+    "url": "https://stremio.example.com",
+    "description": "Films and series, with your Stremio account",
+    "icon": "▶",
+    "containers": ["stremio-web", "stremio-server"]
+  },
+  {
+    "id": "jellyfin",
+    "embed": true,
+    "name": "Jellyfin",
+    "url": "https://jellyfin.example.com",
+    "description": "Your films and shows",
+    "containers": ["jellyfin"]
+  },
+  {
+    "id": "zomboid",
+    "embed": true,
+    "name": "Zomboid",
+    "url": "https://example.com/#zomboid",
+    "description": "Project Zomboid server for friends",
+    "icon": "☣",
+    "containers": ["zomboid"]
+  },
+  {
+    "id": "account",
+    "embed": true,
+    "name": "Account",
+    "url": "https://auth.example.com/settings",
+    "description": "Sign-in, two-factor and passkeys",
+    "containers": ["authelia"]
+  },
+  {
+    "id": "test",
+    "embed": true,
+    "name": "Test page",
+    "url": "https://test.example.com",
+    "description": "Checks HTTPS works",
+    "containers": ["whoami"]
+  }
+]

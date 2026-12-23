@@ -1,0 +1,49 @@
+# Project Zomboid dedicated server (Build 42) for friends on Tailscale, run by supervisor.py, which
+# also serves the dashboard's Zomboid page (https://example.com/#zomboid). No SSH needed day to day.
+# First-time setup, Tailscale sharing and why it's laid out like this: README.md in this folder.
+services:
+  zomboid:
+    build: .
+    image: homeserver/zomboid
+    container_name: zomboid
+    restart: unless-stopped
+    init: true                  # a tiny init as process 1: passes docker stop on, and tidies up the game's leftover processes
+    user: "1000:1000"           # myserver, so data/ stays yours
+    read_only: true             # SteamCMD and the game write only to data/ and /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 2m       # a stop saves the world first (supervisor.py gives it 90 s, then stops it)
+    mem_limit: 11g              # the largest heap the page offers (8 GB) plus ~3 GB Build 42 uses outside it
+    environment:
+      ZOMBOID_ORIGIN: https://example.com   # the only site allowed to make changes through the API
+    ports:
+      # The game's two UDP ports: the one exception to "only Caddy publishes ports". Docker's own rules
+      # bypass ufw, so these are open to the home network and the tailnet (not to the internet: the router
+      # forwards no ports, and mustn't). IPv4 only. RCON (27015) and the API (8080) are never published.
+      - "0.0.0.0:16261-16262:16261-16262/udp"
+    volumes:
+      # server/ (the game and SteamCMD, ~10 GB, downloaded again if lost: not backed up), Zomboid/ (the
+      # world, accounts, settings), secrets.json and state.json. Create it first (mkdir -p data), or Docker makes it root's.
+      - ./data:/data
+    tmpfs:
+      # exec: Docker mounts tmpfs noexec, and the game's SQLite driver unpacks its native library into /tmp
+      # and loads it from there. Without it the game can't open its database and stops at every start.
+      - /tmp:exec
+    healthcheck:
+      # The supervisor answers. Whether the game runs shows on the Zomboid page, so a stop you chose isn't red.
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/api/zomboid/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      options:                  # every console line also goes to docker logs: keep at most 30 MB
+        max-size: 10m
+        max-file: "3"
+    networks:
+      - zomboid                 # shared with the main Caddy only (proxy/compose.yaml): the page's API
+      - internet                # SteamCMD and Workshop downloads; nothing else is on it
+
+networks:
+  zomboid:
+    external: true
+  internet: {}

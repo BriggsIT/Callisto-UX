@@ -1,0 +1,86 @@
+# Reverse proxy for everything at *.example.com.
+# The only container that publishes TCP ports (zomboid/, if you run it, publishes the game's two UDP ports).
+# Services join the "proxy" network, or one of their own declared below (README.md, "Adding a service"), and are reached by container name from the Caddyfile.
+services:
+  caddy:
+    build: .
+    image: homeserver/caddy-cloudflare
+    container_name: caddy
+    restart: unless-stopped
+    env_file: .env            # CF_API_TOKEN, typed in by hand; never committed
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"         # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Authelia's and Jellyfin's themes, the apps' palettes and the dashboard's fonts, served on the apps' addresses (see the
+      # Caddyfile). These are folder mounts, so a git pull shows up without a restart.
+      - ../authelia/theme:/srv/authelia-theme:ro
+      - ../jellyfin/theme:/srv/jellyfin-theme:ro
+      - ../dashboard/site/themes/apps:/srv/bserver-palettes:ro
+      - ../dashboard/site/fonts:/srv/bserver-fonts:ro
+      - caddy_data:/data      # certificates and ACME account: keep this
+      - caddy_config:/config
+    networks:
+      - proxy
+      - keys
+      - stremio
+      - files
+      - zomboid
+      - jellyfin
+      - updates
+      - terminal
+      - dashboard
+
+networks:
+  proxy:
+    name: proxy
+  # Only Caddy and the dashboard's keys container: nothing can reach keys without Authelia.
+  keys:
+    name: keys
+    internal: true
+  # Only Caddy and Stremio's streaming server, which has no login and fetches any address it's
+  # asked for: it must not reach the other containers. Not internal: it needs the internet.
+  stremio:
+    name: stremio
+  # Only Caddy and the file explorer (files/), which trusts the Remote-User header Caddy sets.
+  # Internal: FileBrowser needs nothing from the internet.
+  files:
+    name: files
+    internal: true
+  # Only Caddy and the Project Zomboid server (zomboid/), for the Zomboid page's API. Internal: the
+  # game's downloads go through a network of its own (zomboid/compose.yaml).
+  zomboid:
+    name: zomboid
+    internal: true
+  # Only Caddy and the dashboard's updates container (the Updates page's buttons, dashboard/updates/), which can
+  # queue root jobs on the host. Internal: it needs nothing from the internet.
+  updates:
+    name: updates
+    internal: true
+  # Only Caddy and the browser terminal (terminal/), which trusts the credential Caddy sends. ttyd also hands that
+  # credential to every signed-in browser (/token), so this network is what keeps other containers out. Not internal:
+  # ssh reaches the host through host-gateway. A fixed range, the only one the SSH rule in ufw and
+  # authorized_keys' from= allow, outside Docker's own pools (172.17-31.x), so no other network can take it.
+  terminal:
+    name: terminal
+    ipam:
+      config:
+        - subnet: 172.16.47.0/24
+  # Only Caddy and the dashboard (dashboard/): its tailnet, health and electricity files and Glances' stats are reached
+  # through single sign-on only. Internal: it needs nothing from the internet.
+  dashboard:
+    name: dashboard
+    internal: true
+  # Only Caddy and Jellyfin (jellyfin/). Not internal: Jellyfin downloads artwork and film details. A fixed range
+  # outside Docker's own pools: Jellyfin trusts X-Forwarded-For only from it ("Known proxies", jellyfin/README.md).
+  jellyfin:
+    name: jellyfin
+    ipam:
+      config:
+        - subnet: 10.47.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

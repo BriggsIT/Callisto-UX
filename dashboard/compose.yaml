@@ -1,0 +1,81 @@
+# Dashboard at https://example.com
+# Start: cd ~/homeserver/dashboard && docker compose up -d
+# The main Caddy (proxy/) sends example.com to dashboard:80 over the dashboard network, which only the two of them share.
+services:
+  dashboard:
+    image: caddy:2-alpine
+    container_name: dashboard
+    restart: unless-stopped
+    cap_drop: [ALL]
+    # The image's caddy carries this as a file capability (setcap): a build marked +ep won't start without it. It grants
+    # nothing more: Docker lets every container bind :80 anyway.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+      # Status files the host rewrites: Tailscale every 30 s, health and electricity every 60 s (system/tailscale-status/, system/health-status/, system/energy-status/).
+      - /run/homeserver-dashboard:/status:ro
+    networks: [dashboard, internal]   # dashboard: shared with the main Caddy only (proxy/compose.yaml)
+
+  # Server stats. Only on the internal network, which has no internet: of the containers, only the dashboard can reach
+  # it (the host itself can too).
+  # CPU, memory and uptime in a container already show the host's values.
+  glances:
+    # Pinned to Glances 4: 5.x moved the API to /api/5 with a new data model (see Caddyfile, site/app.js).
+    # 4.5.x still gets security releases; bump by hand.
+    image: nicolargo/glances:4.5.10
+    container_name: glances
+    restart: unless-stopped
+    environment:
+      GLANCES_OPT: "-w --disable-webui"
+    networks: [internal]
+
+  # Storage for the Keys page (#keys): one file of ciphertext. The browser encrypts with your
+  # passphrase before sending, so this never sees anything readable. Only the main Caddy can
+  # reach it (keys network), so Authelia can't be skipped.
+  keys:
+    image: python:3.14-alpine   # standard library only; the 3.14 tag gets Python's security releases on docker compose pull (README, Updating)
+    container_name: keys
+    restart: unless-stopped
+    user: "1000:1000"           # myserver, so data/ stays owned by you
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: ["python", "/app/keys.py"]
+    environment:
+      KEYS_ORIGIN: https://example.com
+    volumes:
+      - ./keys:/app:ro          # a folder, not a file: a git pull is seen (restart keys to load new code)
+      - ./data:/data            # keys.json and keys.prev.json, backed up with ~/homeserver. Create it first (mkdir -p data), or Docker makes it root's and saves fail
+    networks: [keys]            # shared with the main Caddy only (proxy/compose.yaml)
+
+  # The Updates page's buttons (#updates): each makes an empty file named after one of five fixed jobs in
+  # /run/homeserver-update, and root's homeserver-update.path runs that job on the host (system/updates/). Only the
+  # main Caddy can reach it (updates network), from Tailscale or the trusted desktop, after two-factor sign-in.
+  # No internet, no Docker socket, nothing from ~/homeserver but its own code.
+  updates:
+    image: python:3.14-alpine   # standard library only, as keys
+    container_name: updates
+    restart: unless-stopped
+    user: "2001:2001"           # no account on the host: only this container can queue jobs (system/updates/README.md)
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: ["python", "/app/updates.py"]
+    environment:
+      UPDATES_ORIGIN: https://example.com
+    volumes:
+      - ./updates:/app:ro                   # restart updates to load new code
+      - /run/homeserver-update:/requests    # its own 64 KB tmpfs (system/updates/fstab.line), mounted before Docker starts
+    networks: [updates]         # shared with the main Caddy only (proxy/compose.yaml)
+
+networks:
+  dashboard:
+    external: true
+  keys:
+    external: true
+  updates:
+    external: true
+  internal:
+    internal: true   # Glances and the dashboard need nothing from the internet

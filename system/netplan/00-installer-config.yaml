@@ -1,0 +1,15 @@
+# Installed to /etc/netplan/00-installer-config.yaml (root:root, mode 600).
+# The Ubuntu installer's (subiquity's) netplan file, with one line added: wakeonlan: true under the wired card.
+network:
+  ethernets:
+    eno1:
+      dhcp4: true
+      dhcp6: true
+      match:
+        macaddress: aa:bb:cc:dd:ee:ff
+      set-name: eno1
+      # Keep the NIC listening for magic packets after shutdown.
+      # netplan turns this into WakeOnLan=magic in a systemd .link file,
+      # applied every boot. Needs wake-on-LAN from soft-off (S5) in the firmware too (HP: "S5 Wake on LAN").
+      wakeonlan: true
+  version: 2

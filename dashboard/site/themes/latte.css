@@ -1,0 +1,9 @@
+/* CREAMY LATTE (id "latte"): the colours for themes/creamy.css, which is the design.
+   Cream ground, ivory caps, caramel and cocoa keys, cocoa ink. */
+html[data-theme="latte"] {
+  --creamy-base: #f7eee1; /* the page */
+  --creamy-cap: #fffaf2; /* cards and keys */
+  --creamy-accent: #cc975e; /* caramel */
+  --creamy-accent-2: #7d5539; /* cocoa */
+  --creamy-ink: #45301f; /* text; the deep shade of the keys */
+}

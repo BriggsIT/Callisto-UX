@@ -1,0 +1,74 @@
+# File explorer at https://files.example.com: FileBrowser Quantum, opened from the dashboard's
+# Files tile. ~/storage is read-write; the home folder and the media library are read-only, and the home
+# folder's secrets are masked so FileBrowser never sees them. Signs you in from Authelia's Remote-User
+# header: no second password.
+# First-time setup and why it's laid out like this: README.md in this folder.
+services:
+  filebrowser:
+    # FileBrowser Quantum 2.1.0, latest stable as of Dec 2026 (the original File Browser was archived
+    # on 1 Sep 2026). "-slim": no ffmpeg or document renderer, so fewer parsers of untrusted files.
+    image: gtstef/filebrowser:2.1.0-stable-slim
+    container_name: filebrowser
+    restart: unless-stopped
+    user: "1000:1000"           # myserver: uploads to ~/storage stay yours
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      FILEBROWSER_CONFIG: /home/filebrowser/config.yaml
+    volumes:
+      - ./config.yaml:/home/filebrowser/config.yaml:ro
+      - ./theme:/home/filebrowser/theme:ro
+      - ./data:/home/filebrowser/data      # database.sqlite and cache/; create it first (mkdir -p data), or Docker makes it root's
+      - /home/myserver/storage:/srv/storage
+      - /home/myserver:/srv/home:ro
+      # The media library (/mnt/media, system/README.md), read-only: rips are copied in over the Windows share. Long
+      # syntax: if it isn't mounted, FileBrowser doesn't start, rather than Docker making an empty folder there.
+      - type: bind
+        source: /mnt/media/library
+        target: /srv/media
+        read_only: true
+        bind:
+          create_host_path: false
+      # Secrets in the home folder, replaced by an empty file. FileBrowser's own rules (config.yaml)
+      # only hide items from listings and search: downloads and folder archives still read them.
+      - /dev/null:/srv/home/homeserver/jellyfin/.env:ro
+      - /dev/null:/srv/home/homeserver/proxy/.env:ro
+      - /dev/null:/srv/home/homeserver/stremio/.env:ro
+      - /dev/null:/srv/home/homeserver/terminal/.env:ro
+      - /dev/null:/srv/home/homeserver/vaultwarden/.env:ro
+      - /dev/null:/srv/home/homeserver/authelia/config/users_database.yml:ro
+    tmpfs:
+      - /tmp                    # SQLite's temporary files (its search index sorts on disk); the root is read-only
+      # ...and secret folders, replaced by an empty one. Every service's data/ too: live databases and keys.
+      # mode=0755: otherwise a mask copies its folder's mode (root-owned 700), FileBrowser can't open it,
+      # and any folder archive around it fails.
+      - /srv/home/.ssh:mode=0755
+      - /srv/home/.config:mode=0755
+      - /srv/home/.claude:mode=0755
+      - /srv/home/homeserver/authelia/secrets:mode=0755
+      - /srv/home/homeserver/terminal/keys:mode=0755
+      - /srv/home/homeserver/authelia/data:mode=0755
+      - /srv/home/homeserver/dashboard/data:mode=0755
+      - /srv/home/homeserver/files/data:mode=0755
+      - /srv/home/homeserver/jellyfin/data:mode=0755
+      - /srv/home/homeserver/stremio/data:mode=0755
+      - /srv/home/homeserver/terminal/data:mode=0755
+      - /srv/home/homeserver/vaultwarden/data:mode=0755
+      - /srv/home/homeserver/zomboid/data:mode=0755
+    healthcheck:
+      # The image's check, plus: no .env, users_database.yml or data/ is readable (prints any that is).
+      # A program that saves one of those files by renaming a new copy over it removes its mask until
+      # a restart, and a new service's .env or data/ needs its own line above.
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fs http://localhost/health >/dev/null &&
+          ! { find /srv/home/homeserver/*/.env /srv/home/homeserver/authelia/config/users_database.yml -type f;
+          find /srv/home/homeserver/*/data -mindepth 1 -maxdepth 1; } 2>/dev/null | grep .
+    # Its own network, shared with Caddy only, and internal: it needs nothing from the internet.
+    networks: [files]
+
+networks:
+  files:
+    external: true

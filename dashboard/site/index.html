@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bserver</title>
+  <meta name="theme-color" content="#05070d">
+  <!-- Favicon colour matches --accent in style.css; theme.js swaps in an F key for the Creamy themes -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322d3ee'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='700' font-family='system-ui,sans-serif' text-anchor='middle' fill='%230b0f14'%3Eb%3C/text%3E%3C/svg%3E">
+  <!-- Before the stylesheets: sets the theme before the page paints -->
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes/starship.css">
+  <link rel="stylesheet" href="themes/nordic.css">
+  <link rel="stylesheet" href="themes/steampunk.css">
+  <link rel="stylesheet" href="themes/creamy.css">
+  <link rel="stylesheet" href="themes/latte.css">
+  <link rel="stylesheet" href="themes/periwinkle.css">
+  <link rel="stylesheet" href="themes/matcha.css">
+  <script type="module" src="app.js"></script>
+  <!-- Every module at once, not one import level at a time, so settings.js usually runs before the first paint -->
+  <link rel="modulepreload" href="stats.js">
+  <link rel="modulepreload" href="settings.js">
+  <link rel="modulepreload" href="keys.js">
+  <link rel="modulepreload" href="keys-crypto.js">
+  <link rel="modulepreload" href="zomboid.js">
+  <link rel="modulepreload" href="energy.js">
+  <link rel="modulepreload" href="updates.js">
+</head>
+<body>
+  <header class="bar">
+    <h1 data-text="bserver"><a href="#home">bserver</a></h1>
+    <nav id="nav" aria-label="Dashboard and apps"></nav>
+    <time id="clock"></time>
+    <label for="theme" class="visually-hidden">Theme</label>
+    <select id="theme" class="chip small" autocomplete="off">
+      <option value="cyberpunk">Cyberpunk</option>
+      <option value="starship">Starship</option>
+      <option value="nordic">Nordic</option>
+      <option value="steampunk">Steampunk</option>
+      <option value="latte">Latte</option>
+      <option value="periwinkle">Periwinkle</option>
+      <option value="matcha">Matcha</option>
+    </select>
+    <!-- Settings: outside #nav, so it can never be hidden. A drawn gear: the themes' fonts have no gear character. -->
+    <a id="gear" class="chip small" href="#settings" data-id="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M13.6 8.7 15.6 9.8 14.6 12.1 12.4 11.4 11.4 12.4 12.1 14.6 9.8 15.6 8.7 13.6 7.3 13.6 6.2 15.6 3.9 14.6 4.6 12.4 3.6 11.4 1.4 12.1 0.4 9.8 2.4 8.7 2.4 7.3 0.4 6.2 1.4 3.9 3.6 4.6 4.6 3.6 3.9 1.4 6.2 0.4 7.3 2.4 8.7 2.4 9.8 0.4 12.1 1.4 11.4 3.6 12.4 4.6 14.6 3.9 15.6 6.2 13.6 7.3ZM10.4 8a2.4 2.4 0 1 0-4.8 0a2.4 2.4 0 1 0 4.8 0Z"/></svg></a>
+  </header>
+
+  <main id="home">
+    <!-- Edit layout (settings.js): the parts of Home, the server readings, the tiles and the top bar's links
+         are lists of data-id items; hidden ones get data-off. -->
+    <div id="edit-bar" class="edit-bar" hidden>
+      <p><b>Editing layout</b>: drag the dots or use the arrows. Hidden items show dimmed until Done.</p>
+      <div class="app-actions">
+        <button id="edit-done" class="chip" type="button">Done</button>
+        <button id="edit-cancel" class="chip" type="button">Cancel</button>
+      </div>
+    </div>
+    <p id="edit-status" class="status" role="status"></p>
+
+    <form class="search" data-id="search" role="search" action="https://duckduckgo.com/" method="get">
+      <label for="q" class="visually-hidden">Search the web</label>
+      <input id="q" name="q" type="search" placeholder="Search the web" autocomplete="off" autofocus>
+    </form>
+
+    <section data-id="server" aria-labelledby="server-heading">
+      <h2 id="server-heading">myserver</h2>
+      <div class="stats">
+        <div class="stat" data-id="cpu">
+          <div class="label"><span>CPU</span><span id="cpu-value">—</span></div>
+          <div id="cpu-meter" class="meter" role="progressbar" aria-label="CPU use" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+        </div>
+        <div class="stat" data-id="mem">
+          <div class="label"><span>Memory</span><span id="mem-value">—</span></div>
+          <div id="mem-meter" class="meter" role="progressbar" aria-label="Memory use" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+          <div id="mem-detail" class="detail"></div>
+        </div>
+        <div class="stat" data-id="disk">
+          <div class="label"><span>System disk</span><span id="disk-value">—</span></div>
+          <div id="disk-meter" class="meter" role="progressbar" aria-label="System disk use" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+          <div id="disk-detail" class="detail"></div>
+        </div>
+        <div class="stat" data-id="media">
+          <div class="label"><span>Media disk</span><span id="media-value">—</span></div>
+          <div id="media-meter" class="meter" role="progressbar" aria-label="Media disk use" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+          <div id="media-detail" class="detail"></div>
+        </div>
+        <div class="stat" data-id="uptime">
+          <div class="label"><span>Uptime</span></div>
+          <div id="uptime" class="big">—</div>
+        </div>
+        <!-- The whole card is a link to the Energy page (style.css stretches it over the card), which grows out of it (app.js) -->
+        <div class="stat" data-id="power">
+          <div class="label"><span>Electricity</span><span id="power-value">—</span></div>
+          <div id="power-today" class="detail"></div>
+          <div id="power-bill" class="detail"></div>
+          <a class="card-link detail" href="#energy">Costs and estimates</a>
+        </div>
+      </div>
+      <p id="stats-status" class="status" role="status"></p>
+    </section>
+
+    <section data-id="apps" aria-labelledby="apps-heading">
+      <h2 id="apps-heading">Apps</h2>
+      <ul id="apps" class="apps"></ul>
+      <p id="apps-empty" class="status" hidden>No apps yet. Add them to <code>dashboard/site/apps.json</code>.</p>
+    </section>
+
+    <section data-id="health" aria-labelledby="health-heading">
+      <h2 id="health-heading">Health</h2>
+      <p id="health-summary" class="summary"></p>
+      <ul id="health-problems" class="notes"></ul>
+      <ul id="containers" class="devices containers" aria-label="Containers"></ul>
+      <div class="stats checks">
+        <div class="stat"><div class="label"><span>Backups</span></div><dl id="backup-facts" class="facts"></dl></div>
+        <div class="stat"><div class="label"><span>Certificates</span></div><dl id="cert-facts" class="facts"></dl></div>
+        <!-- The whole card is a link to the Updates page, as the Electricity card is to Energy (style.css) -->
+        <div class="stat"><div class="label"><span>System</span></div><dl id="system-facts" class="facts"></dl><a class="card-link detail" href="#updates">Updates</a></div>
+      </div>
+      <p id="health-status" class="status" role="status"></p>
+    </section>
+
+    <section data-id="tailnet" aria-labelledby="tailnet-heading">
+      <h2 id="tailnet-heading">Tailnet</h2>
+      <p id="tailnet-summary" class="summary"></p>
+      <ul id="tailnet-notes" class="notes"></ul>
+      <ul id="devices" class="devices"></ul>
+      <p id="tailnet-status" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <!-- Keys: notes, passwords and keys, encrypted in this browser before they're saved (keys.js). -->
+  <section id="keys-view" class="keys-view" aria-labelledby="keys-title" hidden>
+    <div class="app-head">
+      <h2 id="keys-title">Keys</h2>
+      <div id="keys-actions" class="app-actions" hidden>
+        <button id="keys-new" class="chip" type="button">New entry</button>
+        <button id="keys-change" class="chip" type="button">Change passphrase</button>
+        <button id="keys-lock" class="chip" type="button">Lock</button>
+      </div>
+    </div>
+    <p class="summary">Encrypted in this browser with your passphrase before it's saved: the server's disk and its backups only ever hold scrambled data. This page's own code comes from ~/homeserver, so anyone who can change it there (SSH, the terminal, Claude) could catch the passphrase at your next unlock. Locks after 5 idle minutes.</p>
+
+    <form id="keys-setup" class="keys-form" hidden>
+      <p>Choose a passphrase for this page. <b>It can't be recovered:</b> if you forget it, what's saved here is gone. Use something long, like four or five random words.</p>
+      <label for="setup-pass">Passphrase (12 characters or more)</label>
+      <input id="setup-pass" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="setup-pass2">Passphrase again</label>
+      <input id="setup-pass2" type="password" autocomplete="new-password" minlength="12" required>
+      <div><button class="chip" type="submit">Create</button></div>
+    </form>
+
+    <form id="keys-unlock" class="keys-form" hidden>
+      <label for="unlock-pass">Passphrase</label>
+      <input id="unlock-pass" type="password" autocomplete="current-password" required>
+      <div><button class="chip" type="submit">Unlock</button></div>
+    </form>
+
+    <form id="keys-rekey" class="keys-form" hidden>
+      <p>Everything is re-encrypted with the new passphrase. Other devices will need it next time they unlock.</p>
+      <label for="rekey-pass">New passphrase (12 characters or more)</label>
+      <input id="rekey-pass" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="rekey-pass2">New passphrase again</label>
+      <input id="rekey-pass2" type="password" autocomplete="new-password" minlength="12" required>
+      <div class="app-actions"><button class="chip" type="submit">Change it</button><button id="rekey-cancel" class="chip" type="button">Cancel</button></div>
+    </form>
+
+    <div id="keys-main" hidden>
+      <input id="keys-search" class="keys-search" type="search" placeholder="Search entries" aria-label="Search entries" autocomplete="off">
+      <ul id="keys-list" class="key-list"></ul>
+      <p id="keys-empty" class="status" hidden>Nothing here yet. Ideas: your Cloudflare, Tailscale and GitHub accounts, the domain's renewal date, the Vaultwarden account email. Keep the vault's master password and the restic password off this server: if it dies, you need them to bring it back.</p>
+    </div>
+
+    <form id="keys-editor" class="keys-form editor" hidden>
+      <label for="ed-title">Title</label>
+      <input id="ed-title" maxlength="200" required autocomplete="off">
+      <fieldset>
+        <legend>Fields</legend>
+        <div id="ed-fields" class="ed-fields"></div>
+        <button id="ed-add" class="chip" type="button">Add field</button>
+      </fieldset>
+      <label for="ed-notes">Notes</label>
+      <textarea id="ed-notes" rows="4"></textarea>
+      <div class="app-actions">
+        <button class="chip" type="submit">Save</button>
+        <button id="ed-cancel" class="chip" type="button">Cancel</button>
+        <button id="ed-delete" class="chip danger" type="button">Delete</button>
+      </div>
+    </form>
+
+    <p id="keys-status" class="status" role="status"></p>
+  </section>
+
+  <!-- Zomboid: the Project Zomboid server, without SSH (zomboid.js; API in zomboid/supervisor.py). keys-view: the Keys page's layout and inputs. -->
+  <section id="zomboid-view" class="keys-view zomboid-view" aria-labelledby="zomboid-title" hidden>
+    <div class="app-head">
+      <h2 id="zomboid-title">Zomboid</h2>
+    </div>
+    <p class="summary">Project Zomboid server for friends on Tailscale: they join myserver's Tailscale address, port 16261. Settings, sandbox, mods and memory apply at the next start.</p>
+    <p id="zb-refused" class="zb-alert" role="alert" hidden>This page only works from a device on Tailscale or the trusted desktop: sign-in refused this one.</p>
+
+    <section class="zb-part" aria-labelledby="zb-server-title">
+      <h3 id="zb-server-title">Server</h3>
+      <dl id="zb-facts" class="facts"></dl>
+      <p id="zb-pending" class="zb-alert" hidden>Settings have changed since the game started: restart to apply them.</p>
+      <div class="app-actions wrap">
+        <button id="zb-start" class="chip" type="button">Start</button>
+        <button id="zb-stop" class="chip danger" type="button">Stop</button>
+        <button id="zb-restart" class="chip" type="button">Restart</button>
+        <button id="zb-save" class="chip" type="button">Save now</button>
+      </div>
+      <form id="zb-memory-form" class="zb-inline">
+        <label for="zb-memory">Memory for the game</label>
+        <select id="zb-memory"></select>
+        <button class="chip small" type="submit">Set</button>
+      </form>
+      <form id="zb-message-form" class="zb-inline">
+        <label for="zb-message">Message to everyone</label>
+        <input id="zb-message" maxlength="200" required autocomplete="off">
+        <button class="chip small" type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="zb-part" aria-labelledby="zb-console-title">
+      <h3 id="zb-console-title">Console</h3>
+      <pre id="zb-log" class="zb-log" tabindex="0" aria-label="Server console, newest at the bottom"></pre>
+      <form id="zb-command-form" class="zb-inline">
+        <label for="zb-command">Command</label>
+        <input id="zb-command" maxlength="500" required autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="help">
+        <button class="chip small" type="submit">Run</button>
+      </form>
+      <pre id="zb-reply" class="zb-log zb-reply" aria-label="Reply to the last command" hidden></pre>
+    </section>
+
+    <section class="zb-part" aria-labelledby="zb-players-title">
+      <h3 id="zb-players-title">Players</h3>
+      <ul id="zb-online" class="zb-online" aria-label="Players online"></ul>
+      <form id="zb-adduser-form" class="keys-form">
+        <p>New account. The server is closed (<code>Open=false</code>): only accounts made here can join.</p>
+        <label for="zb-new-user">Username</label>
+        <input id="zb-new-user" maxlength="32" required autocomplete="off" spellcheck="false" autocapitalize="off">
+        <label for="zb-new-pass">Password (give it to your friend)</label>
+        <input id="zb-new-pass" maxlength="64" required autocomplete="off" spellcheck="false" autocapitalize="off">
+        <div><button class="chip" type="submit">Create account</button></div>
+      </form>
+      <form id="zb-player-form" class="keys-form">
+        <label for="zb-user">Username</label>
+        <input id="zb-user" maxlength="32" required autocomplete="off" spellcheck="false" autocapitalize="off">
+        <div class="app-actions wrap">
+          <button class="chip small" type="button" data-action="whitelist-add">Add to whitelist</button>
+          <button class="chip small" type="button" data-action="whitelist-remove">Remove from whitelist</button>
+          <button class="chip small" type="button" data-action="unban">Unban</button>
+          <button class="chip small danger" type="button" data-action="kick">Kick</button>
+          <button class="chip small danger" type="button" data-action="ban">Ban</button>
+        </div>
+        <label for="zb-level">Access level</label>
+        <div class="zb-inline">
+          <select id="zb-level">
+            <option>user</option><option>priority</option><option>observer</option><option>gm</option><option>moderator</option><option>admin</option>
+          </select>
+          <button class="chip small" type="button" data-action="access">Set level</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="zb-part" aria-labelledby="zb-settings-title">
+      <h3 id="zb-settings-title">Server settings</h3>
+      <p class="summary">servertest.ini. Ports and RCON are fixed here; passwords are never shown.</p>
+      <form id="zb-password-form" class="zb-inline">
+        <label for="zb-password">Join password (<span id="zb-password-state">unknown</span>)</label>
+        <input id="zb-password" type="password" maxlength="64" autocomplete="new-password">
+        <button class="chip small" type="submit">Set</button>
+        <button id="zb-password-clear" class="chip small" type="button">Remove</button>
+      </form>
+      <form id="zb-settings-form">
+        <input id="zb-settings-filter" class="zb-filter" type="search" placeholder="Filter settings" aria-label="Filter server settings" autocomplete="off">
+        <div id="zb-settings" class="zb-settings"></div>
+        <div><button class="chip" type="submit">Save settings</button></div>
+      </form>
+    </section>
+
+    <section class="zb-part" aria-labelledby="zb-sandbox-title">
+      <h3 id="zb-sandbox-title">Sandbox</h3>
+      <p class="summary">servertest_SandboxVars.lua: zombies, loot, time. Some only change a new world, or parts of the map nobody has visited yet.</p>
+      <form id="zb-sandbox-form">
+        <input id="zb-sandbox-filter" class="zb-filter" type="search" placeholder="Filter sandbox settings" aria-label="Filter sandbox settings" autocomplete="off">
+        <div id="zb-sandbox" class="zb-settings"></div>
+        <div><button class="chip" type="submit">Save sandbox</button></div>
+      </form>
+    </section>
+
+    <section class="zb-part" aria-labelledby="zb-mods-title">
+      <h3 id="zb-mods-title">Mods</h3>
+      <form id="zb-mods-form" class="keys-form">
+        <p>One per line. Workshop item IDs are the number at the end of the mod's Steam Workshop address; mod IDs are on its Workshop page ("Mod ID:"). Friends download them when they join. Mods run code on the server: only add ones you trust.</p>
+        <label for="zb-workshop">Workshop item IDs</label>
+        <textarea id="zb-workshop" rows="4" spellcheck="false"></textarea>
+        <label for="zb-mods">Mod IDs</label>
+        <textarea id="zb-mods" rows="4" spellcheck="false"></textarea>
+        <div><button class="chip" type="submit">Save mods</button></div>
+      </form>
+    </section>
+
+    <p id="zb-status" class="status zb-status" role="status"></p>
+  </section>
+
+  <!-- Energy: what the server's electricity costs (energy.js; figures from system/energy-status/, rates from energy-rates.json).
+       keys-view and zomboid-view: the Keys page's layout and the Zomboid page's parts. -->
+  <section id="energy-view" class="keys-view zomboid-view" aria-labelledby="energy-title" hidden>
+    <div class="app-head">
+      <h2 id="energy-title">Energy</h2>
+      <div class="app-actions"><a id="energy-back" class="chip" href="#home">Back</a></div>
+    </div>
+    <p class="summary">What myserver costs in electricity: measured with the CPU's own energy counter, plus an allowance for the rest of the machine. Every figure is an estimate.</p>
+    <p id="energy-status" class="status" role="status"></p>
+
+    <section class="zb-part" aria-labelledby="energy-now-title">
+      <h3 id="energy-now-title">Now</h3>
+      <dl id="energy-now" class="facts"></dl>
+    </section>
+
+    <section class="zb-part" aria-labelledby="energy-current-title">
+      <h3 id="energy-current-title">Current</h3>
+      <dl id="energy-current" class="facts"></dl>
+    </section>
+
+    <section class="zb-part" aria-labelledby="energy-previous-title">
+      <h3 id="energy-previous-title">Previous (estimate)</h3>
+      <table class="energy-table">
+        <thead><tr><th scope="col">Bill period</th><th scope="col">Hours on</th><th scope="col">kWh</th><th scope="col">Cost</th></tr></thead>
+        <tbody id="energy-previous"></tbody>
+      </table>
+      <p class="summary">Measured: from the counter. Estimated: the hours the server was on, from the systemd journal, at the average measured since. Mixed: some of each. The oldest period starts at the earliest record.</p>
+    </section>
+
+    <section class="zb-part" aria-labelledby="energy-future-title">
+      <h3 id="energy-future-title">Future (estimate)</h3>
+      <dl id="energy-future" class="facts"></dl>
+      <p class="summary">When the tariff changes, add the new rate to <code>dashboard/site/energy-rates.json</code> with the day it starts. Days before it keep the old rate.</p>
+    </section>
+
+    <section class="zb-part" aria-labelledby="energy-how-title">
+      <h3 id="energy-how-title">How it's worked out</h3>
+      <ul id="energy-how" class="notes"></ul>
+    </section>
+  </section>
+
+  <!-- Updates: system updates, app refreshes and restarts, run by root on the server (updates.js; the jobs are in
+       system/updates/, the buttons go through dashboard/updates/). keys-view and zomboid-view: the Keys page's layout
+       and the Zomboid page's parts. -->
+  <section id="updates-view" class="keys-view zomboid-view" aria-labelledby="updates-title" hidden>
+    <div class="app-head">
+      <h2 id="updates-title">Updates</h2>
+      <div class="app-actions"><a class="chip" href="#home">Back</a></div>
+    </div>
+    <p class="summary">Updates for myserver. Each job runs on the server itself, so you can close this page and it carries on. The buttons work from Tailscale or the trusted desktop, and each needs two clicks.</p>
+    <p id="up-refused" class="zb-alert" role="alert" hidden>The buttons only work from a device on Tailscale or the trusted desktop: sign-in refused this one.</p>
+
+    <section class="zb-part" aria-labelledby="up-now-title">
+      <h3 id="up-now-title">Now</h3>
+      <dl id="up-now-facts" class="facts"></dl>
+      <ul id="up-progress" class="notes"></ul>
+      <div class="app-actions wrap">
+        <button id="up-all" class="chip" type="button">Install everything</button>
+        <button id="up-check" class="chip" type="button">Check now</button>
+      </div>
+      <ul id="up-summary" class="notes"></ul>
+    </section>
+
+    <section class="zb-part" aria-labelledby="up-system-title">
+      <h3 id="up-system-title">System</h3>
+      <p class="summary">Ubuntu, Docker and Tailscale, from apt's signed repositories. Security updates install themselves every morning; these are the rest. Nothing is ever removed, and anything apt holds back is left for SSH.</p>
+      <ul id="up-packages" class="notes"></ul>
+      <details class="up-details"><summary id="up-all-summary">Nothing to install</summary><ul id="up-all-list" class="notes"></ul></details>
+      <dl id="up-system-facts" class="facts"></dl>
+      <div class="app-actions wrap"><button id="up-system" class="chip" type="button">Install system updates</button></div>
+    </section>
+
+    <section class="zb-part" aria-labelledby="up-apps-title">
+      <h3 id="up-apps-title">Apps: refresh in place</h3>
+      <p class="summary">New builds of the same version, downloaded as their READMEs say. A new version (Jellyfin 12.5, Glances 4.5.11) is a change in the repo: see Updated by hand. This also applies any compose.yaml change already pulled with git, so don't press it between a git pull and its roll-out.</p>
+      <ul id="up-apps-list" class="devices"></ul>
+      <dl id="up-apps-facts" class="facts"></dl>
+      <div class="app-actions wrap"><button id="up-apps" class="chip" type="button">Refresh apps</button></div>
+    </section>
+
+    <section id="up-reboot-part" class="zb-part" aria-labelledby="up-reboot-title" hidden>
+      <h3 id="up-reboot-title">Restart the server</h3>
+      <p id="up-reboot-why" class="summary"></p>
+      <ul class="notes">
+        <li class="warn">Everything is down for about two minutes and everyone is signed out. If it doesn't come back, someone has to be at the server with a screen and keyboard: best done from home.</li>
+        <li>Best after Install everything, so one restart covers a new kernel too. Nothing ever restarts the server by itself.</li>
+      </ul>
+      <dl id="up-reboot-facts" class="facts"></dl>
+      <div class="app-actions wrap"><button id="up-reboot" class="chip danger" type="button">Restart now</button></div>
+    </section>
+
+    <section class="zb-part" aria-labelledby="up-hand-title">
+      <h3 id="up-hand-title">Updated by hand</h3>
+      <p class="summary">A new version of these needs a change in the repo and the checks in its README (themes, configs, database upgrades). Ask Claude in the terminal, for example "update Authelia to the latest version", or follow the README's Updating section.</p>
+      <ul id="up-hand" class="devices"></ul>
+    </section>
+
+    <p class="summary">Full output of every job: <code>journalctl -u homeserver-update</code> on the server.</p>
+    <p id="up-status" class="status zb-status" role="status"></p>
+  </section>
+
+  <!-- Settings: this device's layout, clock and app reloads (settings.js). keys-view: the Keys page's layout and inputs. -->
+  <section id="settings-view" class="keys-view" aria-labelledby="settings-title" hidden>
+    <div class="app-head">
+      <h2 id="settings-title">Settings</h2>
+    </div>
+    <p class="summary">Saved on this device only, in this browser's storage. On an iPhone, Safari clears it after 7 days without a visit, unless the dashboard is on the Home Screen.</p>
+
+    <form id="settings-form" class="keys-form">
+      <fieldset>
+        <legend>Layout</legend>
+        <p>Move, hide or show the links in the top bar, the parts of Home, the server readings and the app tiles, on Home itself.</p>
+        <div class="app-actions wrap">
+          <button id="settings-edit" class="chip" type="button">Edit layout</button>
+          <button id="settings-reset" class="chip danger" type="button">Reset layout</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Clock</legend>
+        <select id="settings-clock" aria-label="Clock">
+          <option value="full">Full</option>
+          <option value="noseconds">No seconds</option>
+          <option value="time">Time only</option>
+          <option value="off">Off</option>
+        </select>
+        <p>Full: Tuesday 15 December at 14:05:09. No seconds: Tuesday 15 December at 14:05. Time only: 14:05.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Apps</legend>
+        <label class="check"><input id="settings-reload" type="checkbox"> Reload open apps when the theme changes</label>
+        <p>Off: an app open in the dashboard keeps the old look, and anything playing or unlocked in it, until you press its Reload button.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Pages and apps</legend>
+        <div id="settings-links" class="app-actions wrap"></div>
+      </fieldset>
+    </form>
+
+    <p id="settings-status" class="status" role="status"></p>
+  </section>
+
+  <!-- Apps with "embed": true in apps.json open here, at #<id>. Frames stay loaded when you switch away. -->
+  <section id="app-view" class="app-view" aria-labelledby="app-title" hidden>
+    <div class="app-head">
+      <h2 id="app-title"></h2>
+      <div class="app-actions">
+        <button id="app-reload" class="chip" type="button">Reload</button>
+        <a id="app-open" class="chip" target="_blank" rel="noopener" title="Open this app on its own, outside the dashboard">New tab</a>
+      </div>
+    </div>
+    <div id="frames" class="frames">
+      <p id="app-loading" class="app-loading" role="status">Connecting</p>
+    </div>
+  </section>
+</body>
+</html>

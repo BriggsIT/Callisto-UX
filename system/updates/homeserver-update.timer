@@ -1,0 +1,12 @@
+# The Updates page's morning check: refreshes apt's list, asks Docker Hub about the moving tags, installs nothing.
+# Installed to /etc/systemd/system/. After the 03:30 backup and after unattended-upgrades (06:00, up to an hour late).
+[Unit]
+Description=Morning check for the dashboard's Updates page
+
+[Timer]
+OnCalendar=*-*-* 07:45:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
