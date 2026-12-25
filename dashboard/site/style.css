@@ -1,8 +1,9 @@
-/* THEMES. Cyberpunk is the default: the variables on :root below. Another theme is one file,
+/* THEMES. Cyberpunk's values are the base: the variables on :root below. The default theme is Callisto
+   (themes/callisto.css, first in THEMES in theme.js). Another theme is one file,
    themes/<id>.css, linked from index.html and offline.html after this one. A family of themes may share one
    design file, scoped with html:is([data-theme="<a>"], [data-theme="<b>"]) (as specific as html[data-theme]),
-   and keep only its colours in each theme's own file: creamy.css, with latte.css, periwinkle.css and
-   matcha.css. theme.js sets data-theme="<id>" on <html> before the page paints; the picker in the top bar
+   and keep only its colours in each theme's own file: creamy.css, with latte.css, garden.css and
+   graphite.css. theme.js sets data-theme="<id>" on <html> before the page paints; the picker in the top bar
    (#theme) changes it on the fly.
 
    A theme file
@@ -19,24 +20,31 @@
 
    Hooks
    - Background: body has background: var(--bg-layers), var(--bg). --bg-layers is a list of background
-     layers (Cyberpunk's glows and grid), or none.
-     body::before is an empty fixed layer behind the content: background var(--backdrop), none by default.
-     body::after is a fixed layer over everything that clicks pass through: background var(--overlay)
-     (Cyberpunk's scanlines), or none. It's hidden while an app is open (body.app-mode).
+     layers (Cyberpunk's glows and grid), or none. :root's --bg-layers, --backdrop and --overlay are
+     Cyberpunk's, so set all three (none if unused). A url() in any of them, or in --logo, needs a root path
+     (url("/themes/<id>/x.svg")): it's used in this file, so a relative one points at the page, not the theme.
+     body::before is an empty fixed layer behind the content: background var(--backdrop) (Cyberpunk's
+     scanlines), or none. body::after is a fixed layer over everything that clicks pass through: background
+     var(--overlay) (faint enough that text keeps its contrast), or none. It's hidden while an app is open (body.app-mode).
      Either may be animated from the theme file; prefers-reduced-motion stops every animation.
    - Corners: --cut (panels, search box) and --cut-sm (chips, icons, app frame) size the angled cuts.
      --corners, --corners-sm and --corners-search are the clip-paths: set all three to none to turn the
      cuts off, then round corners with --radius if you like.
-   - Title: <h1 data-text="bserver"> in the top bar. h1::before and h1::after are hidden copies of its text
-     (content: attr(data-text)) that --title-glitch animates. For your own effect: --title-glitch: none,
-     then style html[data-theme="<id>"] h1, h1::before and h1::after (h1::first-letter is --accent).
-   - Site name: "bserver", or the theme's own name from theme.js (the Creamy themes: "Fserver"), which
-     renames the title's link and data-text, the tab title and the favicon; <html data-name> has it. The
-     title is renamed only once the page is parsed: hide it until data-text has the name (creamy.css).
+   - Logo: Home starts with .hero: .logo (a link showing --logo: url("/brand/logo-<id>.webp"), at the ratio
+     --logo-ratio, at most --logo-width wide) and .hero-side (the server's name). Every theme has its own logo
+     and favicon (site/brand/logo-<id>.webp and icon-<id>.png), drawn by dashboard/brand/brand.html and made by
+     dashboard/brand/make-brand.js.
+     .hero::before and ::after are free for a theme's decorations.
+   - Title: <h1 data-text="Callisto"> on the offline page's bar (the dashboard's is for screen readers only).
+     h1::before and h1::after are hidden copies of its text (content: attr(data-text)) that --title-glitch
+     animates. For your own effect: --title-glitch: none, then style html[data-theme="<id>"] h1, h1::before and
+     h1::after (h1::first-letter is --accent).
+   - Clock: #clock holds .clock-time, then .clock-date (none for "Time only"), each a block: the time over a
+     smaller muted date. Style each span; their order is fixed.
    - Text marks you can change or empty with content: h2::before "// ", .search::before ">",
      .notes li::before "> ", .app-loading::after "_".
    - Layout settings (settings.js), styled here from --line, --muted, --warn and .chip, so a theme needn't
-     touch them: #gear (a .chip.small, Settings), [data-off] (an item hidden on this device: kept in the page,
+     touch them: #gear and #logout (each a .chip.small: Settings, Sign out), [data-off] (an item hidden on this device: kept in the page,
      last in its list, display: none outside edit mode), body.editing (Edit layout on Home: .edit-bar, and in
      each item .edit-tools: a .grip and buttons, all .chip.small; hidden items dimmed and marked "Hidden").
 
@@ -48,13 +56,20 @@
    at 390 px and desktop widths. The apps inside the frame follow the theme too, from its palette in
    themes/apps/<id>.css and the terminal's colours (README.md, "Themes"). */
 
-/* CYBERPUNK
+/* CYBERPUNK (id "cyberpunk"): the :root values below, and its own rules (html[data-theme="cyberpunk"]) near the end.
    VOICE   personal start page for a home server: loud, but every number readable
-   IDEA    a netrunner's deck HUD: cut-corner panels on a neon grid, faint CRT scanlines
-   PICTURE the live server readout: segmented neon meters that turn hot above 85%
-   COLOUR  near-black blue ground, cyan lead (--accent), magenta support, yellow warning
-   TYPE    Orbitron 700 for names, Share Tech Mono for everything else (both in fonts/)
-   LAYOUT  title and clock across the top, search, six readouts, app tiles; one column on a phone */
+   IDEA    a netrunner's deck HUD: neon-edged cut-corner panels on a grid washed cyan, violet and magenta, faint
+           CRT scanlines under the cards
+   PICTURE the logo: CALLISTO in Orbitron split magenta and cyan, glitch slices, HUD brackets, "// SYS.ONLINE"
+           and "NODE 01", a neon-outlined helmet for the O with a magenta-to-cyan visor (brand/logo-cyberpunk.webp,
+           from dashboard/brand/cyberpunk.js). Round it: coloured corner brackets on the readouts (only the outer
+           corners on a phone), circuit traces from Health's heading and round the Tailnet's devices (SVG parts
+           in themes/cyberpunk/), a block cursor after each heading, magenta ticks either side of the search
+   COLOUR  near-black blue ground, cyan lead (--accent), magenta support, yellow warning; pops of cyan, magenta,
+           yellow, violet and lime across the cards: brackets, meters, cursors, filled app icons
+   TYPE    Orbitron 700 for headings, names and big readings, Share Tech Mono for everything else (both in fonts/)
+   LAYOUT  the shared one: a panel of links, a two-line clock and tools across the top (one row from 1366 px), the logo and the server's name, search, the
+           readouts in a row, app tiles four across; inner cards (containers, checks, devices) flat and quiet */
 
 @font-face {
   font-family: "Orbitron";
@@ -88,13 +103,13 @@
 
   /* Glows and shadows (none, or 0px for --glow-dot, turns one off) */
   --glow-title: 0 0 6px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent);
-  --glow-heading: 0 0 8px color-mix(in srgb, var(--accent-2) 55%, transparent);
+  --glow-heading: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
   --glow-text: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); /* clock, readings, current nav link */
   --glow-readout: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); /* big readings: uptime, offline cards */
   --glow-icon: 0 0 8px var(--accent); /* the letter or emoji in a tile's icon */
   --glow-dot: 8px; /* blur round status dots, in each dot's own colour */
   --glow-tile: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); /* hovered or focused tile */
-  --glow-meter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent));
+  --glow-meter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); /* Cyberpunk itself: none (below), so the track stays crisp */
   --glow-meter-hot: drop-shadow(0 0 5px color-mix(in srgb, var(--warn) 60%, transparent));
   --glow-search: inset 0 0 0 1px var(--accent), inset 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent); /* focused search box */
   --glow-input: inset 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent); /* focused input on Keys and Zomboid */
@@ -106,12 +121,14 @@
 
   /* Page background (body::before and body::after are the optional layers) */
   --bg-layers:
-    radial-gradient(900px 500px at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
-    radial-gradient(800px 500px at 100% 100%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%),
-    linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 44px 44px;
-  --backdrop: none;
-  --overlay: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.14) 2px 3px); /* CRT scanlines */
+    radial-gradient(760px 620px at -4% 38%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(700px 520px at 50% 12%, rgb(124 58 237 / 0.16), transparent 70%),
+    radial-gradient(800px 660px at 104% 62%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
+    radial-gradient(560px 420px at 86% -8%, rgb(253 224 71 / 0.06), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 40px 40px;
+  --backdrop: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px); /* CRT scanlines, under the cards */
+  --overlay: none;
 
   /* Corners */
   --cut: 14px; /* panels and the search box */
@@ -127,13 +144,18 @@
   --edge-frame: linear-gradient(135deg, var(--accent), var(--line) 30%, var(--line) 70%, var(--accent-2)); /* the app frame */
 
   /* Meters */
-  --meter-track: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 10px); /* empty segments */
-  --meter-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px); /* cuts the fill into segments; none: solid */
-  --meter-fill: linear-gradient(90deg, var(--accent), var(--accent-2)); /* runs across the whole track; the value reveals it */
-  --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--accent-2));
+  --meter-track: linear-gradient(var(--line), var(--line)); /* the empty part; segments: a repeating gradient */
+  --meter-mask: none; /* cuts the fill into segments, e.g. repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px) */
+  --meter-fill: linear-gradient(var(--accent), var(--accent)); /* runs across the whole track; the value reveals it */
+  --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--bad)); /* 85% and over */
 
   /* Title */
   --title-glitch: glitch 0.9s steps(2, end) 1; /* animation of h1::before and h1::after; none turns it off */
+
+  /* Logo (Home, top left): the picture, its width / height, and the most it's shown wide */
+  --logo: url("/brand/logo-cyberpunk.webp");
+  --logo-ratio: 2696 / 482;
+  --logo-width: 560px;
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -142,6 +164,7 @@
 [hidden] { display: none !important; }
 
 body {
+  display: flow-root; /* the floating bars' top margin stays inside: a short page doesn't scroll */
   margin: 0;
   min-height: 100vh;
   color: var(--text);
@@ -161,7 +184,7 @@ body::before {
   background: var(--backdrop);
 }
 
-/* Over everything (--overlay: CRT scanlines, faint enough that text keeps its contrast) */
+/* Over everything (--overlay, faint enough that text keeps its contrast) */
 body::after {
   content: "";
   position: fixed;
@@ -170,14 +193,47 @@ body::after {
   background: var(--overlay);
 }
 
+/* The page is at most 1320 px wide, its content 1280 px: six readouts across, four tiles */
 main {
-  max-width: 1000px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 28px max(16px, 4vw) 56px;
+  padding: 28px clamp(12px, 3vw, 20px) 56px;
 }
 
 /* Keep the sticky top bar off whatever is scrolled to: #home links and keyboard focus (the bar is at most 143 px) */
 html { scroll-padding-top: 160px; }
+
+/* Home's logo, top left, and the server's name on the right; one column on a phone */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, var(--logo-width)) minmax(max-content, 1fr); /* the name never squeezed */
+  align-items: end;
+  gap: 16px 24px;
+  margin: 6px 0 4px;
+}
+
+.hero .logo {
+  display: block;
+  aspect-ratio: var(--logo-ratio);
+  background: var(--logo) left center / contain no-repeat;
+}
+
+.hero-side {
+  margin: 0 0 12px;
+  text-align: right;
+  color: var(--text);
+}
+
+.hero-side span {
+  display: block;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-side { text-align: left; margin: 0; }
+}
 
 /* Top bar: title, nav to the dashboard and each embedded app, clock. Stays put in every view. */
 .bar {
@@ -188,7 +244,8 @@ html { scroll-padding-top: 160px; }
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 24px;
-  padding: 14px max(16px, 4vw);
+  /* the bar's content lines up with the page's */
+  padding: 14px max(clamp(12px, 3vw, 20px), (100% - 1280px) / 2);
   background: var(--bar);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
@@ -207,68 +264,49 @@ html { scroll-padding-top: 160px; }
   padding: 2px;
 }
 
-.bar #clock { margin-left: auto; }
+/* The clock, the theme picker (theme.js), Settings (the gear, settings.js) and Sign out stay together at the right,
+   on the links' row when there's room, on a row of their own when not */
+.bar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
 
-/* Theme picker (theme.js): a chip, after the clock */
+.bar #clock { margin-right: 16px; }
+
 #theme { padding-right: 6px; }
 
-/* With the clock off (Settings), the picker keeps to the right */
-.bar #clock[hidden] ~ #theme { margin-left: auto; }
-
-/* Settings (settings.js): a gear just after the picker. Its margins cancel its width and the gap before it, so
-   the bar wraps exactly as it would without it: it hangs into the bar's padding (4vw: 28.8px or more here). */
-#gear {
+:is(#gear, #logout) {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  margin: 0 -28px 0 -20px;
 }
 
-#gear svg { width: 16px; height: 16px; }
-
-/* Up to 1199 px the clock and picker have a row of their own with room for it: no need to hang near the edge */
-@media (min-width: 721px) and (max-width: 1199px) {
-  #gear { margin-right: 0; }
-}
+:is(#gear, #logout) svg { width: 16px; height: 16px; }
 
 #theme option {
   background: var(--panel);
   color: var(--text);
 }
 
+/* A phone: the clock, picker and buttons on top in one row (the clock at the left, its date wrapping if it must),
+   the links below, scrolling */
 @media (max-width: 720px) {
-  #nav {
-    order: 3;
-    width: 100%;
-  }
+  .bar-tools { order: -1; width: 100%; }
+  .bar #clock { margin-right: 0; text-align: left; }
+  .bar #clock .clock-date { white-space: normal; } /* a long date wraps rather than running under the picker */
+  #theme { margin-left: auto; }
+  #nav { width: 100%; }
 
-  /* The picker moves up beside the title; the clock keeps to the right of its own line */
-  #theme {
-    order: 1;
-    margin-left: auto;
-  }
-
-  .bar #clock {
-    order: 2;
-    flex-grow: 1;
-    text-align: right;
-  }
-
-  /* The gear beside the picker, in the room the title's row has left over (the bar's padding is too narrow) */
-  #gear { order: 1; margin-right: 0; }
-
-  /* On a phone every pixel of height goes to the app */
+  /* With an app open every pixel of height goes to it: no clock, and the buttons end the links' one row. The
+     tools keep their size; the links scroll in what's left */
   body.app-mode #clock { display: none; }
-  body.app-mode .bar { padding-block: 10px; }
-}
-
-/* Where the title's row has no room for it, the gear ends the links' row instead (the links scroll): 382 px or
-   narrower (Starship's title is the widest), and from 500 px, where on some days the clock fits on the title's row too */
-@media (max-width: 382px), (min-width: 500px) and (max-width: 720px) {
-  #gear { order: 3; }
-  #nav { flex: 1 1 calc(100% - 40px); }
+  body.app-mode .bar { flex-wrap: nowrap; padding-block: 10px; }
+  body.app-mode .bar-tools { order: 0; width: auto; flex: none; flex-wrap: nowrap; }
+  body.app-mode #nav { flex: 1 1 auto; width: auto; }
 }
 
 /* Nav links and frame buttons */
@@ -315,7 +353,7 @@ body.app-mode {
   overflow: hidden;
 }
 
-/* No scanlines over a terminal or a vault: readability first */
+/* No overlay over a terminal or a vault: readability first */
 body.app-mode::after { display: none; }
 
 .app-view {
@@ -341,18 +379,19 @@ body.app-mode::after { display: none; }
   gap: 8px;
 }
 
+.app-view .app-actions { flex: none; } /* an app's Reload and New tab keep their size; its title gives way */
+
 /* Phones: page buttons drop below the title, then onto more rows, rather than running off the screen */
 @media (max-width: 480px) {
   .keys-view :is(.app-head, .app-actions) { flex-wrap: wrap; }
 }
 
-/* A phone on its side: one slim row for the bar (title and scrolling nav), so the app gets the height.
-   The clock, theme picker and gear are on the home page. */
+/* A phone on its side: one slim row for the bar (the scrolling links), so the app gets the height.
+   The clock, theme picker and buttons are on the home page. */
 @media (max-height: 500px) {
   body.app-mode .bar { flex-wrap: nowrap; padding-block: 6px; }
-  body.app-mode .bar h1 { flex: none; font-size: 1.1rem; }
   body.app-mode #nav { flex: 1 1 auto; min-width: 0; order: 0; width: auto; }
-  body.app-mode :is(#clock, #theme, #gear) { display: none; }
+  body.app-mode .bar-tools { display: none; }
   body.app-mode .app-view { padding-block: 6px; gap: 6px; }
 }
 
@@ -360,6 +399,7 @@ body.app-mode::after { display: none; }
 @media (max-width: 359px) {
   .app-view .app-head { flex-wrap: wrap; }
   .app-view .chip { padding-inline: 10px; letter-spacing: 0.04em; }
+  body.app-mode #theme { display: none; } /* a small phone in an app: the links get the picker's room (it's on Home) */
 }
 
 .frames {
@@ -464,10 +504,16 @@ h1::after { animation-direction: reverse; }
 #clock {
   color: var(--accent);
   letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-align: right;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   text-shadow: var(--glow-text);
+  white-space: nowrap;
 }
+
+#clock > span { display: block; }
+#clock .clock-date { color: var(--muted); font-size: 0.8em; text-shadow: none; }
 
 h2 {
   margin: 36px 0 12px;
@@ -532,6 +578,17 @@ h2::before {
   box-shadow: var(--glow-search);
 }
 
+/* The search box's clear button in the theme's muted colour, not the browser's blue */
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+
 /* Panels: cut corners, a neon edge fading cyan to magenta */
 .stat,
 .tile,
@@ -545,9 +602,10 @@ h2::before {
   clip-path: var(--corners);
 }
 
+/* The server's readouts: all in one row on a desktop (five or six, as many as are shown), two across on a phone */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
@@ -571,8 +629,8 @@ h2::before {
   text-shadow: var(--glow-text);
 }
 
-/* Segmented meter: dim empty blocks; the beam runs cyan to magenta across the whole
-   track and is revealed up to the value (app.js sets the clip), so colour shows the level */
+/* Meter: the fill (--meter-fill, maybe a gradient) runs across the whole track and is revealed up to the value
+   (app.js sets the clip), so a gradient's colour shows the level; --meter-mask can cut it into segments */
 .meter {
   height: 10px;
   margin-top: 10px;
@@ -619,7 +677,7 @@ h2::before {
    Updates), through a layer the link stretches over it. Edit layout takes the href away (settings.js), and with it the layer, so the card's controls
    work. Hover lifts it like an app tile, in every theme. Focus and hover give it a tile's focus edge, at a panel's
    own weight (:where) so a theme's panel rules still win, and focus a ring, which only a panel with cut corners
-   clips away. The reading never splits or touches the name: if both can't fit (Steampunk's wide capitals), it
+   clips away. The reading never splits or touches the name: if both can't fit (a theme's wide capitals), it
    takes a line of its own. */
 .stat:has(> .card-link) { position: relative; transition: translate 0.15s; }
 .stat:has(> .card-link[href]:hover) { translate: 0 -2px; }
@@ -655,7 +713,7 @@ a.card-link { display: block; color: var(--text); text-decoration-color: var(--a
 /* App tiles */
 .apps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -852,7 +910,10 @@ a.card-link { display: block; color: var(--text); text-decoration-color: var(--a
   .containers .device-name { font-size: 0.72rem; letter-spacing: 0; }
 }
 
-.checks { margin-top: 12px; }
+.checks {
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
 
 .facts {
   display: grid;
@@ -1215,8 +1276,8 @@ body.editing { overflow-anchor: none; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin: -16px calc(-1 * max(16px, 4vw)) 0;
-  padding: 10px max(16px, 4vw);
+  margin: 12px calc(-1 * clamp(12px, 3vw, 20px)) 0; /* under the logo, to main's edges */
+  padding: 10px clamp(12px, 3vw, 20px);
   background: var(--bar);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
@@ -1249,6 +1310,8 @@ body.editing { overflow-anchor: none; }
 }
 
 #nav .edit-tools { display: inline-flex; margin: 0 0 0 10px; vertical-align: middle; }
+#nav .chip[aria-current="page"] .edit-tools .chip { background: var(--bg); color: var(--text); } /* on a filled chip */
+.editing #nav .chip { max-width: 100%; } /* on a phone, a link too wide for the bar puts its controls under its name */
 
 /* Each tile's controls sit closer to it than to the tile above, and a part's closer to its heading */
 .editing .apps { row-gap: 28px; }
@@ -1274,7 +1337,7 @@ body.editing { overflow-anchor: none; }
 
 /* A hidden item dims, but not the lists inside a hidden part, whose items keep their own controls and state */
 .editing [data-off] > :not(.edit-tools, .stats:not(.checks), .apps) { opacity: 0.45; }
-/* On a panel of its own: it often sits straight on the page's backdrop (Steampunk's sky) */
+/* On a panel of its own: it often sits straight on the page's backdrop (a theme's own picture) */
 [data-off] > .edit-tools::after { content: "Hidden"; padding: 0 6px; color: var(--warn); background: var(--panel); border-radius: var(--radius); }
 /* Being dragged: outlined (dimmed would look hidden); over a chip's hover style and a part's own frame */
 .editing .dragging,
@@ -1376,6 +1439,311 @@ code { color: var(--accent); }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* CYBERPUNK's own look, on top of the :root values: scoped, so none of it reaches the other themes, which build on
+   this file too. Its decorations hug the cards and headings and let clicks through. */
+html[data-theme="cyberpunk"] {
+  --logo-width: min(640px, 100% - 240px); /* leaves the server's name room beside it on a tablet */
+  /* The pops of colour: brackets, meters, headings' cursors, app icons */
+  --cyber-cyan: #22d3ee;
+  --cyber-magenta: #ff2bd6;
+  --cyber-yellow: #fde047;
+  --cyber-violet: #a78bfa;
+  --cyber-lime: #a3e635;
+  --cyber-raised: #0e1628; /* flat inner cards: containers, checks, devices */
+  --cyber-cursor: var(--cyber-cyan);
+  --cyber-meter: var(--cyber-cyan);
+
+  /* The top bar: a neon-edged panel in line with the page, links as cut-corner chips, the current one lit */
+  & .bar {
+    margin: 14px max(clamp(12px, 3vw, 20px), (100% - 1280px) / 2) 0;
+    padding-inline: 18px;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      var(--edge-frame) border-box;
+    backdrop-filter: none;
+    clip-path: var(--corners);
+  }
+
+  & body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
+
+  & .chip {
+    color: var(--text);
+    background: var(--panel);
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  /* The bar's links a little tighter, so they, the clock and the tools share one row on a wide screen (1366 and up) */
+  & #nav { gap: 6px; }
+  & .bar .chip { padding-inline: 10px; letter-spacing: 0.01em; }
+
+  & :is(.chip.danger, .offline-chip) { color: var(--warn); }
+
+  & .chip[aria-current="page"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    text-shadow: none;
+  }
+
+  & .chip[aria-current="page"]:focus-visible { box-shadow: inset 0 0 0 2px var(--bg); }
+
+  /* The clock, as on the mockup: the time in cyan Orbitron over the date, muted */
+  & #clock {
+    margin-right: 4px;
+    font: 700 0.8rem/1.3 var(--display);
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  & #clock .clock-date { font: 400 0.75rem/1.3 var(--body); letter-spacing: 0.02em; }
+
+  & .hero-side span { color: var(--accent-2); }
+
+  & .keys-view > .app-head { margin-bottom: 10px; } /* the tight Orbitron title needs air before the intro */
+
+  /* Headings: white Orbitron with a cyan glow and a block cursor, its colour by the part's place on Home */
+  & h2 {
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  & h2::before { content: none; }
+
+  & h2::after {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 18px;
+    margin-left: 12px;
+    vertical-align: -2px;
+    background: var(--cyber-cursor);
+    box-shadow: 0 0 8px var(--cyber-cursor);
+  }
+
+  & #home > section:nth-of-type(4n + 2) { --cyber-cursor: var(--cyber-magenta); }
+  & #home > section:nth-of-type(4n + 3) { --cyber-cursor: var(--cyber-yellow); }
+  & #home > section:nth-of-type(4n + 4) { --cyber-cursor: var(--cyber-violet); }
+
+  /* Search: a neon edge, a magenta tick either side */
+  & .search input {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      var(--edge-frame) border-box;
+    clip-path: none;
+  }
+
+  & .search input::placeholder { letter-spacing: 0.04em; text-transform: none; }
+
+  & .search::after {
+    content: "";
+    position: absolute;
+    inset: 50% -10px auto;
+    height: 20px;
+    translate: 0 -50%;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) left / 3px 100% no-repeat,
+      linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) right / 3px 100% no-repeat;
+  }
+
+  & .editing .search::after { display: none; } /* as the prompt: the box now holds the controls too */
+
+  /* Readings: mixed case, white values, a big reading in Orbitron */
+  & .label { letter-spacing: 0.04em; text-transform: none; }
+  & .label span + span { color: var(--text); text-shadow: none; }
+
+  @media (max-width: 400px) { & .app-view .app-head h2 { font-size: 1rem; } } /* the title and its cursor on one line */
+
+  & .big {
+    font: 700 1.15rem/1.25 var(--display); /* the uptime: "6 days 4 h" on one line in a sixth of the page */
+    letter-spacing: 0.02em;
+  }
+
+  /* Uptime's label has no value beside it: a blank one as tall, so it sits level with the other labels */
+  & [data-id="uptime"] .label::after { content: "\200b" / ""; font-size: 1.15rem; }
+
+  /* Home's readouts: square, so corner brackets can sit just outside them, in turn cyan, magenta, yellow, violet
+     and lime: top left (with a short bar over the top right) and bottom right */
+  & .stats:not(.checks) { row-gap: 28px; } /* when they wrap, one row's brackets don't meet the next's */
+
+  & .stats:not(.checks) > .stat {
+    --cyber-bracket: var(--cyber-cyan);
+    position: relative;
+    clip-path: none;
+  }
+
+  & .stats:not(.checks) > .stat:nth-child(5n + 2) { --cyber-bracket: var(--cyber-magenta); }
+  & .stats:not(.checks) > .stat:nth-child(5n + 3) { --cyber-bracket: var(--cyber-yellow); }
+  & .stats:not(.checks) > .stat:nth-child(5n + 4) { --cyber-bracket: var(--cyber-violet); }
+  & .stats:not(.checks) > .stat:nth-child(5n + 5) { --cyber-bracket: var(--cyber-lime); }
+
+  & .stats:not(.checks) > .stat::before,
+  & .stats:not(.checks) > .stat::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  & .stats:not(.checks) > .stat::before {
+    inset: -9px -7px auto;
+    height: 25px;
+    background:
+      linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) 0 2px / 23px 2px no-repeat,
+      linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) 0 2px / 2px 23px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--cyber-bracket) 70%, transparent), color-mix(in srgb, var(--cyber-bracket) 70%, transparent)) right 15px top 0 / 22px 4px no-repeat;
+  }
+
+  & .stats:not(.checks) > .stat::after {
+    right: -7px;
+    bottom: -7px;
+    width: 23px;
+    height: 23px;
+    border: solid var(--cyber-bracket);
+    border-width: 0 2px 2px 0;
+  }
+
+  /* Meters: thin, solid and crisp, each reading in its own colour (a glow on .meter would tint the empty track
+     too; only a hot one keeps it) */
+  & .meter {
+    height: 6px;
+    --meter-fill: linear-gradient(var(--cyber-meter), var(--cyber-meter));
+    --glow-meter: none;
+  }
+
+  & .stat[data-id="mem"] { --cyber-meter: var(--cyber-violet); }
+  & .stat[data-id="disk"] { --cyber-meter: var(--cyber-magenta); }
+  & .stat[data-id="media"] { --cyber-meter: var(--cyber-yellow); }
+
+  /* App icons: cut-corner chips filled with a colour each, dark letters (the first, the terminal, dark with cyan) */
+  & .icon {
+    border: 0;
+    color: var(--bg);
+    text-shadow: none;
+    background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  }
+
+  & .apps li:nth-child(8n + 1) .icon { background: linear-gradient(135deg, #334155, #0b1120); color: var(--accent); }
+  & .apps li:nth-child(8n + 2) .icon { background: linear-gradient(135deg, #fef08a, #facc15); }
+  & .apps li:nth-child(8n + 4) .icon { background: linear-gradient(135deg, #c4b5fd, #8b5cf6); }
+  & .apps li:nth-child(8n + 5) .icon { background: linear-gradient(135deg, #ff7ae6, #ff2bd6); }
+  & .apps li:nth-child(8n + 6) .icon { background: linear-gradient(135deg, #7dd3fc, #a78bfa); }
+  & .apps li:nth-child(8n + 7) .icon { background: linear-gradient(135deg, #bef264, #84cc16); }
+  & .apps li:nth-child(8n + 8) .icon { background: linear-gradient(135deg, #ff7ae6, #fde047); }
+
+  /* Inner cards (containers, the checks, devices, Updates' apps): flat and quiet, so the neon stays on the main ones */
+  & :is(.checks > .stat, .devices .device) {
+    border: 1px solid var(--line);
+    background: var(--cyber-raised);
+    clip-path: none;
+  }
+
+  & .checks > .stat:has(> .card-link[href]:is(:hover, :focus-visible)) { border-color: var(--accent); }
+
+  /* Devices' dots as the containers' above them: green when up, grey (not the faint --line) when not */
+  & .device.online .dot { background: var(--ok); box-shadow: 0 0 var(--glow-dot) var(--ok); }
+  & .device:not(.online) .dot { background: var(--muted); }
+
+  & .device-name {
+    font-family: var(--body);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  /* Circuit traces: from Health's heading out to the right (a node, a chip, a kink, a node), and down the left side
+     of the Tailnet's devices and along their foot (the first card is always at the list's left edge; its right edge
+     can be empty columns). Lines are CSS, so they stretch; the parts are SVG files. */
+  & [data-id="health"] > h2 {
+    display: flex;
+    align-items: center;
+  }
+
+  & [data-id="health"] > h2::before {
+    content: "";
+    order: 1;
+    flex: 0 1 520px; /* about half the page wide: a trace, not a rule */
+    height: 24px;
+    margin-left: 14px;
+    pointer-events: none;
+    background:
+      url("themes/cyberpunk/trace-start.svg") left center / 64px 24px no-repeat,
+      url("themes/cyberpunk/trace-end.svg") right center / 114px 24px no-repeat,
+      linear-gradient(var(--cyber-cyan), var(--cyber-cyan)) left 6px top 13.2px / calc(100% - 120px) 1.6px no-repeat;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cyber-cyan) 70%, transparent));
+  }
+
+  & #devices { position: relative; }
+
+  /* The line 8 px out from the cards, in the page's side margin (20 px at most widths), the chip inside it */
+  & #devices:not(:empty)::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: -20px;
+    bottom: -14px;
+    width: 110px;
+    pointer-events: none;
+    background:
+      url("themes/cyberpunk/node-magenta.svg") left 6px top 0 / 12px 12px no-repeat,
+      url("themes/cyberpunk/chip-magenta.svg") left 0 top 70% / 24px 32px no-repeat,
+      url("themes/cyberpunk/node-magenta.svg") right 4px bottom 0 / 12px 12px no-repeat,
+      linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) left 11.2px top 6px / 1.6px calc(100% - 12px) no-repeat,
+      linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) left 12px bottom 5.2px / calc(100% - 22px) 1.6px no-repeat;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cyber-magenta) 70%, transparent));
+  }
+
+  @media (max-width: 720px) {
+    /* The clock (still two lines), picker and buttons share the top row; the links scroll under them */
+    & .bar { margin-inline: 12px; padding-inline: 12px; }
+    & .bar-tools { gap: 4px; flex-wrap: nowrap; }
+    & #clock { font-size: 0.75rem; }
+    & #clock .clock-date { font-size: 0.7rem; letter-spacing: 0; }
+    & #theme { flex: none; field-sizing: content; } /* as wide as "Cyberpunk", not the longest theme's name */
+    & .containers .device-name { font-size: 0.85rem; } /* lower case fits two across */
+
+    /* The page's edge is 12 px away: the side trace comes in to 6 px from the cards and drops its chip */
+    & #devices:not(:empty)::after {
+      left: -18px;
+      background:
+        url("themes/cyberpunk/node-magenta.svg") left 6px top 0 / 12px 12px no-repeat,
+        url("themes/cyberpunk/node-magenta.svg") right 4px bottom 0 / 12px 12px no-repeat,
+        linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) left 11.2px top 6px / 1.6px calc(100% - 12px) no-repeat,
+        linear-gradient(var(--cyber-magenta), var(--cyber-magenta)) left 12px bottom 5.2px / calc(100% - 22px) 1.6px no-repeat;
+    }
+  }
+
+  /* Two readouts across (.stats' 150 px columns, up to about 505 px wide): a bracket only on each card's outer top
+     corner, so none meet in the gap */
+  @media (max-width: 505px) {
+    & .stats:not(.checks) > .stat::after { content: none; }
+
+    & .stats:not(.checks) > .stat::before {
+      background:
+        linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) 0 2px / 23px 2px no-repeat,
+        linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) 0 2px / 2px 23px no-repeat;
+    }
+
+    & .stats:not(.checks) > .stat:nth-child(even)::before {
+      background:
+        linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) right 0 top 2px / 23px 2px no-repeat,
+        linear-gradient(var(--cyber-bracket), var(--cyber-bracket)) right 0 top 2px / 2px 23px no-repeat;
+    }
+  }
+
+  /* A small phone: no room for the chip after Health's heading */
+  @media (max-width: 380px) {
+    & [data-id="health"] > h2::before {
+      background:
+        url("themes/cyberpunk/trace-end.svg") right center / 114px 24px no-repeat,
+        linear-gradient(var(--cyber-cyan), var(--cyber-cyan)) left 0 top 13.2px / calc(100% - 114px) 1.6px no-repeat;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

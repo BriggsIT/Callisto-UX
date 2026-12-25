@@ -1,6 +1,6 @@
 # Electricity for the dashboard
 
-Part of [bserver](../../README.md).
+Part of [Callisto](../../README.md).
 
 Every 60 seconds, `energy_status.py` runs as root and works out how much electricity the server has used. It writes `/run/homeserver-dashboard/energy.json` for the dashboard's Electricity card and Energy page ([dashboard/README.md](../../dashboard/README.md)), next to the Tailscale and health files (same folder, same read-only mount). The file holds kWh and hours per day and the power now: no money, no meter or account details. The page works out the cost from the unit rate in `dashboard/site/energy-rates.json`.
 

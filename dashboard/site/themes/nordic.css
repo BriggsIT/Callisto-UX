@@ -1,11 +1,20 @@
 /* NORDIC (id "nordic"). The contract is at the top of ../style.css.
-   VOICE   the same start page, read in a cold stone hall: quiet and old, every number still plain
-   IDEA    carved slate tablets bound in bronze: thin double rules, small lozenge marks, square corners
-   PICTURE mist over a dark ridge at the foot of the page; the title cut into stone, warming slowly
+   VOICE   the same start page, read in a cold stone hall under the northern lights: quiet and old, every number plain
+   IDEA    slate tablets bound in bronze: a thin inlaid line inside each card, a bronze lozenge set into its top edge
+           (enamelled in turn green, frost, gold, violet, ember), double rules ending in runes, square corners
+   PICTURE the logo leads: CALLIST in gold leaf with enamel runes in its stems, a crested steel war helm for the O;
+           behind it an aurora over falling snow, a dark ridge at the foot of the page, bands of runes under Health
+           and Tailnet
    COLOUR  smoky charcoal and slate, bone text, aged gold lead (--accent), frost blue for focus and links
-           (--accent-2), ember for warnings, blood red for faults
-   TYPE    Cinzel (inscriptional capitals) for names and headings, Alegreya (a book serif) for the rest,
-           the system monospace for the Zomboid console. Both OFL, latin only, in ../fonts/. */
+           (--accent-2), ember for warnings, blood red for faults; the enamels for meters and app icons
+   TYPE    Cinzel (inscriptional capitals; its lower case are small capitals, so names keep their case) for
+           names and headings, Alegreya (a book serif) for the rest, the system monospace for the Zomboid console.
+           Both SIL OFL 1.1, latin only, ../fonts/OFL-nordic-*.txt
+   LAYOUT  Callisto's: the bar a tablet of its own (as wide as the app's frame in app view), the logo top left
+           of Home, readouts in one row. The Cinzel links are wide: on a desktop the bar takes two rows (links,
+           then the clock and buttons), as the mockup's chips can't share one row with all 11 links
+   FILES   the logo and favicon are images in ../brand/, the decorations SVG files in nordic/; all made by
+           dashboard/brand/make-brand.js from dashboard/brand/brand.html (nordic.js) */
 
 @font-face {
   font-family: "Cinzel";
@@ -22,12 +31,16 @@
 }
 
 html[data-theme="nordic"] {
-  /* Colours (contrast on --bg / --panel: text 14.8 / 13.5, muted 6.9 / 6.3, accent 9.0 / 8.2,
-     frost 10.1 / 9.1, warn 8.4 / 7.6, bad 5.2 / 4.7, line 3.5 / 3.2). Warn and bad sit apart (CIEDE2000 27)
-     so the 8 px status dots read as two colours. */
+  --logo: url("/brand/logo-nordic.webp");
+  --logo-ratio: 2694 / 631;
+  --logo-width: min(660px, 100% - 240px); /* leaves the server's name room beside it on a tablet */
+
+  /* Colours. Contrast on --bg / a card's lightest part (#1d2125): text 14.8 / 12.9, muted 6.9 / 6.0,
+     accent 9.0 / 7.8, frost 10.1 / 8.8, warn 8.4 / 7.3, bad 5.2 / 4.5, line 3.5 / 3.0. Warn and bad sit apart
+     (CIEDE2000 27) so the 8 px status dots read as two colours. */
   --bg: #111315;
   --panel: #1a1d20;
-  --bar: color-mix(in srgb, var(--bg) 92%, transparent);
+  --bar: #1a1d20;
   --line: #666b70;
   --text: #ebe5d8;
   --muted: #a49d8e;
@@ -38,31 +51,41 @@ html[data-theme="nordic"] {
   --bad: #ec5151;
   scrollbar-color: var(--line) var(--bg);
 
+  /* A tablet: slate, a darker edge, a bronze line inlaid 5 px inside it */
+  --nordic-slab: linear-gradient(180deg, #1d2125, #16191c);
+  --nordic-edge: #3a3d40;
+  --nordic-inlay: rgb(156 122 69 / 0.35);
+  --nordic-shadow: 0 10px 30px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.04);
+
   /* Engraved: shadow above the strokes, a lit lower edge, a faint warm halo (h1::after adds to it) */
   --glow-title: 0 -1px 0 rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.1), 0 0 18px rgb(207 176 122 / 0.14);
-  --glow-heading: none;
+  --glow-heading: 0 -1px 0 rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.08);
   --glow-text: none;
   --glow-readout: none;
   --glow-icon: none;
-  --glow-dot: 3px;
+  --glow-dot: 0px;
   --glow-tile: drop-shadow(0 0 8px rgb(207 176 122 / 0.2));
   --glow-meter: none;
   --glow-meter-hot: none;
-  --glow-input: inset 0 0 0 1px var(--accent-2); /* with the frost border: a 2 px ring (search box too) */
+  --glow-input: inset 0 0 0 1px var(--accent-2); /* with the frost border: a 2 px ring */
 
   --display: "Cinzel", Georgia, "Times New Roman", serif;
   --body: "Alegreya", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* Cold mist falling from the top, darker corners */
+  /* The sky, top layer first: the ridge at the foot of the page (a phone crops it rather than squeezing it),
+     the veil (below), snow, the aurora's curtains, then soft washes of its colours (blurred discs in the mockup) */
   --bg-layers:
-    radial-gradient(1100px 460px at 50% -6%, rgb(196 210 222 / 0.09), transparent 70%),
-    radial-gradient(700px 380px at 100% 30%, rgb(158 196 216 / 0.04), transparent 70%),
-    radial-gradient(140% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.45));
-  /* Two far ridges at the foot of the screen, behind the content */
-  --backdrop:
-    linear-gradient(to top, rgb(196 210 222 / 0.035), transparent 160px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200V118l70-20 55 14 95-58 70 40 60-16 90-62 75 64 75-24 85 38 80-54 80 42 70-22 95-58 70 62 60-18 65 26v134z' fill='%2316191c'/%3E%3Cpath d='M0 200v-38l120-30 95 22 110-36 105 40 120-24 100 26 125-36 115 28 105-32 110 36 95-16v60z' fill='%230e1012'/%3E%3C/svg%3E") bottom / max(100%, 900px) 170px no-repeat; /* a phone crops the ridge rather than squeezing it */
+    url("/themes/nordic/ridge.svg") center bottom / max(100%, 900px) 190px no-repeat,
+    var(--nordic-veil),
+    url("/themes/nordic/snow.svg") center top / 1440px 1100px,
+    url("/themes/nordic/aurora.svg") center top / max(100%, 1440px) auto no-repeat,
+    radial-gradient(circle 650px at 180px 620px, rgb(31 107 92 / 0.22), rgb(31 107 92 / 0.11) 55%, transparent),
+    radial-gradient(circle 600px at calc(38% + 320px) 440px, rgb(42 74 92 / 0.25), rgb(42 74 92 / 0.12) 55%, transparent),
+    radial-gradient(circle 700px at calc(100% - 160px) 800px, rgb(75 58 120 / 0.2), rgb(75 58 120 / 0.1) 55%, transparent),
+    radial-gradient(circle 500px at calc(88% - 260px) 0, rgb(63 191 143 / 0.12), rgb(63 191 143 / 0.06) 55%, transparent),
+    radial-gradient(circle 420px at calc(18% + 210px) calc(100% + 50px), rgb(138 106 58 / 0.12), transparent);
+  --backdrop: none;
   --overlay: none;
 
   /* Square, very slightly worn */
@@ -71,30 +94,39 @@ html[data-theme="nordic"] {
   --corners-search: none;
   --radius: 2px;
 
-  /* Under the bronze-bound frame (border-image below) */
-  --edge: linear-gradient(var(--line), var(--line));
+  --edge: linear-gradient(var(--nordic-edge), var(--nordic-edge));
   --edge-focus: linear-gradient(var(--accent-2), var(--accent-2));
   --edge-frame: linear-gradient(var(--line), var(--line));
 
-  /* A plain bar in a thin frame (.meter below): bronze to pale gold, ember when hot */
-  --meter-track: linear-gradient(#0b0c0e, #0b0c0e);
+  /* A plain bar in a thin frame; each readout has its own enamel (below), ember when hot */
+  --meter-track: linear-gradient(#0e1012, #0e1012);
   --meter-mask: none;
-  --meter-fill: linear-gradient(90deg, #7f6440, var(--accent) 60%, #eadbb6);
+  --meter-fill: linear-gradient(90deg, #b08a52, #e8cf98 40%); /* full colour early, so a low reading is bright too */
   --meter-fill-hot: linear-gradient(90deg, #9c4a2b, var(--warn));
 
   --title-glitch: none;
 }
 
-html[data-theme="nordic"] body { font-feature-settings: "lnum"; } /* lining figures: readings line up */
+/* The aurora is bright for Home, where only the logo and the server's name (haloed, below) sit on it. Every other
+   page starts its text there: a veil dims it, so muted text keeps 4.5:1. */
+html[data-theme="nordic"] { --nordic-veil: linear-gradient(rgb(17 19 21 / 0.74) 380px, transparent 760px); }
+html[data-theme="nordic"]:has(#home:not([hidden])) { --nordic-veil: none; }
+
+/* The sky scrolls with the page: the aurora stays round the logo, the ridge at the foot */
+html[data-theme="nordic"] body {
+  background-attachment: scroll;
+  font-feature-settings: "lnum"; /* lining figures: readings line up */
+}
 
 html[data-theme="nordic"] ::selection {
   background: rgb(207 176 122 / 0.35);
   color: #fff;
 }
 
-/* Title: still, cut into stone. A warm halo comes and goes over seven seconds: it's drawn by h1::after
-   (the hidden copy of the text), so only its opacity animates and nothing repaints. */
+/* Title (the offline page's bar): gold, still, cut into stone. A warm halo comes and goes over seven seconds:
+   it's drawn by h1::after (the hidden copy of the text), so only its opacity animates and nothing repaints. */
 html[data-theme="nordic"] h1 {
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: 0.14em;
 }
@@ -107,124 +139,328 @@ html[data-theme="nordic"] h1::after {
 
 @keyframes nordic-ember { to { opacity: 1; } }
 
-html[data-theme="nordic"] .bar { border-bottom: 3px double var(--line); }
+/* The top bar: a tablet of its own */
+html[data-theme="nordic"] .bar {
+  margin: 14px max(clamp(12px, 3vw, 20px), (100% - 1280px) / 2) 0;
+  padding: 12px 18px;
+  border: 1px solid var(--nordic-edge);
+  border-radius: 2px;
+  outline: 1px solid var(--nordic-inlay);
+  outline-offset: -5px;
+  background: var(--nordic-slab);
+  box-shadow: var(--nordic-shadow);
+}
 
-/* Section headings: a lozenge, the name, then a double rule fading out */
+/* Chips: carved names on slate; the current page is a gold bar. The edge is bronze (3:1 on the slab): the fill
+   is nearly the page's, so the edge is what shows a button. */
+html[data-theme="nordic"] .chip {
+  padding: 7px 14px;
+  border-color: #7d6a48;
+  background: #16191c;
+  color: var(--text);
+  font: 600 0.875rem/1.4 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+html[data-theme="nordic"] .chip.small {
+  padding: 3px 10px;
+  font-size: 0.8rem;
+}
+
+html[data-theme="nordic"] .chip:hover { border-color: var(--accent); }
+
+/* Delete, Stop and the offline badge stay ember */
+html[data-theme="nordic"] :is(.chip.danger, .offline-chip) {
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+  color: var(--warn);
+}
+
+html[data-theme="nordic"] .offline-chip { border-color: var(--warn); }
+
+html[data-theme="nordic"] .chip[aria-current="page"] {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #d9b77c, #9c7a45);
+  color: #16120c;
+}
+
+/* Focus is frost everywhere: a 2 px ring inside the chip */
+html[data-theme="nordic"] .chip:focus-visible {
+  border-color: var(--accent-2);
+  box-shadow: inset 0 0 0 1px var(--accent-2);
+}
+
+/* On the gold bar frost wouldn't show: frost edge, then a dark ring */
+html[data-theme="nordic"] .chip[aria-current="page"]:focus-visible { box-shadow: inset 0 0 0 2px #16120c; }
+
+html[data-theme="nordic"] .chip.danger:focus-visible { color: var(--warn); } /* still ember: it's still Delete or Stop */
+
+html[data-theme="nordic"] #clock {
+  color: var(--accent);
+  font: 600 0.9rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+html[data-theme="nordic"] #clock .clock-date { font: 400 0.8rem/1.3 var(--body); letter-spacing: 0; }
+
+/* Home: the server's name beside the logo, its address in frost. It sits on the aurora: a dark halo round the
+   letters keeps them 4.5:1. */
+html[data-theme="nordic"] .hero-side {
+  text-shadow: 0 0 1px var(--bg), 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 16px rgb(17 19 21 / 0.85);
+}
+
+html[data-theme="nordic"] .hero-side span {
+  color: var(--accent-2);
+  font-style: italic;
+}
+
+/* Section headings: an enamelled lozenge, the name in gold, then a double bronze rule ending in a rune. The enamel
+   and the rune change from part to part of Home. */
 html[data-theme="nordic"] h2 {
+  --nordic-enamel: #6fd3a5;
+  --nordic-rune: url("/themes/nordic/rune-t.svg");
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.16em;
-  color: var(--text);
+  font: 700 1.3rem/1.15 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: none;
+  color: var(--accent);
 }
+
+html[data-theme="nordic"] [data-id="apps"] > h2 { --nordic-enamel: #9ec4d8; --nordic-rune: url("/themes/nordic/rune-a.svg"); }
+html[data-theme="nordic"] [data-id="health"] > h2 { --nordic-enamel: #cfb07a; --nordic-rune: url("/themes/nordic/rune-o.svg"); }
+html[data-theme="nordic"] [data-id="tailnet"] > h2 { --nordic-enamel: #a58fe6; --nordic-rune: url("/themes/nordic/rune-s.svg"); }
 
 html[data-theme="nordic"] h2::before {
   content: "";
   flex: none;
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--accent);
-  background: radial-gradient(var(--accent) 1.5px, transparent 2px);
+  width: 8.5px;
+  height: 8.5px;
+  margin: 0 2px;
+  background: var(--nordic-enamel);
   rotate: 45deg;
 }
 
 html[data-theme="nordic"] h2::after {
   content: "";
-  flex: 1 1 24px;
-  height: 3px;
-  border-block: 1px solid;
-  border-image: linear-gradient(90deg, var(--accent), var(--line) 30%, transparent) 1;
+  flex: 1 0 48px; /* a long heading wraps before its rule shrinks to nothing */
+  height: 15px;
+  margin-left: 6px;
+  background:
+    var(--nordic-rune) right center / 9px 15px no-repeat,
+    linear-gradient(rgb(156 122 69 / 0.7), rgb(156 122 69 / 0.7)) left 4px / calc(100% - 21px) 1px no-repeat,
+    linear-gradient(rgb(156 122 69 / 0.7), rgb(156 122 69 / 0.7)) left 10px / calc(100% - 21px) 1px no-repeat;
 }
 
 html[data-theme="nordic"] .app-head h2 { flex: 1 1 auto; } /* the rule runs on to the buttons */
+html[data-theme="nordic"] .app-head h2::after { flex: 1 1 0; min-width: 0; } /* and gives way to them on a phone */
+@media (max-width: 480px) { html[data-theme="nordic"] .app-view .app-head h2::after { display: none; } } /* too short on a phone: a lone rune reads as an arrow */
 
 html[data-theme="nordic"] .zomboid-view h3 {
   font-weight: 600;
   letter-spacing: 0.16em;
 }
 
-/* Chips: carved capitals */
-html[data-theme="nordic"] .chip {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 0.8rem; /* Cinzel runs wide: this keeps the nav on Cyberpunk's rows */
-  letter-spacing: 0.06em;
+/* Search: a tablet with a gold lozenge at each end. Its edge is bronze, 3:1 on the page and on the slab. */
+html[data-theme="nordic"] .search input {
+  padding: 11px 22px;
+  border: 1px solid #7d6a48;
+  outline: 1px solid var(--nordic-inlay);
+  outline-offset: -5px;
+  background: var(--nordic-slab);
+  box-shadow: var(--nordic-shadow);
 }
 
-html[data-theme="nordic"] .chip.small { font-size: 0.75rem; }
-
-html[data-theme="nordic"] .chip[aria-current="page"] {
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
-}
-
-/* Focus is frost everywhere */
-html[data-theme="nordic"] .chip:focus-visible {
-  color: var(--text);
+/* After the rule above: same weight, so focus wins. Border plus inset: a 2 px frost ring. */
+html[data-theme="nordic"] .search input:focus-visible {
   border-color: var(--accent-2);
-  box-shadow: inset 0 0 0 1px var(--accent-2);
+  box-shadow: var(--glow-input), var(--nordic-shadow);
 }
 
-html[data-theme="nordic"] .chip.danger:focus-visible { color: var(--warn); } /* still ember: it's still Delete or Stop */
-
-html[data-theme="nordic"] .tile:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 3px;
+html[data-theme="nordic"] .search input::placeholder {
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
-html[data-theme="nordic"] .zb-log:focus-visible { outline: 2px solid var(--accent-2); }
-
-html[data-theme="nordic"] input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
+html[data-theme="nordic"] .search::before,
+html[data-theme="nordic"] .search::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  translate: -50% -50%;
+  rotate: 45deg;
+  pointer-events: none;
 }
 
-/* Inputs: a sunken slot with a plain edge (3.4:1 against it) */
-html[data-theme="nordic"] :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
+html[data-theme="nordic"] .search::after { left: 100%; }
+html[data-theme="nordic"] body.editing .search::after { display: none; } /* as ::before: the box holds the controls too */
+
+/* Inputs on Keys, Zomboid and Settings: a sunken slot with a plain edge (3.4:1 against it) */
+html[data-theme="nordic"] :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
   border-left-width: 1px;
   border-left-color: var(--line);
   background: #0c0e10;
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
 }
 
-/* After the rule above: same weight, so focus wins. Border plus inset: a 2 px frost ring. */
-html[data-theme="nordic"] :is(.search input, .keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select):focus-visible {
+html[data-theme="nordic"] :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select):focus-visible {
   border-color: var(--accent-2);
   box-shadow: var(--glow-input);
 }
 
-html[data-theme="nordic"] .search::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--accent);
-  rotate: 45deg;
-}
-
-/* Panels: a double rule with bronze corner bindings, drawn as a 9-slice border image */
+/* Cards: slate tablets */
 html[data-theme="nordic"] :is(.stat, .tile, .device, .key-card) {
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M.5.5h23v23H.5z' stroke='%2352575c'/%3E%3Cpath d='M3.5 3.5h17v17h-17z' stroke='%232b2f33'/%3E%3Cpath d='M.5 7V.5H7M17 .5h6.5V7M23.5 17v6.5H17M7 23.5H.5V17' stroke='%23b0925e'/%3E%3Cpath d='M3.5 2 5 3.5 3.5 5 2 3.5zm17 0 1.5 1.5-1.5 1.5L19 3.5zm0 17 1.5 1.5-1.5 1.5-1.5-1.5zm-17 0L5 20.5 3.5 22 2 20.5z' fill='%23cfb07a'/%3E%3C/svg%3E") 8 / 8px;
+  position: relative;
+  background: var(--nordic-slab) padding-box, var(--edge) border-box;
+  box-shadow: var(--nordic-shadow);
 }
 
-html[data-theme="nordic"] .meter {
-  border: 1px solid var(--line);
-  padding: 1px;
+/* The inlaid line is an outline: at the lowest weight, so focus and Edit layout's drag outline win */
+html[data-theme="nordic"] :where(.stat, .tile, .device, .key-card) {
+  outline: 1px solid var(--nordic-inlay);
+  outline-offset: -5px;
 }
+
+/* The linked cards' hover and focus edge, over the slab */
+html[data-theme="nordic"] .stat:has(> .card-link[href]:is(:hover, :focus-visible)) {
+  background: var(--nordic-slab) padding-box, var(--edge-focus) border-box;
+}
+
+html[data-theme="nordic"] .stat:has(> .card-link:focus-visible) { outline-color: var(--accent-2); }
+
+html[data-theme="nordic"] .tile:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* The bronze lozenge set into each card's top edge (not the small container cards). Each list's cards take the
+   enamels in turn; the apps carry on from the readouts. */
+html[data-theme="nordic"] :is(.stat, .tile, .device, .key-card):not(.containers > *)::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 80px;
+  height: 16px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: var(--nordic-stud, url("/themes/nordic/stud-green.svg")) center / 80px 16px no-repeat;
+}
+
+html[data-theme="nordic"] :is(.stats, .devices, .key-list) > :nth-child(5n + 2),
+html[data-theme="nordic"] .apps > :nth-child(5n + 1) { --nordic-stud: url("/themes/nordic/stud-frost.svg"); }
+html[data-theme="nordic"] :is(.stats, .devices, .key-list) > :nth-child(5n + 3),
+html[data-theme="nordic"] .apps > :nth-child(5n + 2) { --nordic-stud: url("/themes/nordic/stud-gold.svg"); }
+html[data-theme="nordic"] :is(.stats, .devices, .key-list) > :nth-child(5n + 4),
+html[data-theme="nordic"] .apps > :nth-child(5n + 3) { --nordic-stud: url("/themes/nordic/stud-violet.svg"); }
+html[data-theme="nordic"] :is(.stats, .devices, .key-list) > :nth-child(5n + 5),
+html[data-theme="nordic"] .apps > :nth-child(5n + 4) { --nordic-stud: url("/themes/nordic/stud-ember.svg"); }
+
+/* Containers: small sunken slabs, names in the book face */
+html[data-theme="nordic"] .containers .device {
+  background: linear-gradient(#131618, #131618) padding-box, linear-gradient(#2c2f32, #2c2f32) border-box;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+html[data-theme="nordic"] :where(.containers .device) { outline: none; }
+
+/* A band of runes carved under Health and under Tailnet */
+html[data-theme="nordic"] #home > :is([data-id="health"], [data-id="tailnet"]) { position: relative; }
+
+html[data-theme="nordic"] #home > :is([data-id="health"], [data-id="tailnet"])::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 60px;
+  width: min(280px, 100% - 60px); /* a narrow phone shows less of the band, rather than the page scrolling sideways */
+  height: 13px;
+  pointer-events: none;
+  background: url("/themes/nordic/runes.svg") 0 0 / 280px 13px no-repeat;
+}
+
+html[data-theme="nordic"] #home > [data-id="tailnet"]::after { left: 40px; width: min(280px, 100% - 40px); }
+
+/* Readouts: carved labels, plain readings */
+html[data-theme="nordic"] .label {
+  font: 600 0.8125rem/1.3 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+@media (max-width: 1180px) { /* five readouts in a row: the labels stay on one line */
+  html[data-theme="nordic"] .label {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+html[data-theme="nordic"] .label { gap: 8px; }
+
+html[data-theme="nordic"] .label span + span {
+  color: var(--text);
+  font: 700 1rem/1.3 var(--body);
+}
+
+/* Uptime's label has no value beside it: a blank one as tall, so it sits level with the other labels */
+html[data-theme="nordic"] [data-id="uptime"] .label::after { content: "\200b" / ""; font: 700 1rem/1.3 var(--body); }
+
+html[data-theme="nordic"] .big {
+  font: 700 1.3rem/1.25 var(--display);
+  letter-spacing: 0.02em;
+}
+
+html[data-theme="nordic"] .detail { font-size: 0.8125rem; }
+
+html[data-theme="nordic"] .meter { border: 1px solid var(--line); }
+
+html[data-theme="nordic"] [data-id="cpu"] .meter { --meter-fill: linear-gradient(90deg, #2f8f78, #6fd3a5 40%); }
+html[data-theme="nordic"] [data-id="mem"] .meter { --meter-fill: linear-gradient(90deg, #8a72c8, #a58fe6 40%); }
+html[data-theme="nordic"] [data-id="disk"] .meter { --meter-fill: linear-gradient(90deg, #5a93ad, #9ec4d8 40%); }
+
+/* App tiles: enamelled icon plates with dark letters (5.2:1 and up), the terminal's slate with gold */
+html[data-theme="nordic"] .tile { grid-template-columns: 46px 1fr; }
 
 html[data-theme="nordic"] .icon {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: #121417;
-  box-shadow: inset 0 0 0 2px #121417, inset 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
-  font-weight: 600;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  color: #16120c;
+  font: 700 1.125rem/1 var(--display);
+  background: linear-gradient(160deg, #f4e2bd, #cfb07a);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25), inset 0 0 0 4px rgb(255 255 255 / 0.18);
 }
 
-html[data-theme="nordic"] :is(.name, .device-name, .key-title) { font-weight: 600; }
+html[data-theme="nordic"] .apps > [data-id="terminal"] .icon { background: linear-gradient(160deg, #3d4145, #26292c); color: var(--accent); }
+html[data-theme="nordic"] .apps > [data-id="files"] .icon { background: linear-gradient(160deg, #c4e2f0, #7aa6c0); }
+html[data-theme="nordic"] .apps > [data-id="vault"] .icon { background: linear-gradient(160deg, #cbbcf4, #8f7ad8); }
+html[data-theme="nordic"] .apps > [data-id="stremio"] .icon { background: linear-gradient(160deg, #f2b49e, #d06a4c); }
+html[data-theme="nordic"] .apps > [data-id="zomboid"] .icon { background: linear-gradient(160deg, #b5ecd2, #4fae86); }
+html[data-theme="nordic"] .apps > [data-id="jellyfin"] .icon { background: linear-gradient(160deg, #b8dfe8, #5f9fb5); }
+html[data-theme="nordic"] .apps > [data-id="account"] .icon { background: linear-gradient(160deg, #e9c7d8, #b87a9c); }
 
-/* Cinzel runs wide: "vaultwarden" stays whole in the narrow container cards (phones have their own size) */
-@media (min-width: 481px) {
-  html[data-theme="nordic"] .containers .device-name { font-size: 0.84rem; letter-spacing: 0.02em; }
+html[data-theme="nordic"] :is(.name, .key-title) {
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: none;
 }
+
+/* Device and container names in the book face, as written */
+html[data-theme="nordic"] .device-name {
+  font: 700 1rem/1.3 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="nordic"] .desc { font-size: 0.8125rem; }
+
+html[data-theme="nordic"] .tag { letter-spacing: 0.04em; }
 
 html[data-theme="nordic"] .notes li::before {
   content: "";
@@ -242,6 +478,11 @@ html[data-theme="nordic"] :is(.keys-form fieldset, .zb-part) { border-top: 3px d
 html[data-theme="nordic"] :is(.key-field, .key-notes, .zb-setting) { border-top-color: color-mix(in srgb, var(--line) 55%, transparent); }
 
 html[data-theme="nordic"] .zb-log { background: #0c0e10; }
+
+html[data-theme="nordic"] :is(.zb-log, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
 
 html[data-theme="nordic"] code { font-size: 0.88em; } /* the system monospace sits large beside Alegreya */
 
@@ -262,4 +503,32 @@ html[data-theme="nordic"] .app-loading::after {
 html[data-theme="nordic"] :is(main, section) a:not([class]) {
   color: var(--accent-2);
   text-underline-offset: 3px;
+}
+
+html[data-theme="nordic"] body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
+
+/* Tailnet: an online device's dot is green, as the containers' are (gold would read as the ember warning) */
+html[data-theme="nordic"] .device.online .dot { background: var(--ok); }
+
+/* A tablet or small laptop: the Cinzel links a little tighter, so all of them fit their row */
+@media (min-width: 721px) and (max-width: 1180px) {
+  html[data-theme="nordic"] #nav { gap: 6px; }
+  html[data-theme="nordic"] #nav .chip { padding-inline: 10px; letter-spacing: 0.03em; }
+}
+
+/* A phone on its side, an app open: a slimmer bar, as the shared one (8 px keeps the chips clear of the inlay) */
+@media (max-height: 500px) {
+  html[data-theme="nordic"] body.app-mode .bar { padding-block: 8px; }
+}
+
+/* A very narrow phone (a folding phone's cover screen): the picker and buttons go under the clock */
+@media (max-width: 290px) {
+  html[data-theme="nordic"] .bar-tools { flex-wrap: wrap; }
+}
+
+@media (max-width: 720px) {
+  html[data-theme="nordic"] .bar { margin-inline: 12px; }
+  html[data-theme="nordic"] h2 { font-size: 1.15rem; }
+  html[data-theme="nordic"] #theme { field-sizing: content; } /* as wide as "Nordic": more of the links show */
+  html[data-theme="nordic"] .app-head .chip { padding-inline: 10px; } /* Cinzel is wide: Reload and New tab fit at 360 */
 }

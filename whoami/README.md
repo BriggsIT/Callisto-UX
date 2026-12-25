@@ -1,6 +1,6 @@
 # Test page: whoami
 
-Part of [bserver](../README.md).
+Part of [Callisto](../README.md).
 
 `https://test.example.com`; shows the request as it reached the container. `docker compose up -d` in `whoami/` (after the proxy, which creates the `proxy` network).
 

@@ -1,0 +1,14 @@
+/* GARDEN (id "garden"): a colourway for themes/creamy.css, which is the design.
+   Off-white ground and caps; leaf green and tomato red keys, with sage, salmon and linen ones; deep green ink. */
+html[data-theme="garden"] {
+  --logo: url("/brand/logo-garden.webp");
+  --creamy-base: #f3f0e6; /* the page */
+  --creamy-cap: #fffdf7; /* cards and keys */
+  --creamy-accent: #4f7a4a; /* leaf green: the C key, the current page */
+  --creamy-pop-1: #9cc28c; /* sage */
+  --creamy-pop-2: #f4a08a; /* salmon */
+  --creamy-pop-3: #e6dfc9; /* linen */
+  --creamy-accent-2: #e2533c; /* tomato: the T key */
+  --accent-2: #bd2e18; /* text in the tomato, deepened to 5:1 (the apps' support colour too) */
+  --creamy-ink: #22311f; /* text */
+}

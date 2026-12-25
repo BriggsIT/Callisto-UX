@@ -1,16 +1,16 @@
-<p align="center"><img src="docs/banner.jpg" alt="BSERVER: home server myserver at example.com. Ubuntu Server 26.04, Docker and Caddy, Tailscale, Authelia single sign-on, Vaultwarden and restic." width="100%"></p>
+<p align="center"><img src="docs/banner.jpg" alt="Callisto: home server myserver at example.com. Ubuntu Server 26.04, Docker and Caddy, Tailscale, Authelia single sign-on, Vaultwarden and restic." width="100%"></p>
 
-Plan and config for **Bserver**, an Ubuntu-based home server (the server is called **myserver** in the examples). Anything that can live in files lives here, so the server can be rebuilt from this repo. Everything is reachable only at home or over Tailscale: no router ports are open.
+Plan and config for **Callisto**, an Ubuntu-based home server (the server is called **myserver** in the examples). Anything that can live in files lives here, so the server can be rebuilt from this repo. Everything is reachable only at home or over Tailscale: no router ports are open.
 
-## // Start here
+## ✦ Start here
 
 To build a server like this one, follow [docs/setup.md](docs/setup.md). You install Ubuntu, Docker and Claude Code; then Claude Code sets up the rest with you, and hands you every step that needs sudo, a password or a browser. Its rules on the server are in [CLAUDE.md](CLAUDE.md).
 
-## // Services
+## ✦ Services
 
 | Service | Address | What it does |
 |---|---|---|
-| [Dashboard](dashboard/README.md) | `example.com` | Live stats, app tiles with status dots, health (containers, backups, certificates, system), the tailnet, and an Updates page (system updates and app refreshes from buttons; Tailscale or the trusted desktop only). Custom page, cyberpunk by default, with switchable themes that the apps follow. |
+| [Dashboard](dashboard/README.md) | `example.com` | Live stats, app tiles with status dots, health (containers, backups, certificates, system), the tailnet, and an Updates page (system updates and app refreshes from buttons; Tailscale or the trusted desktop only). Custom page in the light Callisto theme by default (Callisto Dark and others are in the menu), with switchable themes that the apps follow. |
 | [Single sign-on](authelia/README.md) | `auth.example.com` | Authelia: password plus an authenticator app or passkey. |
 | [Terminal and Claude](terminal/README.md) | `term.example.com` | A shell or Claude Code on the server, in the browser. Tailscale or the trusted desktop only. |
 | [Files](files/README.md) | `files.example.com` | FileBrowser Quantum: `~/storage` to upload and edit, the home folder and the media library read-only, secrets hidden. Tailscale or the trusted desktop only. |
@@ -23,40 +23,13 @@ To build a server like this one, follow [docs/setup.md](docs/setup.md). You inst
 
 On the host itself: [nightly backups](system/backup/README.md), the [SMB share for adding films](system/samba/README.md) (Samba) and the [media filesystem](system/README.md#media-filesystem-mntmedia) Jellyfin plays from, the [Tailscale status](system/tailscale-status/README.md) behind the dashboard's tailnet panel, the [health status](system/README.md#health-status-for-the-dashboard-health-status) behind its Health section, the [electricity count](system/energy-status/README.md) behind its Electricity card, the [update jobs](system/updates/README.md) behind its Updates page, and [network, BIOS and Tailscale settings](system/README.md). [`tools/`](tools/README.md) has an optional wake script for a Windows PC.
 
-## // How it fits together
+## ✦ How it fits together
 
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#0b1120', 'primaryTextColor': '#e4f6ff', 'primaryBorderColor': '#22d3ee', 'secondaryColor': '#0b1120', 'tertiaryColor': '#05070d', 'lineColor': '#ff2bd6', 'clusterBkg': '#05070d', 'clusterBorder': '#ff2bd6', 'edgeLabelBackground': '#05070d', 'fontFamily': 'monospace'}}}%%
-flowchart LR
-  away["Phone or laptop<br/>on Tailscale"] -->|"route to 192.168.0.10"| caddy
-  home["Home network"] --> caddy
-  friends["Friends' devices<br/>(myserver shared on Tailscale)"] -->|"UDP 16261-16262 only"| zomboid
-  subgraph server["myserver"]
-    caddy["Caddy<br/>HTTPS for *.example.com"]
-    caddy -->|"sign-in check"| authelia["Authelia"]
-    caddy --> dashboard["Dashboard"]
-    dashboard --> glances["Glances stats"]
-    caddy --> terminal["ttyd terminal"]
-    terminal -->|"ssh, two sessions only"| host["Host shell or Claude"]
-    caddy --> vault["Vaultwarden"]
-    caddy -->|"page API"| zomboid["Project Zomboid<br/>server"]
-    caddy --> files["FileBrowser"]
-    caddy --> stremio["Stremio web +<br/>streaming server"]
-    caddy --> jellyfin["Jellyfin"]
-    jellyfin --> media[("/mnt/media<br/>media drive")]
-    samba["Samba (host)"] --> media
-    status["Tailscale status timer"] -.-> dashboard
-    health["Health status timer"] -.-> dashboard
-    energy["Electricity timer"] -.-> dashboard
-    caddy -->|"Updates buttons"| updates["updates container"]
-    updates -.->|"a job's name only"| jobs["Update jobs (root)"]
-    backup["restic, nightly"]
-  end
-  backup -.-> offsite[("Off-site storage<br/>your provider")]
-  home -->|"SMB 445"| samba
-```
+<p align="center"><img src="docs/architecture.jpg" alt="How it fits together. Outside the server: a phone or laptop on Tailscale and the home network reach Caddy; friends' devices reach only the Zomboid game's two UDP ports; Cloudflare holds the domain's DNS for Caddy's certificates; the nightly backups go to off-site storage. On myserver, Caddy serves HTTPS for *.example.com at 192.168.0.10, checks each sign-in with Authelia, and sends each address, and the dashboard's Zomboid and Updates APIs, to its app: Dashboard, Terminal, Files, Vault, Zomboid, Stremio, Jellyfin or Updates. On the host: restic backups, the status timers that feed the dashboard, Samba (the home network adds films over SMB), the media drive Jellyfin plays from, and the update jobs run by root, which the Updates page queues by name." width="100%"></p>
 
-## // Requirements
+The picture's source is [docs/architecture.html](docs/architecture.html): edit it, then `node docs/make-images.js` draws it again (and the banner).
+
+## ✦ Requirements
 
 What the machine and your accounts need. It has been tested on one build: a small Intel office PC (10th-gen Core i5 with Quick Sync graphics, 16 GB of memory, an NVMe SSD for the system and a SATA SSD for media) running Ubuntu Server 26.04.1. Anything marked "untested" is worked out from the files, not tried.
 
@@ -116,7 +89,7 @@ What the machine and your accounts need. It has been tested on one build: a smal
 - **Wake-on-LAN in Linux:** many network cards have it off under Linux (`Wake-on: d`) even when the firmware allows it. `wakeonlan: true` in `system/netplan/` turns it on; after a reboot, `sudo ethtool eno1 | grep Wake-on` shows `Wake-on: g`.
 - **Tailscale:** key expiry off for the server and its route approved. Test from a phone on mobile data, with Wi-Fi off.
 
-## // Up next
+## ✦ Up next
 
 Open items for this server. After a fresh build the usual ones are below; add your own, and move each to "Done" in [docs/plan.md](docs/plan.md) when it's done.
 
@@ -126,7 +99,7 @@ Open items for this server. After a fresh build the usual ones are below; add yo
 - [ ] Choose an off-site backup provider ("Choosing the provider" in [system/backup/README.md](system/backup/README.md)), switch restic to it, back up and restore-test, then delete `/srv/restic-test` if you used it. Only then put real passwords in the vault.
 - [ ] Optional: check for CGNAT (compare the router's WAN IP with the public IP). Only matters if something is ever shared publicly.
 
-## // Working on the server
+## ✦ Working on the server
 
 From a computer at home, or from anywhere over Tailscale (the same address, or the machine name `myserver`):
 
@@ -135,16 +108,29 @@ ssh myserver@192.168.0.10
 cd ~/homeserver && claude
 ```
 
-## // Make it yours
+## ✦ How to
+
+Most of these start the same way: open Claude in the repo on the server (above), say what you want, and let it follow the README it points to. [CLAUDE.md](CLAUDE.md) keeps it to the safe steps: it never runs sudo or reads a secret, checks every config before a restart, and stops when an output differs from the docs.
+
+- **Fix a bug.** Tell Claude what you saw: the page or app, roughly when, what you expected, and any message on the screen. It reads that service's README, its status and its logs (filtered where the README says so), finds the cause and fixes it, with a test where the code has tests, and gives you the roll-out steps (the service's README says what to restart or rebuild). Run them, check the fix where you saw the bug, then say "commit it" (or "undo it"). If the dashboard's Health section is yellow, start there: it names the container, backup, certificate or disk that's wrong.
+- **Run the tests.** Each README has its line ("Running it" in [dashboard/README.md](dashboard/README.md#running-it), for example). All of them, on the server (which has no Node): `docker run --rm -v "$HOME/homeserver:/w:ro" -w /w node:22-alpine node --test dashboard/stats.test.mjs dashboard/keys-crypto.test.mjs dashboard/theme.test.mjs stremio/web/addon-fetch.test.mjs` (anywhere with Node: `node --test dashboard/*.test.mjs stremio/web/*.test.mjs`), then `python3 -B -m unittest discover -s <folder>` for each of `dashboard/keys`, `dashboard/updates`, `files`, `zomboid`, `system/health-status`, `system/tailscale-status`, `system/energy-status` and `system/updates`.
+- **Undo a change.** Every change is a commit: `git log --oneline` lists them, and `git revert <commit>` undoes one as a new commit. Then roll it out as that change was rolled out (the README of each folder it touched says what to restart or rebuild). An app's new build instead: "Rolling back" in [system/updates/README.md](system/updates/README.md#rolling-back).
+- **Update the system and the apps.** The dashboard's Updates page runs the update jobs: system updates, new builds of the apps on moving tags, and a restart when Ubuntu asks for one ([system/updates/README.md](system/updates/README.md)). An app pinned to a version moves on with a change here: its README's update notes ("Updating"; "Update" in Files and the Vault, "Upgrading Authelia" in Authelia).
+- **Add a service.** "Adding a service" in [proxy/README.md](proxy/README.md) is the checklist: its own folder and Compose file, no published ports, a Caddy entry behind sign-in, a tile in `dashboard/site/apps.json`, and its place in Files' masks and in the backups.
+- **Add or change a theme.** "Add a theme" in [dashboard/README.md](dashboard/README.md#themes): the dashboard's stylesheet, a palette the apps follow, the terminal's colours, and a logo and favicon.
+- **Check it's healthy.** The dashboard's Health section, and "Check it works" in a service's README, where it has one.
+- **Restore from a backup.** [system/backup/README.md](system/backup/README.md): one service's data, or the whole server after a reinstall.
+
+## ✦ Make it yours
 
 The personal values written into the files. On your server, Claude asks you for each one and writes it in before the first start ([docs/setup.md](docs/setup.md), step 7): this table is its checklist. Afterwards no old value you changed should be left anywhere in the repo, READMEs included (`grep -rn --exclude-dir=.git -e <value> .`).
 
 | Value | Here | Change it in |
 |---|---|---|
-| Domain | `example.com` | `proxy/Caddyfile`, `authelia/config/configuration.yml`, `dashboard/site/apps.json`, `dashboard/site/theme.js` (the cookie's `Domain`: wrong, and the apps quietly stay Cyberpunk), `dashboard/Caddyfile` (`frame-src`: wrong, and every app opens blank inside the dashboard), `dashboard/site/app.js` (`FRAME_ALLOW`: wrong, and the terminal can't paste), the compose files' addresses and `*_ORIGIN`s, `system/health-status/health_status.py` (`CERTS`), `stremio/web/Dockerfile`, and the tests. `grep -rl --exclude-dir=.git example.com .` lists every file that has it |
+| Domain | `example.com` | `proxy/Caddyfile`, `authelia/config/configuration.yml`, `dashboard/site/apps.json`, `dashboard/site/theme.js` (the cookie's `Domain`: wrong, and the apps quietly stay Callisto), `dashboard/Caddyfile` (`frame-src`: wrong, and every app opens blank inside the dashboard), `dashboard/site/app.js` (`FRAME_ALLOW`: wrong, and the terminal can't paste), the compose files' addresses and `*_ORIGIN`s, `system/health-status/health_status.py` (`CERTS`), `stremio/web/Dockerfile`, and the tests. `grep -rl --exclude-dir=.git example.com .` lists every file that has it |
 | User | `myserver`, `/home/myserver`, uid 1000, which is required (compose files set `user: "1000:1000"`, and `terminal/Dockerfile` and Zomboid's base image have uid 1000 built in) | `system/backup/backup.sh`, `system/updates/homeserver-update.sh`, `files/compose.yaml`, `terminal/compose.yaml`, `system/samba/smb.conf`, and the paths in the READMEs' restic commands: `grep -rn /home/myserver --include='*.md' .` |
 | Server name | `myserver` (hostname and Tailscale machine) | `dashboard/site/index.html` and `offline.html` (headings and summaries). Here it's the same word as the user: where it names the user (a path under `/home/`, `user@`, a file owner, a uid, `force user`) it's the User row; where it names the machine, this one |
-| GitHub | the repo `BriggsIT/bserver`; SSH keys imported from `your-github-user` | the clone line in [docs/setup.md](docs/setup.md) and the whole-server restore in [system/backup/README.md](system/backup/README.md) |
+| GitHub | the repo `BriggsIT/Callisto-UX`; SSH keys imported from `your-github-user` | the clone line in [docs/setup.md](docs/setup.md) and the whole-server restore in [system/backup/README.md](system/backup/README.md) |
 | Server address | `192.168.0.10` | the Cloudflare records ([proxy/README.md](proxy/README.md)), `dashboard/site/app.js` (`ROUTE`), the Tailscale route, `tools/WakeServer.ps1` |
 | Trusted desktop | `192.168.0.20` | `authelia/config/configuration.yml` (both `networks` lists), `proxy/Caddyfile` (every `remote_ip`) |
 | Home network | `192.168.0.0/24` | `authelia/config/configuration.yml`, `system/samba/smb.conf`, the `ufw` lines, `dashboard/site/app.js` (it counts only `192.168.` addresses as "on the home network") |
@@ -159,13 +145,13 @@ The personal values written into the files. On your server, Claude asks you for 
 
 Then run the tests: each README has its line (for example [dashboard/README.md](dashboard/README.md#running-it)).
 
-## // Docs
+## ✦ Docs
 
 - [Plan](docs/plan.md): the machine itself, what's to do, what's done and open questions.
 - [Setup](docs/setup.md): from a blank machine to every service, with Claude Code doing most of it.
 - [CLAUDE.md](CLAUDE.md): the rules for Claude Code on this server.
 
-## // Repo conventions
+## ✦ Repo conventions
 
 - One folder per service, each with its own Docker Compose file.
 - Never commit secrets: put them in `.env` files and gitignore them. Don't print them either (no `cat .env`).
@@ -176,6 +162,6 @@ Then run the tests: each README has its line (for example [dashboard/README.md](
 - Every service folder has its own `README.md` (host config: system/README.md and its subfolders' READMEs): what it is, first-time setup, day to day. Keep each service's instructions there, not here.
 - Open items live under "Up next" above, and roll-out follow-ups under "To do" in [docs/plan.md](docs/plan.md); when one is done, move it to "Done" in docs/plan.md.
 
-## // Licence
+## ✦ Licence
 
 MIT: see [LICENSE](LICENSE). The fonts in `dashboard/site/fonts/` keep their own SIL Open Font License (the `OFL-*.txt` files beside them).

@@ -1,6 +1,6 @@
 # Samba: the Windows share for films
 
-Part of [bserver](../../README.md), in [host config](../README.md).
+Part of [Callisto](../../README.md), in [host config](../README.md).
 
 `\\192.168.0.10\media` is a Windows network share of `/mnt/media/library`, the folder [Jellyfin](../../jellyfin/README.md) plays from. It's how films get from a Windows PC (or any SMB 3 client) to the server. `smb.conf` goes to `/etc/samba/smb.conf`.
 

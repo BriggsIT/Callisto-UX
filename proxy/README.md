@@ -1,6 +1,6 @@
 # Proxy: Caddy
 
-Part of [bserver](../README.md). The front door for every `*.example.com` address.
+Part of [Callisto](../README.md). The front door for every `*.example.com` address.
 
 ## How it works
 

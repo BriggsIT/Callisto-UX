@@ -39,12 +39,15 @@ function save(fresh = false) {
 
 export let settings = parseSettings(read(), known);
 
-// Clock: toLocaleString's options per choice ("off" has none). Without seconds it ticks on the minute.
+// Clock: the time's options per choice ("off" has none), and whether the date follows. Two spans, so a theme can
+// style each (style.css: the time over the date). Without seconds it ticks on the minute.
+const HHMM = { hour: '2-digit', minute: '2-digit' };
 const CLOCKS = {
-  full: { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' },
-  noseconds: { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' },
-  time: { hour: '2-digit', minute: '2-digit' },
+  full: { time: { ...HHMM, second: '2-digit' }, date: true },
+  noseconds: { time: HHMM, date: true },
+  time: { time: HHMM },
 };
+const span = (className, textContent) => Object.assign(document.createElement('span'), { className, textContent });
 let clockTimer = 0;
 function tick() {
   clearTimeout(clockTimer);
@@ -54,8 +57,10 @@ function tick() {
   if (!format) return;
   const now = new Date();
   clock.dateTime = now.toISOString();
-  clock.textContent = now.toLocaleString('en-GB', format);
-  const step = format.second ? 1000 : 60000;
+  const parts = [span('clock-time', now.toLocaleTimeString('en-GB', format.time))];
+  if (format.date) parts.push(' ', span('clock-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })));
+  clock.replaceChildren(...parts);
+  const step = format.time.second ? 1000 : 60000;
   clockTimer = setTimeout(tick, step - (now % step));
 }
 
@@ -196,7 +201,7 @@ function drag(e, name, item, label) {
 // An item's controls, in the page's flow (never in a panel's cut corner): a handle, earlier, later, hide.
 // Named from the item before they're added (a link in the bar gets its label wrapped, so it can be dimmed).
 function addTools(name, item) {
-  const label = (item.querySelector('h2, .name, .label > span') || item).textContent.trim();
+  const label = (item.querySelector('h2, .name, .label > span, :scope > label') || item).textContent.trim(); // the search box: its own label
   const bar = document.createElement('span');
   bar.className = 'edit-tools';
   const grip = document.createElement('span');

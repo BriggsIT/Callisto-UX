@@ -57,13 +57,14 @@
 	# every example.com address. Only these names get through, so the cookie never reaches a file path.
 	# Same names as THEMES in theme.js and the list in terminal/session.sh.
 	map {cookie.bserver_theme} {bserver_theme} {
+		callisto-dark callisto-dark
+		cyberpunk cyberpunk
 		starship starship
 		nordic nordic
-		steampunk steampunk
 		latte latte
-		periwinkle periwinkle
-		matcha matcha
-		default cyberpunk
+		garden garden
+		graphite graphite
+		default callisto
 	}
 
 	@test host test.example.com

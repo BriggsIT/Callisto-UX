@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Source of the dashboard's logos and favicons in ../site/brand/. Drawn in SVG by the script below, then
+     rendered to images by make-brand.js: the logo's font has to be in the picture, and an <img> can't load fonts.
+     Open it in a browser to look: #logo-<theme> or #icon-<theme> (the names in TARGETS).
+     The drawing code is lib.js; each theme's pictures are in its own file below.
+     Regenerate (needs Node and Playwright): node dashboard/brand/make-brand.js -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Callisto brand</title>
+<style>
+  @font-face { font-family: "League Gothic"; src: url("../site/fonts/callisto-league-gothic-400.woff2") format("woff2"); }
+  @font-face { font-family: "Orbitron"; src: url("../site/fonts/orbitron-700.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Share Tech Mono"; src: url("../site/fonts/share-tech-mono-400.woff2") format("woff2"); }
+  @font-face { font-family: "Michroma"; src: url("../site/fonts/starship-michroma-400.woff2") format("woff2"); }
+  @font-face { font-family: "Titillium Web"; src: url("../site/fonts/starship-titillium-web-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Cinzel"; src: url("../site/fonts/nordic-cinzel.woff2") format("woff2"); font-weight: 400 900; }
+  @font-face { font-family: "Fredoka"; src: url("../site/fonts/creamy-fredoka.woff2") format("woff2"); font-weight: 500 700; }
+  @font-face { font-family: "Nunito"; src: url("../site/fonts/creamy-nunito.woff2") format("woff2"); font-weight: 400 800; }
+  body { margin: 0; }
+  #out { display: inline-block; }
+  #out svg { display: block; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="lib.js"></script>
+<script src="callisto.js"></script>
+<script src="cyberpunk.js"></script>
+<script src="starship.js"></script>
+<script src="nordic.js"></script>
+<script src="creamy.js"></script>
+<script>
+const FONTS = ['400 160px "League Gothic"', '700 160px "Orbitron"', '20px "Share Tech Mono"', '160px "Michroma"', '600 20px "Titillium Web"', '700 160px "Cinzel"', '600 52px "Fredoka"', '800 15px "Nunito"'];
+Promise.all(FONTS.map((f) => document.fonts.load(f))).then(() => {
+  // #svgs: every decoration's SVG text, for make-brand.js
+  if (location.hash === '#svgs') { window.SVG_TEXT = Object.fromEntries(Object.entries(SVGS).map(([k, f]) => [k, f()])); document.body.dataset.ready = '1'; return; }
+  const [draw, width] = TARGETS[location.hash.slice(1)] || TARGETS['logo-callisto']; // make-brand.js only asks for names in TARGETS
+  const out = document.getElementById('out');
+  out.innerHTML = draw();
+  // Crop the viewBox to what's drawn, with a little room for glows
+  const svg = out.querySelector('svg'), b = svg.getBBox(), pad = 6;
+  let [x, y, w, h] = [b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2];
+  if (location.hash.startsWith('#icon')) { const m = Math.max(w, h); [x, y, w, h] = [x - (m - w) / 2, y - (m - h) / 2, m, m]; }   // a favicon is square
+  svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', Math.round(width * h / w));
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

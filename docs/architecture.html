@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!-- Source of docs/architecture.jpg, the README's map of how the server fits together, in the Callisto theme.
+     class="dark" on <body> draws it in Callisto Dark; without it, Callisto (light). Opened as architecture.html#dark
+     it's dark too. The lines are drawn by the script at the end, between the boxes'
+     edges, so moving a box moves its lines. Regenerate (needs Node and Playwright): node docs/make-images.js -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Callisto: how it fits together</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../dashboard/site/fonts/callisto-inter-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../dashboard/site/fonts/callisto-inter-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "League Gothic"; src: url("../dashboard/site/fonts/callisto-league-gothic-400.woff2") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    --bg: #f3f2f6;
+    --text: #36414a;
+    --muted: #5d6672;
+    --washes:
+      radial-gradient(560px 460px at 0% 25%, rgb(127 209 185 / 0.40), transparent 70%),
+      radial-gradient(560px 400px at 50% 0%, rgb(91 141 239 / 0.24), transparent 70%),
+      radial-gradient(640px 480px at 100% 70%, rgb(164 123 228 / 0.32), transparent 70%),
+      radial-gradient(520px 320px at 25% 110%, rgb(242 138 178 / 0.26), transparent 70%);
+    --panel: rgb(255 255 255 / 0.45);
+    --panel-edge: rgb(255 255 255 / 0.95);
+    --node: rgb(255 255 255 / 0.78);
+    --node-edge: rgb(255 255 255 / 1);
+    --shadow: 0 8px 24px rgb(80 70 120 / 0.10);
+    --line: #5b6fae;
+    --c1: #2f9c7c; --c2: #3a62c4; --c3: #7a4bb8; --c4: #c2497a; --c5: #b86a1f;
+    background: var(--bg);
+  }
+  /* Callisto Dark: near-black blue with deep blue, violet and teal washes, a faint star field, frosted glass */
+  body.dark {
+    --bg: #12161c;
+    --text: #e8ebf2;
+    --muted: #b1b9c2;
+    --washes:
+      url("../dashboard/site/themes/callisto/stars.svg") 0 0 / 1200px 1200px,
+      radial-gradient(600px 480px at 0% 60%, rgb(44 79 143 / 0.55), transparent 70%),
+      radial-gradient(560px 400px at 50% 0%, rgb(91 141 239 / 0.20), transparent 70%),
+      radial-gradient(680px 520px at 100% 85%, rgb(91 58 143 / 0.55), transparent 70%),
+      radial-gradient(460px 340px at 85% 0%, rgb(31 107 92 / 0.38), transparent 70%),
+      radial-gradient(460px 300px at 30% 115%, rgb(242 138 178 / 0.18), transparent 70%);
+    --panel: rgb(255 255 255 / 0.035);
+    --panel-edge: rgb(255 255 255 / 0.10);
+    --node: rgb(255 255 255 / 0.06);
+    --node-edge: rgb(255 255 255 / 0.12);
+    --shadow: 0 8px 24px rgb(0 0 0 / 0.30);
+    --line: #8fb3f7;
+    --c1: #7fd1b9; --c2: #8fb3f7; --c3: #c79af0; --c4: #f28ab2; --c5: #f2c26b;
+  }
+  .map {
+    position: relative;
+    width: 1280px;
+    padding: 34px 40px 40px;
+    display: grid;
+    grid-template-columns: 222px 1fr;
+    grid-template-rows: repeat(6, auto);
+    column-gap: 72px;
+    overflow: hidden;
+    color: var(--text);
+    font: 400 15px/1.35 "Inter", sans-serif;
+    background: var(--washes), var(--bg);
+  }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .lines path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+  .lines path.data { stroke-dasharray: 2 7; opacity: 0.9; }
+  .lines .head { fill: var(--line); opacity: 0.8; stroke: none; }
+
+  h2, h3 { font: 400 30px/1 "League Gothic", sans-serif; letter-spacing: 0.01em; }
+  h2 small { margin-left: 12px; font: 400 15px "Inter", sans-serif; color: var(--muted); letter-spacing: 0; }
+  /* A sparkle after the server's name, as after the dashboard's headings in Callisto Dark */
+  .dark .server > h2::after { content: ""; display: inline-block; width: 20px; height: 20px; margin-left: 8px; vertical-align: 2px; background: url("../dashboard/site/themes/callisto/sparkle-violet.svg") center / contain no-repeat; }
+  h3 { align-self: end; margin: 26px 0 12px; font-size: 24px; color: var(--muted); }
+
+  .outside, .server { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
+  .outside { grid-column: 1; }
+  .outside h2 { padding-top: 22px; margin-bottom: 18px; }
+  .server {
+    grid-column: 2;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 16px;
+    padding: 22px 24px 24px;
+    border: 1px solid var(--panel-edge);
+    border-radius: 26px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+  .server > h2, .server > h3, .host { grid-column: 1 / -1; }
+  .server > h2 { margin-bottom: 18px; }
+
+  .node {
+    position: relative;
+    padding: 14px 16px 14px 40px;
+    border: 1px solid var(--node-edge);
+    border-radius: 16px;
+    background: var(--node);
+    box-shadow: var(--shadow);
+  }
+  .node::before { content: ""; position: absolute; left: 17px; top: 21px; width: 11px; height: 11px; border-radius: 50%; background: var(--dot, var(--c2)); }
+  .node b { display: block; font-weight: 600; font-size: 18px; }
+  .node span { display: block; margin-top: 3px; color: var(--muted); }
+
+  /* Rows: 2 Caddy and Authelia, 3 and 4 the apps (room above each for the lines in), 6 the host */
+  .edge { grid-row: 2; }
+  .row1 { grid-row: 3; margin-top: 34px; }
+  .row2 { grid-row: 4; margin-top: 30px; }
+  #caddy { grid-column: 1 / 4; }
+  #authelia { grid-column: 4; }
+  .outside .stack { display: grid; gap: 14px; align-content: end; }
+  .host { grid-row: 6; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .host .node { padding: 12px 12px 12px 34px; }
+  .host .node::before { left: 14px; top: 19px; }
+  .host .node b { font-size: 16px; }
+  .host .node span { font-size: 14px; }
+  #offsite { grid-row: 6; align-self: end; }
+
+  .c1 { --dot: var(--c1); } .c2 { --dot: var(--c2); } .c3 { --dot: var(--c3); } .c4 { --dot: var(--c4); } .c5 { --dot: var(--c5); }
+</style>
+</head>
+<body class="dark">
+  <script>if (location.hash === '#dark') document.body.classList.add('dark');</script>
+  <div class="map" id="map" data-lines>
+    <svg class="lines" aria-hidden="true"></svg>
+
+    <section class="outside">
+      <h2>Outside</h2>
+      <div class="node edge c5" id="cloudflare"><b>Cloudflare</b><span>The domain's DNS; Caddy's certificates</span></div>
+      <div class="stack row1">
+        <div class="node c2" id="away"><b>Phone or laptop</b><span>Anywhere, on Tailscale</span></div>
+        <div class="node c1" id="home"><b>Home network</b><span>Phones, PCs, the TV</span></div>
+      </div>
+      <div class="node row2 c4" id="friends"><b>Friends' devices</b><span>myserver shared on Tailscale: the game's two UDP ports only</span></div>
+      <div class="node c3" id="offsite"><b>Off-site storage</b><span>B2, a Storage Box or any S3</span></div>
+    </section>
+
+    <section class="server">
+      <h2>myserver <small>Ubuntu Server 26.04 · Docker · Tailscale · no router ports open</small></h2>
+      <div class="node edge c2" id="caddy"><b>Caddy</b><span>HTTPS for *.example.com at 192.168.0.10: checks each sign-in with Authelia, then sends the address to its app</span></div>
+      <div class="node edge c3" id="authelia"><b>Authelia</b><span>Password plus a passkey or an app</span></div>
+
+      <div class="node app row1 c1" id="dashboard"><b>Dashboard</b><span>Stats, app tiles, health, the tailnet, Keys</span></div>
+      <div class="node app row1 c2" id="terminal"><b>Terminal</b><span>A shell or Claude Code on the host, over SSH</span></div>
+      <div class="node app row1 c3" id="files"><b>Files</b><span>FileBrowser: storage, the home folder read-only</span></div>
+      <div class="node app row1 c4" id="vault"><b>Vault</b><span>Vaultwarden, for the Bitwarden apps</span></div>
+
+      <div class="node app row2 c4" id="zomboid"><b>Zomboid</b><span>A game server for friends, run from a dashboard page</span></div>
+      <div class="node app row2 c5" id="stremio"><b>Stremio</b><span>The web app and its streaming server</span></div>
+      <div class="node app row2 c1" id="jellyfin"><b>Jellyfin</b><span>Films and shows, in the browser and on the TV</span></div>
+      <div class="node app row2 c2" id="updates"><b>Updates</b><span>Buttons that queue an update job by name</span></div>
+
+      <h3>On the host</h3>
+      <div class="host">
+        <div class="node c3" id="restic"><b>restic</b><span>Nightly, encrypted backups</span></div>
+        <div class="node c1" id="timers"><b>Timers</b><span>Tailscale, health and power for the dashboard</span></div>
+        <div class="node c5" id="samba"><b>Samba</b><span>A share at home for adding films</span></div>
+        <div class="node c4" id="media"><b>/mnt/media</b><span>The drive Jellyfin plays from</span></div>
+        <div class="node c2" id="jobs"><b>Update jobs</b><span>Run by root: a job's name is all they get</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Draws the lines: from devices into Caddy, Caddy along a bus to every app, friends to the game, the backups
+    // out. A line runs right, then up or down at the middle of the gap, then right again; "data" ones are dotted.
+    document.fonts.ready.then(() => {
+      const map = document.getElementById('map');
+      const svg = map.querySelector('.lines');
+      const m = map.getBoundingClientRect();
+      const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left - m.left, r: r.right - m.left, t: r.top - m.top, b: r.bottom - m.top, x: (r.left + r.right) / 2 - m.left, y: (r.top + r.bottom) / 2 - m.top }; };
+      const NS = 'http://www.w3.org/2000/svg';
+      const path = (d, cls = '') => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); svg.append(p); };
+      const head = (x, y, dir) => { // a small arrowhead pointing right (1), left (-1) or down (2)
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', 'head');
+        p.setAttribute('d', dir === 2 ? `M${x - 5} ${y - 8}L${x + 5} ${y - 8}L${x} ${y}Z` : `M${x - 8 * dir} ${y - 5}L${x - 8 * dir} ${y + 5}L${x} ${y}Z`);
+        svg.append(p);
+      };
+      const elbow = (a, b, ay, by, cls) => { // from a's right edge at ay to b's left edge at by
+        const mid = (a.r + b.l) / 2;
+        path(`M${a.r} ${ay}H${mid}V${by}H${b.l - 2}`, cls);
+        head(b.l - 1, by, 1);
+      };
+      const caddy = box('caddy');
+      elbow(box('cloudflare'), caddy, box('cloudflare').y, caddy.t + 26, 'data');
+      elbow(box('away'), caddy, box('away').y, caddy.b - 26);
+      elbow(box('home'), caddy, box('home').y, caddy.b - 26);
+      elbow(box('friends'), box('zomboid'), box('friends').y, box('zomboid').y);
+      // The backups go out, right to left
+      const restic = box('restic'), off = box('offsite');
+      const mid = (off.r + restic.l) / 2;
+      path(`M${restic.l} ${restic.y}H${mid}V${off.y}H${off.r + 2}`, 'data');
+      head(off.r + 1, off.y, -1);
+      // Caddy to Authelia, then a bus under Caddy to the first row of apps and on down to the second
+      const auth = box('authelia');
+      path(`M${caddy.r} ${caddy.y}H${auth.l - 2}`);
+      head(auth.l - 1, caddy.y, 1);
+      const row1 = ['dashboard', 'terminal', 'files', 'vault'].map(box), row2 = ['zomboid', 'stremio', 'jellyfin', 'updates'].map(box);
+      const bus1 = row1[0].t - 17, bus2 = row2[0].t - 15;
+      path(`M${caddy.x} ${caddy.b}V${bus1}`);
+      path(`M${row1[0].x} ${bus1}H${row1[3].x}`);
+      for (const r of row1) { path(`M${r.x} ${bus1}V${r.t - 2}`); head(r.x, r.t - 1, 2); }
+      const drop = (row1[1].r + row1[2].l) / 2; // down the gap between the middle columns
+      path(`M${drop} ${bus1}V${bus2}`);
+      path(`M${row2[0].x} ${bus2}H${row2[3].x}`);
+      for (const r of row2) { path(`M${r.x} ${bus2}V${r.t - 2}`); head(r.x, r.t - 1, 2); }
+      // Down into the host: Jellyfin to its drive, and the Updates page to the jobs (a name only, so dotted)
+      const down = (a, b, y, cls = '') => { path(`M${a.x} ${a.b}V${y}H${b.x}V${b.t - 2}`, cls); head(b.x, b.t - 1, 2); };
+      const hostTop = box('media').t;
+      down(box('jellyfin'), box('media'), (row2[0].b + hostTop) / 2 - 6);
+      down(box('updates'), box('jobs'), (row2[0].b + hostTop) / 2 + 6, 'data');
+      document.body.dataset.ready = '1';
+    });
+  </script>
+</body>
+</html>

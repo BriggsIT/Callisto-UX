@@ -1,19 +1,32 @@
-/* Starship theme (id "starship"). The contract is at the top of ../style.css: every rule here is scoped to
+/* STARSHIP (id "starship"). The contract is at the top of ../style.css: every rule here is scoped to
    html[data-theme="starship"], and anything not set stays Cyberpunk.
 
-   VOICE   calm, polished, military-tech: a ship's command deck, not a nightclub
-   IDEA    holographic glass panels over deep space: thin bracket corners, one chamfer on controls
-   PICTURE fine-ruled meters in holo blue that turn amber, then red, when a reading runs hot
-   COLOUR  near-black navy ground with a faint starfield and nebula, holo blue lead (--accent),
-           cyan headings (--accent-2), amber for actions, focus and warnings, red for danger
-   TYPE    Michroma (wide geometric) for the title, headings and icons; Titillium Web 400 and 600 for the
-           rest (both SIL OFL 1.1, fonts/OFL-starship-*.txt). The Zomboid console uses the system monospace. */
+   VOICE    calm, polished, military-tech: a space game's command deck (Star Trek, Star Wars, Stellaris), not a nightclub
+   IDEA     holographic glass panels over deep space; each card framed by bracket corners in its own colour
+   PICTURE  the deck on Home (../deck.js): a resource strip under the bar (CPU, MEM, PWR, NET, UP, BAK and the cycle),
+            a sector map of the tailnet beside the logo, a ship's log under it (a time only where the page has one,
+            else a word: ALERT, QUEUE, OK); heading plates with a rule and a tick,
+            segmented meters, a hazard stripe on an app that needs attention, a small ship on the search box
+   COLOUR   near-black navy with faint stars and nebulae (teal, blue, violet, a touch of pink and orange); holo blue
+            lead (--accent), cyan headings (--accent-2); each reading, app icon and card its own colour from blue,
+            cyan, amber, violet, pink and green; amber for actions, focus and warnings, red for danger
+   TYPE     Michroma (wide geometric) for headings, readings, icons and times; Titillium Web 400 and 600 for the rest
+            and for % (Michroma's reads as o/o) (both SIL OFL 1.1, fonts/OFL-starship-*.txt). The Zomboid console uses
+            the system monospace.
+   LAYOUT   the shared one; the bar is a glass panel. Home's hero: the strip across, the logo and log on the left, the
+            map on the right (the server's name moves into the map's caption); one column on a phone
+   PICTURES the logo and favicon are images in ../brand/, the decorations SVG files in starship/; all made by
+            dashboard/brand/make-brand.js from dashboard/brand/starship.js.
+   Contrast on --bg / the brightest nebula (a phone, where they overlap) / a card over it: text 17.4 / 9.8 / 13.6,
+   muted 8.6 / 4.8 / 6.7, accent 10.1 / 5.7 / 7.9, accent-2 13.7 / 7.7 / 10.7, warn 10.7 / 6.0 / 8.4, ok 12.3 / 6.9 / 9.6,
+   bad 7.0 / 4.0 / 5.5 (only on chips and dots, never bare text), line 5.8 / 3.3 / 4.6. */
 
 @font-face {
   font-family: "Michroma";
   src: url("../fonts/starship-michroma-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+0-24, U+26-10FFFF; /* not %: Michroma draws it as o/o, so it comes from Titillium Web */
 }
 
 @font-face {
@@ -31,10 +44,15 @@
 }
 
 html[data-theme="starship"] {
+  --logo: url("/brand/logo-starship.webp");
+  --logo-ratio: 2429 / 467;
+  --logo-width: 680px;
+
   /* Colours */
   --bg: #050a14;
-  --panel: rgb(11 27 49 / 0.78); /* glass: the stars show faintly through */
-  --line: #1e3a5a;
+  --panel: rgb(11 27 49 / 0.72); /* glass: the stars show faintly through */
+  --bar: rgb(9 20 38 / 0.88);
+  --line: #5590c4; /* 3:1 on the brightest nebula, where a chip or panel sits on the bare page */
   --text: #e3f2ff;
   --muted: #8eaecd;
   --accent: #58c4ff; /* holo blue */
@@ -43,15 +61,25 @@ html[data-theme="starship"] {
   --warn: #ffad42; /* amber: actions, focus, warnings */
   --bad: #ff6a5c;
 
+  /* The six colours the deck cycles through: cards' brackets, readings, headings' chevrons */
+  --starship-blue: #58c4ff;
+  --starship-cyan: #7fe6f0;
+  --starship-amber: #ffad42;
+  --starship-violet: #b49bff;
+  --starship-pink: #ff7a9c;
+  --starship-green: #5fe3a1;
+  --starship-bracket: var(--starship-blue);
+  --starship-frame: rgb(88 196 255 / 0.18);
+
   /* Glows: soft, not neon */
   --glow-title: 0 0 14px rgb(88 196 255 / 0.45);
   --glow-heading: 0 0 10px rgb(127 230 240 / 0.3);
   --glow-text: 0 0 6px rgb(88 196 255 / 0.4);
   --glow-readout: 0 0 8px rgb(88 196 255 / 0.3);
-  --glow-icon: 0 0 6px rgb(88 196 255 / 0.6);
-  --glow-dot: 5px;
+  --glow-icon: none;
+  --glow-dot: 6px;
   --glow-tile: drop-shadow(0 0 8px rgb(88 196 255 / 0.28));
-  --glow-meter: drop-shadow(0 0 3px rgb(88 196 255 / 0.45));
+  --glow-meter: drop-shadow(0 0 3px rgb(88 196 255 / 0.35));
   --glow-meter-hot: drop-shadow(0 0 4px rgb(255 173 66 / 0.55));
   --glow-search: inset 0 0 16px rgb(255 173 66 / 0.14); /* the search box has focus on load: kept quiet */
   --glow-input: inset 0 0 12px rgb(255 173 66 / 0.16);
@@ -62,46 +90,40 @@ html[data-theme="starship"] {
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-synthesis: none;
 
-  /* Deep space: two faint nebulae and two scales of the same star tile; a hex texture in one corner */
-  --starship-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='%23d6ebff'%3E%3Ccircle cx='167' cy='79' r='.7' opacity='.35'/%3E%3Ccircle cx='39' cy='276' r='.5' opacity='.55'/%3E%3Ccircle cx='300' cy='31' r='.8' opacity='.45'/%3E%3Ccircle cx='21' cy='46' r='.7' opacity='.7'/%3E%3Ccircle cx='37' cy='125' r='.5' opacity='.9'/%3E%3Ccircle cx='219' cy='32' r='1.2' opacity='.9'/%3E%3Ccircle cx='65' cy='116' r='1' opacity='.9'/%3E%3Ccircle cx='33' cy='297' r='.8' opacity='.7'/%3E%3Ccircle cx='27' cy='115' r='.5' opacity='.9'/%3E%3Ccircle cx='70' cy='150' r='.7' opacity='.45'/%3E%3Ccircle cx='278' cy='62' r='.8' opacity='.55'/%3E%3Ccircle cx='288' cy='351' r='.5' opacity='.35'/%3E%3Ccircle cx='299' cy='294' r='1' opacity='.45'/%3E%3Ccircle cx='192' cy='51' r='.8' opacity='.35'/%3E%3Ccircle cx='290' cy='32' r='.8' opacity='.45'/%3E%3Ccircle cx='256' cy='350' r='.8' opacity='.7'/%3E%3Ccircle cx='162' cy='240' r='.8' opacity='.7'/%3E%3Ccircle cx='187' cy='155' r='.5' opacity='.45'/%3E%3Ccircle cx='359' cy='126' r='.5' opacity='.9'/%3E%3Ccircle cx='155' cy='270' r='.7' opacity='.55'/%3E%3Ccircle cx='375' cy='231' r='.6' opacity='.9'/%3E%3Ccircle cx='39' cy='62' r='.8' opacity='.7'/%3E%3Ccircle cx='86' cy='389' r='.6' opacity='.45'/%3E%3Ccircle cx='252' cy='217' r='.5' opacity='.35'/%3E%3Ccircle cx='393' cy='287' r='.8' opacity='.55'/%3E%3Ccircle cx='176' cy='357' r='.6' opacity='.9'/%3E%3Ccircle cx='256' cy='298' r='1.2' opacity='.7'/%3E%3Ccircle cx='37' cy='49' r='.6' opacity='.7'/%3E%3Ccircle cx='358' cy='342' r='.5' opacity='.35'/%3E%3Ccircle cx='376' cy='361' r='.6' opacity='.9'/%3E%3Ccircle cx='350' cy='230' r='.6' opacity='.7'/%3E%3Ccircle cx='344' cy='179' r='.5' opacity='.7'/%3E%3Ccircle cx='183' cy='88' r='.8' opacity='.35'/%3E%3Ccircle cx='254' cy='32' r='.5' opacity='.55'/%3E%3Ccircle cx='68' cy='380' r='.5' opacity='.7'/%3E%3Ccircle cx='202' cy='256' r='.5' opacity='.45'/%3E%3Ccircle cx='231' cy='207' r='.8' opacity='.55'/%3E%3Ccircle cx='72' cy='222' r='1.2' opacity='.9'/%3E%3Ccircle cx='144' cy='363' r='.7' opacity='.55'/%3E%3Ccircle cx='351' cy='196' r='.5' opacity='.45'/%3E%3Ccircle cx='44' cy='92' r='.5' opacity='.45'/%3E%3Ccircle cx='339' cy='121' r='.5' opacity='.7'/%3E%3Ccircle cx='303' cy='95' r='.6' opacity='.55'/%3E%3Ccircle cx='4' cy='76' r='.7' opacity='.9'/%3E%3C/svg%3E");
+  /* Deep space: nebulae in teal, blue, violet, orange and pink, and two scales of the same star tile; a hex
+     texture in the top right corner (body::before, below). Root paths: style.css uses these, so a relative url()
+     would resolve against the page, not this file. */
   --bg-layers:
-    radial-gradient(1100px 680px at 88% -12%, rgb(46 104 190 / 0.22), transparent 70%),
-    radial-gradient(900px 620px at -8% 108%, rgb(24 128 160 / 0.14), transparent 70%),
-    radial-gradient(520px 360px at 104% 96%, rgb(255 150 60 / 0.05), transparent 70%),
-    var(--starship-stars) 0 0 / 400px 400px,
-    var(--starship-stars) 137px 211px / 260px 260px;
-  --backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' fill='none' stroke='%2358c4ff'%3E%3Cpath d='M14 0 28 8v16L14 32 0 24V8zm0 32v16'/%3E%3C/svg%3E") 0 0 / 28px 48px;
+    radial-gradient(700px 650px at 12% 68%, rgb(24 128 160 / 0.34), transparent 70%),
+    radial-gradient(800px 650px at 62% 44%, rgb(46 104 190 / 0.32), transparent 70%),
+    radial-gradient(880px 780px at 96% 96%, rgb(107 75 216 / 0.28), transparent 70%),
+    radial-gradient(650px 450px at 72% -6%, rgb(255 150 60 / 0.08), transparent 70%),
+    radial-gradient(650px 500px at 30% 108%, rgb(217 70 122 / 0.16), transparent 70%),
+    url("/themes/starship/stars.svg") 0 0 / 720px 720px,
+    url("/themes/starship/stars.svg") 211px 137px / 430px 430px;
+  --backdrop: url("/themes/starship/hex.svg") 0 0 / 28px 48px;
   --overlay: none;
 
-  /* Shapes: square glass panels with bracket corners; controls get one chamfer, bottom right */
+  /* Shapes: square glass panels; controls get one chamfer, bottom right */
   --cut: 12px;
   --cut-sm: 7px;
   --corners: none;
   --corners-sm: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%);
-  --corners-search: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  --corners-search: none;
   --radius: 2px;
 
-  /* Panel edges: a dim frame with bright 14 px brackets at each corner (each layer is one stroke) */
+  /* Panel edges: a faint frame, as four strips (a fill under the glass would tint it); the brackets are drawn
+     on each card's ::after (below). Focus and hover: the frame in amber. */
   --edge:
-    linear-gradient(var(--accent), var(--accent)) left top / 14px 1px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) left top / 1px 14px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) right top / 14px 1px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) right top / 1px 14px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) left bottom / 14px 1px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) left bottom / 1px 14px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) right bottom / 14px 1px no-repeat border-box,
-    linear-gradient(var(--accent), var(--accent)) right bottom / 1px 14px no-repeat border-box,
-    linear-gradient(rgb(88 196 255 / 0.2), rgb(88 196 255 / 0.2));
-  --starship-amber-55: rgb(255 173 66 / 0.55);
+    linear-gradient(var(--starship-frame), var(--starship-frame)) top / 100% 1px no-repeat border-box,
+    linear-gradient(var(--starship-frame), var(--starship-frame)) bottom / 100% 1px no-repeat border-box,
+    linear-gradient(var(--starship-frame), var(--starship-frame)) left / 1px 100% no-repeat border-box,
+    linear-gradient(var(--starship-frame), var(--starship-frame)) right / 1px 100% no-repeat;
   --edge-focus:
-    linear-gradient(var(--warn), var(--warn)) left top / 14px 1px no-repeat border-box,
-    linear-gradient(var(--warn), var(--warn)) left top / 1px 14px no-repeat border-box,
-    linear-gradient(var(--warn), var(--warn)) right bottom / 14px 1px no-repeat border-box,
-    linear-gradient(var(--warn), var(--warn)) right bottom / 1px 14px no-repeat border-box,
-    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) top / 100% 1px no-repeat border-box,
-    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) bottom / 100% 1px no-repeat border-box,
-    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) left / 1px 100% no-repeat border-box,
-    linear-gradient(var(--starship-amber-55), var(--starship-amber-55)) right / 1px 100% no-repeat; /* strips, not a fill: the glass would turn it brown */
+    linear-gradient(var(--warn), var(--warn)) top / 100% 1px no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) bottom / 100% 1px no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) left / 1px 100% no-repeat border-box,
+    linear-gradient(var(--warn), var(--warn)) right / 1px 100% no-repeat;
   --edge-frame:
     linear-gradient(var(--accent), var(--accent)) left top / 18px 1px no-repeat border-box,
     linear-gradient(var(--accent), var(--accent)) left top / 1px 18px no-repeat border-box,
@@ -109,48 +131,345 @@ html[data-theme="starship"] {
     linear-gradient(var(--accent), var(--accent)) right top / 1px 18px no-repeat border-box,
     linear-gradient(rgb(88 196 255 / 0.25), rgb(88 196 255 / 0.25));
 
-  /* Meters: fine rule marks; holo blue to cyan, amber to red when hot */
-  --meter-track: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 6px);
-  --meter-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
-  --meter-fill: linear-gradient(90deg, #2a86d6, var(--accent) 55%, var(--accent-2));
+  /* Meters: 9 px segments; each reading its own colour (below), amber to red when hot */
+  --meter-track: repeating-linear-gradient(90deg, rgb(88 196 255 / 0.13) 0 9px, transparent 9px 11px);
+  --meter-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px);
+  --meter-fill: linear-gradient(90deg, #2a86d6, var(--starship-blue) 40%, var(--starship-cyan));
   --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--bad));
 
-  /* Title: a slow holographic shimmer (below) instead of the glitch */
+  /* Title (offline page): a slow holographic shimmer (below) instead of the glitch */
   --title-glitch: none;
 
   scrollbar-color: #3b7fb0 transparent;
-}
 
-html[data-theme="starship"] ::selection {
-  background: rgb(88 196 255 / 0.35);
-  color: #fff;
-}
+  & ::selection { background: rgb(88 196 255 / 0.35); color: #fff; }
 
-/* The hex texture: faint, and only in the top right corner */
-html[data-theme="starship"] body::before {
-  opacity: 0.08;
-  -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
-  mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
-}
+  /* The hex texture: faint, and only in the top right corner */
+  & body::before {
+    opacity: 0.08;
+    -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
+    mask: radial-gradient(circle at 100% 0, #000, transparent 520px);
+  }
 
-html[data-theme="starship"] .bar {
-  border-bottom-color: rgb(88 196 255 / 0.22);
-  box-shadow: 0 10px 24px -18px rgb(88 196 255 / 0.6);
-}
+  /* The top bar: a glass panel, as wide as the page */
+  & .bar {
+    margin: 14px max(clamp(12px, 3vw, 20px), (100% - 1280px) / 2) 0;
+    padding: 10px 14px;
+    border: 1px solid rgb(88 196 255 / 0.18);
+    border-radius: 2px;
+    box-shadow: 0 0 24px rgb(0 0 0 / 0.3);
+  }
 
-/* Title: light sweeps across the letters every 9 s (h1::after is a copy of the text, clipped to a gradient) */
-html[data-theme="starship"] h1 {
-  color: #a6d2f2; /* pale holo blue, so the white sweep shows */
-  letter-spacing: 0.08em;
-}
+  & body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
 
-html[data-theme="starship"] h1::after {
-  opacity: 1;
-  color: transparent;
-  background: linear-gradient(100deg, transparent 40%, #fff 50%, transparent 60%) 0 0 / 250% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: starship-shimmer 9s ease-in-out 0.6s infinite;
+  /* The links a little tighter, so links, clock and tools share one row on a long date too */
+  & #nav { gap: 6px; }
+  & .bar .chip { padding-inline: 12px; }
+
+  /* A phone on its side, an app open: the shared slim bar */
+  @media (max-height: 500px) {
+    & body.app-mode .bar { padding-block: 6px; }
+  }
+
+  & .chip {
+    border-color: var(--line);
+    background: rgb(11 27 49 / 0.6);
+    color: var(--text);
+    font: 600 0.85rem/1.4 var(--body);
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  & .chip[aria-current="page"] {
+    border-color: var(--accent);
+    background: rgb(88 196 255 / 0.18);
+    color: #fff;
+    text-shadow: none;
+    box-shadow: inset 0 0 12px rgb(88 196 255 / 0.3);
+  }
+
+  & #clock {
+    font: 400 0.75rem/1.4 var(--display);
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  & #clock .clock-date { font: 400 0.75rem/1.4 var(--body); letter-spacing: 0; }
+
+  /* Headings: a coloured chevron, the name, then (on Home) a rule to the edge ending in a tick */
+  & h2 {
+    display: flex;
+    align-items: center;
+    margin: 34px 0 14px;
+    font: 400 1.05rem/1.2 var(--display);
+    letter-spacing: 0.14em;
+  }
+
+  & .app-head h2 { margin: 0; } /* a page's or app's title bar: level with its buttons, every pixel to the app */
+  @media (max-width: 400px) { & .app-view .app-head h2 { font-size: 0.95rem; letter-spacing: 0.1em; } } /* every app's title on one line on a phone */
+
+  & h2::before {
+    content: "›";
+    content: "›" / "";
+    margin: -0.15em 10px 0 0;
+    font: 600 1.6rem/1 var(--body);
+    color: var(--starship-chevron, var(--accent));
+  }
+
+  & #home h2::after {
+    content: "";
+    flex: 1;
+    height: 9px;
+    margin-left: 16px;
+    background:
+      linear-gradient(90deg, transparent 0 4px, rgb(88 196 255 / 0.7) 4px 6px, transparent 6px 10px, rgb(88 196 255 / 0.7) 10px 12px, transparent 12px 16px, rgb(255 173 66 / 0.8) 16px) right / 26px 9px no-repeat,
+      linear-gradient(90deg, rgb(127 230 240 / 0.55), rgb(88 196 255 / 0.1)) left / calc(100% - 32px) 1px no-repeat;
+  }
+
+  & [data-id="apps"] { --starship-chevron: var(--starship-cyan); }
+  & [data-id="health"] { --starship-chevron: var(--starship-amber); }
+  & [data-id="tailnet"] { --starship-chevron: var(--starship-violet); }
+
+  /* Search: a glass box, a small ship flying along its top edge, and the deck's amber Search button */
+  & .search::before { content: none; }
+
+  & .search::after {
+    content: "";
+    position: absolute;
+    left: 62%;
+    top: -12px;
+    width: min(270px, 34%);
+    height: 24px;
+    pointer-events: none;
+    background:
+      url("starship/ship.svg") left center / 36px 24px no-repeat,
+      linear-gradient(90deg, rgb(127 230 240 / 0.9), rgb(127 230 240 / 0)) 30px center / calc(100% - 30px) 2px no-repeat;
+  }
+
+  & .editing .search::after { display: none; } /* the box now holds the controls too: the ship would float on them */
+
+  & .search input {
+    padding: 15px 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 24px rgb(0 0 0 / 0.25);
+  }
+
+  & .search:has(.deck-go) input { padding-right: 130px; }
+  & .search input::placeholder { letter-spacing: 0.02em; text-transform: none; }
+
+  & .deck-go {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 2px;
+    color: #1a1206;
+    background: linear-gradient(100deg, #ffc46b, #ffad42 50%, #ff8a5c);
+    font: 600 0.8125rem/1.2 var(--body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  }
+
+  & .deck-go:hover { filter: brightness(1.08); }
+  & .deck-go:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+
+  /* Cards: glass, a faint frame, and bracket corners in the card's own colour (on its ::after: over the frame,
+     clicks pass through). Each list cycles blue, cyan, amber, violet, pink, green. */
+  & :is(.stat, .tile, .device, .key-card) {
+    position: relative;
+    box-shadow: 0 0 24px rgb(0 0 0 / 0.25);
+  }
+
+  & :is(.stat, .tile, .key-card)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) left top / 14px 2px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) left top / 2px 14px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) right top / 14px 2px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) right top / 2px 14px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) left bottom / 14px 2px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) left bottom / 2px 14px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) right bottom / 14px 2px no-repeat,
+      linear-gradient(var(--starship-bracket), var(--starship-bracket)) right bottom / 2px 14px no-repeat;
+  }
+
+  & :is(.stats, .apps) > :nth-child(6n + 2) { --starship-bracket: var(--starship-cyan); }
+  & :is(.stats, .apps) > :nth-child(6n + 3) { --starship-bracket: var(--starship-amber); }
+  & :is(.stats, .apps) > :nth-child(6n + 4) { --starship-bracket: var(--starship-violet); }
+  & :is(.stats, .apps) > :nth-child(6n + 5) { --starship-bracket: var(--starship-pink); }
+  & :is(.stats, .apps) > :nth-child(6n + 6) { --starship-bracket: var(--starship-green); }
+
+  /* Readings: the name quiet, the value bright; Michroma for the big ones */
+  & .label {
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+
+  & .label span + span {
+    color: var(--text);
+    font: 600 0.9rem/1.3 var(--body);
+    text-shadow: none;
+  }
+
+  & .big { font: 400 clamp(0.95rem, 1.4vw, 1.2rem)/1.4 var(--display); }
+  & [data-id="uptime"] .big { letter-spacing: -0.02em; font-size: clamp(0.85rem, 1.1vw, 1.05rem); } /* Glances' "6 days, 4:12:00" on one line */
+
+  & .meter { height: 7px; }
+  & [data-id="mem"] .meter { --meter-fill: linear-gradient(90deg, #6b4bd8, var(--starship-violet) 50%, #d4c6ff); }
+  & [data-id="disk"] .meter { --meter-fill: linear-gradient(90deg, #d9467a, var(--starship-pink) 50%, #ffb0c4); }
+  & [data-id="media"] .meter { --meter-fill: linear-gradient(90deg, #ff8a3c, var(--starship-amber) 50%, #ffd07a); }
+
+  /* App tiles: a pastel icon with one chamfer, the name as it's written */
+  & .tile {
+    grid-template-columns: 46px 1fr;
+    padding: 16px 18px;
+  }
+
+  & .icon {
+    width: 46px;
+    height: 46px;
+    border: 0;
+    color: #06101e;
+    font: 400 0.95rem/1 var(--display);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+    background: linear-gradient(135deg, #9fdcff, var(--starship-blue));
+  }
+
+  & .apps li:nth-child(8n + 1) .icon { background: linear-gradient(135deg, #2a4a70, #10243f); color: var(--starship-cyan); }
+  & .apps li:nth-child(8n + 2) .icon { background: linear-gradient(135deg, #ffd59a, var(--starship-amber)); }
+  & .apps li:nth-child(8n + 4) .icon { background: linear-gradient(135deg, #d4c6ff, var(--starship-violet)); }
+  & .apps li:nth-child(8n + 5) .icon { background: linear-gradient(135deg, #ffb0c4, var(--starship-pink)); }
+  & .apps li:nth-child(8n + 6) .icon { background: linear-gradient(135deg, #b3f3f8, var(--starship-cyan)); }
+  & .apps li:nth-child(8n + 7) .icon { background: linear-gradient(135deg, #a6f5cf, var(--starship-green)); }
+  & .apps li:nth-child(8n + 8) .icon { background: linear-gradient(135deg, #ffb0c4, #ffd59a); }
+
+  & :is(.name, .device-name, .key-title) {
+    font: 600 1rem/1.3 var(--body);
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+
+  & .device-name { font-size: 0.95rem; }
+
+  /* An app that needs attention: an amber-and-black hazard stripe down its left edge */
+  & .apps li:has(.led:is(.warn, .bad)) .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6px;
+    pointer-events: none;
+    background: repeating-linear-gradient(-45deg, var(--warn) 0 6px, #1a1206 6px 12px);
+  }
+
+  /* Containers and tailnet devices: lighter glass, no brackets */
+  & .device {
+    --panel: rgb(88 196 255 / 0.06);
+    --muted: #96b6d4; /* the light glass brightens the nebula: 4.6:1 at its brightest */
+    box-shadow: none;
+  }
+
+  & .tag {
+    border-color: rgb(127 230 240 / 0.45);
+    font-size: 0.75rem;
+  }
+
+  /* Health's summary: a status light, green or amber */
+  & #health-summary::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 6px var(--ok);
+  }
+
+  & #health-summary:empty::before { content: none; }
+  & #health-summary.warn::before { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+
+  & .notes li::before { content: "› "; content: "› " / ""; }
+
+  & .app-loading::after { content: " ···"; content: " ···" / ""; }
+
+  /* Controls: amber marks the main action, hover and keyboard focus; red marks danger */
+  & .chip:not(:disabled):hover {
+    color: var(--text);
+    border-color: rgb(255 173 66 / 0.7);
+    background: rgb(255 173 66 / 0.08);
+  }
+
+  & .chip:focus-visible {
+    color: var(--text);
+    border-color: var(--warn);
+    box-shadow: inset 0 0 0 1px var(--warn), inset 0 0 14px rgb(255 173 66 / 0.22);
+  }
+
+  /* The main action: as specific as .chip above, so hover and focus still win (an id would outrank them) */
+  & .chip:where([type="submit"], #retry) {
+    color: var(--warn);
+    border-color: rgb(255 173 66 / 0.6);
+    background: rgb(255 173 66 / 0.07);
+  }
+
+  & .offline-chip { color: var(--warn); border-color: var(--warn); }
+  & .chip.danger { color: var(--bad); border-color: rgb(255 106 92 / 0.6); }
+  & .chip.danger:not(:disabled):hover { border-color: var(--bad); background: rgb(255 106 92 / 0.1); }
+  & .chip.danger:focus-visible { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad), inset 0 0 14px rgb(255 106 92 / 0.22); }
+
+  /* Native select menus: an opaque panel, not the glass */
+  & :is(#theme, select) option { background: #0b1a30; }
+
+  & .tile:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+  & .stat:has(> .card-link:focus-visible) { outline-color: var(--warn); }
+  & :is(.search input, .keys-view :is(input, textarea, select)) { border-left-width: 1px; }
+  & :is(.search input, .keys-view :is(input, textarea, select)):focus-visible { border-color: var(--warn); }
+  & .search input:focus-visible { border-color: rgb(255 173 66 / 0.6); } /* focused on load: quieter */
+  & .zb-log { box-shadow: inset 0 0 24px rgb(88 196 255 / 0.06); }
+  & .zb-status { background: var(--bar); backdrop-filter: blur(6px); } /* the sticky message line: glass, as the bar */
+  & .zb-log:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+  & .keys-view input[type="checkbox"]:focus-visible { outline-color: var(--warn); }
+
+  & .device.online .dot { background: var(--ok); box-shadow: 0 0 var(--glow-dot) var(--ok); }
+
+  /* Offline devices: a hollow ring, so the dot is visible without colour */
+  & .device:not(.online) .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+
+  /* Title, on the offline page's bar: pale holo blue, and light sweeps across the letters every 9 s (h1::after is
+     a copy of the text, clipped to a gradient) */
+  & h1 { color: #a6d2f2; letter-spacing: 0.08em; }
+
+  & h1::after {
+    opacity: 1;
+    color: transparent;
+    background: linear-gradient(100deg, transparent 40%, #fff 50%, transparent 60%) 0 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  & h1:not(.visually-hidden)::after { animation: starship-shimmer 9s ease-in-out 0.6s infinite; } /* the dashboard's h1 is hidden */
+
+  @media (max-width: 720px) {
+    & .bar,
+    & body.app-mode .bar { margin-inline: 12px; }
+    & .search:has(.deck-go) input { padding-right: 112px; }
+    & .deck-go { padding-inline: 14px; }
+    & #theme { flex: none; field-sizing: content; } /* as wide as "Starship": room for the clock beside it */
+  }
+
+  /* Small phones: Michroma runs wide, so the title shrinks to keep the picker beside it */
+  @media (max-width: 340px) {
+    & h1 { font-size: 1.25rem; letter-spacing: 0.02em; }
+  }
 }
 
 /* 0%: the band is off to the right (also the resting state with reduced motion); 100%: off to the left */
@@ -159,85 +478,173 @@ html[data-theme="starship"] h1::after {
   26%, 100% { background-position: 0 0; }
 }
 
-/* Small phones: Michroma runs wide, so the title shrinks to keep the picker beside it */
-@media (max-width: 340px) {
-  html[data-theme="starship"] h1 { font-size: 1.25rem; letter-spacing: 0.02em; }
+/* Home's command deck (../deck.js builds it into .hero while Starship is on). Without it (the script not run yet),
+   the hero keeps the shared layout. */
+html[data-theme="starship"] .hero:has(.deck-map) {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 400px);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 0 40px;
+  margin: -16px 0 0; /* the strip sits just under the bar, as a sub-bar of the deck */
+
+  & .logo { grid-area: 2 / 1; width: 100%; max-width: var(--logo-width); margin-top: 10px; }
+  & .hero-side { grid-area: 2 / 2 / 4 / 3; align-self: center; } /* in the map's place when Tailnet is hidden on this device */
+  &:has(.deck-map:not([hidden])) .hero-side { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* its words are the map's caption (aria-hidden): kept for screen readers */
+  & .deck-strip { grid-area: 1 / 1 / 2 / -1; }
+  & .deck-log { grid-area: 3 / 1; align-self: end; }
+  & .deck-map { grid-area: 2 / 2 / 4 / 3; }
+
+  @media (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 0;
+
+    & :is(.logo, .deck-strip, .deck-log, .deck-map, .hero-side) { grid-area: auto; }
+    & .hero-side { margin-top: 14px; }
+    & .deck-map { width: 100%; max-width: 460px; margin-top: 18px; } /* phone-sized on a small tablet too */
+  }
 }
 
-html[data-theme="starship"] h2 { letter-spacing: 0.1em; }
+html[data-theme="starship"] {
+  /* The resource strip: each reading a chip in its own colour, a glyph, a label and the value; the cycle (year.day,
+     then the time unless the clock is Off) at the end */
+  & .deck-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 6px 10px;
+    border: 1px solid rgb(88 196 255 / 0.14);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgb(88 196 255 / 0.1), rgb(11 27 49 / 0.5) 30%, rgb(11 27 49 / 0.5) 70%, rgb(255 173 66 / 0.08));
+    font: 600 0.75rem/1 var(--body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
 
-/* Headings: a short holo bar instead of "// " */
-html[data-theme="starship"] h2::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 2px;
-  margin-right: 10px;
-  vertical-align: 0.3em;
-  background: var(--accent);
-  box-shadow: 0 0 6px rgb(88 196 255 / 0.6);
-}
+  & .deck-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 14px 4px 8px;
+    border-left: 2px solid currentColor;
+    background: rgb(5 10 20 / 0.55);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
 
-html[data-theme="starship"] .search::before { content: "›"; content: "›" / ""; font-size: 1.5rem; }
-html[data-theme="starship"] .notes li::before { content: "› "; content: "› " / ""; }
-html[data-theme="starship"] .app-loading::after { content: " ···"; content: " ···" / ""; }
+  & .deck-r i {
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: var(--starship-glyph) center / contain no-repeat;
+    mask: var(--starship-glyph) center / contain no-repeat;
+  }
 
-/* Names in the body face: Michroma is too wide for a tile */
-html[data-theme="starship"] :is(.name, .device-name, .key-title) {
-  font-family: var(--body);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-}
+  & .deck-r em {
+    color: var(--text);
+    font: 600 0.95rem/1 var(--body);
+    font-style: normal;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+  }
 
-/* Controls: amber marks the main action, hover and keyboard focus; red marks danger */
-html[data-theme="starship"] .chip:not(:disabled):hover {
-  color: var(--text);
-  border-color: rgb(255 173 66 / 0.7);
-  background: rgb(255 173 66 / 0.08);
-}
+  & .deck-cpu { color: var(--starship-blue); --starship-glyph: url("starship/g-cpu.svg"); }
+  & .deck-mem { color: var(--starship-violet); --starship-glyph: url("starship/g-mem.svg"); }
+  & .deck-pwr { color: var(--starship-amber); --starship-glyph: url("starship/g-pwr.svg"); }
+  & .deck-net { color: var(--starship-green); --starship-glyph: url("starship/g-net.svg"); }
+  & .deck-up { color: var(--starship-cyan); --starship-glyph: url("starship/g-up.svg"); }
+  & .deck-bak { color: var(--starship-pink); --starship-glyph: url("starship/g-bak.svg"); }
 
-html[data-theme="starship"] .chip:focus-visible {
-  color: var(--text);
-  border-color: var(--warn);
-  box-shadow: inset 0 0 0 1px var(--warn), inset 0 0 14px rgb(255 173 66 / 0.22);
-}
+  & .deck-cycle {
+    margin-left: auto;
+    padding-right: 4px;
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
 
-html[data-theme="starship"] .chip[aria-current="page"] {
-  background: rgb(88 196 255 / 0.12);
-}
+  /* The sector map: a title plate, the chart (themes/starship/sector.svg under the systems deck.js draws), the
+     server's name as a caption */
+  & .deck-map {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    border: 1px solid rgb(88 196 255 / 0.18);
+    border-radius: 2px;
+    background: rgb(11 27 49 / 0.55);
+    backdrop-filter: blur(6px);
+  }
 
-/* :where keeps it below hover and focus (an id would outrank them) */
-html[data-theme="starship"] :where(.chip[type="submit"], #retry) {
-  color: var(--warn);
-  border-color: rgb(255 173 66 / 0.6);
-  background: rgb(255 173 66 / 0.07);
-}
+  & :is(.deck-plate, .deck-cap) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    font: 600 0.6875rem/1.2 var(--body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
 
-html[data-theme="starship"] .chip.danger {
-  color: var(--bad);
-  border-color: rgb(255 106 92 / 0.6);
-}
+  & .deck-plate {
+    border-bottom: 1px solid rgb(88 196 255 / 0.25);
+    background: linear-gradient(90deg, rgb(88 196 255 / 0.28), rgb(88 196 255 / 0.06));
+    color: var(--text);
+  }
 
-html[data-theme="starship"] .chip.danger:not(:disabled):hover { border-color: var(--bad); background: rgb(255 106 92 / 0.1); }
-html[data-theme="starship"] .chip.danger:focus-visible { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad), inset 0 0 14px rgb(255 106 92 / 0.22); }
+  & .deck-plate span { color: var(--accent-2); font-weight: 400; }
+  & .deck-cap { border-top: 1px solid rgb(88 196 255 / 0.12); color: var(--muted); }
+  & .deck-cap b { color: var(--accent); font: 400 0.8125rem/1.2 var(--body); letter-spacing: 0.02em; text-transform: none; text-align: right; }
 
-/* Native select menus: an opaque panel, not the glass */
-html[data-theme="starship"] :is(#theme, select) option { background: #0b1a30; }
+  & .deck-map svg {
+    display: block;
+    align-self: center;
+    width: calc(100% - 20px);
+    height: auto;
+    margin: 4px 10px;
+    overflow: visible;
+    background: url("starship/sector.svg") center / contain no-repeat;
+  }
 
-html[data-theme="starship"] .tile:focus-visible {
-  outline: 2px solid var(--warn);
-  outline-offset: 2px;
-}
+  & .deck-map .lane { stroke: var(--starship-cyan); stroke-opacity: 0.55; stroke-width: 1.4; }
+  & .deck-map .lane.off { stroke-opacity: 0.25; stroke-width: 1; stroke-dasharray: 3 4; }
+  & .deck-map .halo { fill: var(--starship-green); opacity: 0.18; }
+  & .deck-map .sys,
+  & .deck-map .name { fill: var(--starship-green); }
+  & .deck-map :is(.halo, .sys, .name).off { fill: var(--muted); }
+  & .deck-map :is(.halo, .sys, .name).home { fill: var(--starship-amber); }
+  & .deck-map .ring { fill: none; stroke: var(--starship-amber); stroke-width: 1.4; }
+  & .deck-map .name { font: 600 11px var(--body); letter-spacing: 1.5px; paint-order: stroke; stroke: #0b1b31; stroke-width: 3px; stroke-linejoin: round; } /* a dark halo: a lane under a name doesn't cut it */
 
-html[data-theme="starship"] .search input:focus-visible,
-html[data-theme="starship"] .keys-view :is(input, textarea, select):focus-visible { border-color: var(--warn); }
+  /* The ship's log: an amber LOG, then each entry's time in Michroma */
+  & .deck-log {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 18px 0 4px 6px;
+    color: var(--muted);
+    font: 400 0.8125rem/1.3 var(--body);
+    letter-spacing: 0.03em;
+  }
 
-html[data-theme="starship"] .zb-log { box-shadow: inset 0 0 24px rgb(88 196 255 / 0.06); }
-html[data-theme="starship"] .zb-log:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
-html[data-theme="starship"] .keys-view input[type="checkbox"]:focus-visible { outline-color: var(--warn); }
+  & .deck-log:empty { display: none; }
+  & .deck-log b { color: var(--warn); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+  & .deck-log b::after { content: " ▸"; content: " ▸" / ""; }
+  & .deck-log em { margin-right: 6px; color: var(--accent); font: 400 0.6875rem/1 var(--display); font-style: normal; }
+  & .deck-log .warn { color: var(--text); }
+  & .deck-log .warn em { color: var(--warn); }
+  & .deck-log em.word { color: var(--muted); text-transform: uppercase; } /* a word where the page has no time */
+  & .deck-log .warn em.word { color: var(--warn); }
 
-/* Offline devices: a hollow ring, so the dot is visible without colour */
-html[data-theme="starship"] .device:not(.online) .dot {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--muted);
+  /* Names stay about 10 px or more where the map's column is narrow */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    & .deck-map .name { font-size: 13px; }
+  }
+
+  @media (max-width: 720px) {
+    & .deck-r { padding-right: 10px; } /* three to a row on a phone */
+    & .deck-cycle { margin-left: 0; }
+    & .deck-log { margin: 14px 0 0; }
+  }
 }

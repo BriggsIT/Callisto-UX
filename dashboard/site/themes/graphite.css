@@ -1,0 +1,14 @@
+/* GRAPHITE (id "graphite"): a colourway for themes/creamy.css, which is the design.
+   Pale grey ground, near-white caps; graphite grey and yellow keys, with silver, butter and slate ones; charcoal ink. */
+html[data-theme="graphite"] {
+  --logo: url("/brand/logo-graphite.webp");
+  --creamy-base: #e8e9ec; /* the page */
+  --creamy-cap: #f9fafb; /* cards and keys */
+  --creamy-accent: #5f6670; /* graphite: the C key, the current page */
+  --creamy-pop-1: #c4c9d0; /* silver */
+  --creamy-pop-2: #ffe27f; /* butter */
+  --creamy-pop-3: #9aa1ab; /* slate */
+  --creamy-accent-2: #f2c230; /* yellow: the T key */
+  --accent-2: #855800; /* text in the yellow, deepened to 5:1 (the apps' support colour too) */
+  --creamy-ink: #1f2328; /* text */
+}

@@ -1,12 +1,12 @@
 // Service worker: when myserver can't be reached, show offline.html instead of the browser's error.
 // Everything else goes to the network first, so updates show straight away; static files are also
 // cached so the offline page has its styles and fonts. /api/ requests are never cached or faked.
-const CACHE = 'bserver-v6'; // bump after editing offline.html or offline.js: browsers only fetch them again when sw.js changes
+const CACHE = 'bserver-v7'; // bump after editing offline.html or offline.js: browsers only fetch them again when sw.js changes
 const OFFLINE = '/offline.html';
 // Themes' own fonts aren't precached (they're cached once used): offline without them, a theme shows the next font in its stack.
 const PRECACHE = [
-  OFFLINE, '/offline.js', '/stats.js', '/theme.js', '/style.css', '/themes/starship.css', '/themes/nordic.css', '/themes/steampunk.css',
-  '/themes/creamy.css', '/themes/latte.css', '/themes/periwinkle.css', '/themes/matcha.css',
+  OFFLINE, '/offline.js', '/stats.js', '/theme.js', '/style.css', '/themes/callisto.css', '/themes/starship.css', '/themes/nordic.css',
+  '/themes/creamy.css', '/themes/latte.css', '/themes/garden.css', '/themes/graphite.css',
   '/fonts/orbitron-700.woff2', '/fonts/share-tech-mono-400.woff2',
 ];
 

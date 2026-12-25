@@ -50,7 +50,7 @@ auth:
       header: Remote-User       # set by Caddy from Authelia's reply (proxy/Caddyfile)
 
 frontend:
-  name: bserver files
+  name: Callisto files
   disableDefaultLinks: true
   styling:
     disableEventThemes: true

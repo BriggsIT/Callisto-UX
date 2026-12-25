@@ -18,7 +18,7 @@ __pycache__/
 # Logs (tools/WakeServer.ps1 writes one next to itself).
 *.log
 
-# Playwright for docs/make-banner.js (npm i --no-save).
+# Playwright for docs/make-images.js (npm i --no-save).
 node_modules/
 
 # nano's copies of a file it couldn't save: x.save, then x.save.1, x.save.2, ... (users_database.yml.save would hold password hashes).

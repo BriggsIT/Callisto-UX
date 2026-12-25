@@ -1,12 +1,14 @@
 # Stremio, with your own Stremio account. Two containers:
-#   stremio-server  Stremio's official streaming server. No login of its own, so it's reachable from
-#                   Tailscale and the home network only: https://stremio-server.example.com
+#   stremio-server  Stremio's official streaming server, with one line patched for HDR (server/Dockerfile).
+#                   No login of its own, so it's reachable from Tailscale and the home network only:
+#                   https://stremio-server.example.com
 #   stremio-web     the open-source Stremio web app, built from its source (web/Dockerfile), behind
 #                   two-factor sign-in at https://stremio.example.com (opens inside the dashboard).
 # First-time setup and why it's laid out like this: README.md in this folder.
 services:
   stremio-server:
-    image: stremio/server:v4.23.0   # latest release as of Dec 2026
+    build: ./server   # stremio/server, at the version in server/Dockerfile's FROM line
+    image: homeserver/stremio-server
     container_name: stremio-server
     restart: unless-stopped
     # The image runs as root by default; uid 1000 is its "node" user (and myserver), so data/ stays
@@ -25,9 +27,10 @@ services:
       # not made by https://stremio.example.com (proxy/Caddyfile), so only the web app gets this.
       NO_CORS: "1"
     devices:
-      # Intel Quick Sync, for converting video a browser can't play. The image's jellyfin-ffmpeg 4.4.1
-      # ships Intel's VA-API and QSV drivers; the server tests them each time it starts with no
-      # result saved yet (docker logs stremio-server | grep hls-converter).
+      # Intel Quick Sync, for converting video a browser can't play, once a profile is chosen in Settings >
+      # Streaming (README.md, "HDR and Quick Sync"). The image's jellyfin-ffmpeg 4.4.1 ships Intel's VA-API
+      # and QSV drivers; the server tests them each time it starts with no result saved yet
+      # (docker logs stremio-server | grep hls-converter).
       - /dev/dri/renderD128:/dev/dri/renderD128
     volumes:
       - ./data:/data   # create it first (mkdir -p data), or Docker makes it root's and the server can't write

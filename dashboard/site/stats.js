@@ -19,7 +19,7 @@ export function formatBytes(n) {
     n /= 1024;
     i++;
   }
-  return `${n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)} ${units[i]}`;
+  return `${n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)}\u00a0${units[i]}`; // the unit never alone on a line
 }
 
 // Links in apps.json must be http(s): stops a typo or a javascript: link becoming a tile.
@@ -30,6 +30,16 @@ export function safeUrl(url) {
   } catch {
     return null;
   }
+}
+
+// Glances' uptime ("6 days, 4:12:00", "1 day, 0:05:00", "4:12:00") short enough for one line of a readout:
+// "6 days 4 h", "1 day 0 h", "4 h 12 min", "5 min", each number held to its unit (a no-break space). Anything else as it came.
+export function shortUptime(text) {
+  const m = /^(?:(\d+) days?, )?(\d+):(\d\d):\d\d$/.exec(text);
+  if (!m) return text;
+  const [, days, h, min] = m;
+  if (days) return `${days}\u00a0${days === '1' ? 'day' : 'days'} ${+h}\u00a0h`;
+  return +h ? `${+h}\u00a0h ${+min}\u00a0min` : `${+min}\u00a0min`;
 }
 
 export function clampPercent(p) {

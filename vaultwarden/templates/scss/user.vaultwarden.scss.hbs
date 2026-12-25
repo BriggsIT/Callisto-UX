@@ -22,7 +22,8 @@
 @import url("/bserver-palette.css");
 
 /* Each theme's text face, a little larger here, so text is never smaller than in the vault's Inter (x-height
-   0.546): Share Tech Mono, Titillium Web and Nunito are 0.500, Alegreya 0.469, Libre Baskerville 0.530. These come
+   0.546): Share Tech Mono, Titillium Web and Nunito are 0.500, Alegreya 0.469; the Callisto themes' Inter is the vault's
+   own, so 100%. These come
    after the palette's own rules for them, so these are used; each only downloads in its own theme. */
 @font-face {
   font-family: "Share Tech Mono";
@@ -53,11 +54,18 @@
   size-adjust: 116%;
 }
 @font-face {
-  font-family: "Libre Baskerville";
-  src: url("/bserver-fonts/steampunk-libre-baskerville-400.woff2") format("woff2");
+  font-family: "Inter";
+  src: url("/bserver-fonts/callisto-inter-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  size-adjust: 103%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/bserver-fonts/callisto-inter-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+  size-adjust: 100%;
 }
 @font-face {
   font-family: "Nunito";

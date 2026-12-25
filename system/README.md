@@ -1,6 +1,6 @@
 # Host config
 
-Part of [bserver](../README.md). Everything that runs directly on the server rather than in Docker. Files here mirror where they go under `/etc`.
+Part of [Callisto](../README.md). Everything that runs directly on the server rather than in Docker. Files here mirror where they go under `/etc`.
 
 - [Backups: restic](backup/README.md)
 - [Samba: the Windows share for films](samba/README.md)

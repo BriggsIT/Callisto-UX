@@ -1,0 +1,557 @@
+/* CALLISTO and CALLISTO DARK (ids "callisto", the default, and "callisto-dark"). One design, two lights: the
+   shared rules are scoped with html:is([data-theme="callisto"], [data-theme="callisto-dark"]); each theme's own
+   block below sets its colours and its decorations. The contract is at the top of ../style.css.
+   VOICE   the same start page, soft and colourful: a garden in daylight, the night sky after dark
+   IDEA    frosted glass cards floating on big soft washes of colour; the logo leads, top left of Home
+   PICTURE the logo: CALLIST with a space helmet for the O. Light: a vine round the C, a falling flower in the
+           I, the vine hanging from the T, the helmet full of flowers. Round it, flowering vines in the
+           pastels grow along card borders, tight to the edge, each round one outer corner of a group: both ends
+           of the search, the readings' top corners, the apps' top right and bottom left, Health's and the
+           devices' bottom corners (on a phone a little smaller, to end before the screen's edge). Dark: a moon
+           orbiting the C, a meteor falling into the I; a sparkle after each heading, an orbit and moon on the
+           containers' top right corner, in a band of its own, sparkles under the devices, a faint meteor
+           beside the logo and a sparse star field
+   COLOUR  light: slate ink on a pale lilac-grey, washed with mint, blue, violet and pink (as the helmet's
+           visor); every meter and app icon its own pastel. Dark: the same washes, deep, on near-black blue
+   TYPE    League Gothic (tall condensed capitals) for headings and big readings, Inter for the rest (both SIL
+           OFL 1.1, latin only, fonts/OFL-callisto-*.txt), the system monospace for the Zomboid console
+   LAYOUT  the shared one: a floating frosted bar (two-line clock; links and tools in one row from 1280 px; it
+           sticks to the window's top edge on scroll, and spans an app's frame in an app), the
+           logo, a pill search, then cards with 20 px corners; labels in sentence case, small readings beside
+           them, big ones in League Gothic; status dots green with a soft halo, containers and devices alike
+   PICTURES the logos and favicons are images in ../brand/, the decorations SVG files in callisto/; all made
+           by dashboard/brand/make-brand.js from dashboard/brand/callisto.js */
+
+@font-face {
+  font-family: "League Gothic";
+  src: url("../fonts/callisto-league-gothic-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face { font-family: "Inter"; src: url("../fonts/callisto-inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/callisto-inter-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/callisto-inter-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+
+/* Light. The washes are the mockup's blurred blobs as radial gradients (a disc blurred by 90 px: full colour to
+   180 px inside its edge, half at the edge, gone 180 px outside), fixed to the window, at 70% of the mockup's
+   strength so text keeps its contrast where they're deepest. Contrast there (measured on the rendered page at
+   1440, 1024 and 390 px), on the bare washes / on a card: text 6.2 / 8.7, muted, accent, accent-2, warn and bad
+   4.5 / 6.4 or more; ok and line 3.1 / 4.3. On the plain --bg every one is higher. */
+html[data-theme="callisto"] {
+  --logo: url("/brand/logo-callisto.webp");
+  --logo-ratio: 2643 / 817;
+  --logo-width: 420px;
+  --bg: #f3f2f6;
+  --panel: rgb(255 255 255 / 0.62);
+  --bar: rgb(255 255 255 / 0.85);
+  --line: #646d7a;
+  --text: #36414a;
+  --muted: #4b535d;
+  --accent: #2e4ea0;
+  --accent-2: #673ba0;
+  --ok: #1d7b58;
+  --warn: #794700;
+  --bad: #9b2437;
+  --theme-color: #f3f2f6;
+  color-scheme: light;
+
+  --callisto-blue: #5b8def;
+  --callisto-violet: #a47be4;
+  --callisto-pink: #f28ab2;
+  --callisto-peach: #f7b89a;
+  --callisto-mint: #7fd1b9;
+  --callisto-card-edge: rgb(255 255 255 / 0.85);
+  --callisto-chip-edge: rgb(54 65 74 / 0.12);
+  --callisto-shadow: 0 10px 30px rgb(54 65 74 / 0.06);
+  --callisto-search-shadow: 0 10px 30px rgb(91 141 239 / 0.14);
+  --backdrop: none; /* Dark's is a star field */
+
+  --bg-layers:
+    radial-gradient(circle 540px at 180px 620px, rgb(127 209 185 / 0.315) 33%, rgb(127 209 185 / 0.265) 50%, rgb(127 209 185 / 0.158) 67%, rgb(127 209 185 / 0.050) 83%, transparent),
+    radial-gradient(circle 500px at calc(38% + 240px) 400px, rgb(91 141 239 / 0.238) 28%, rgb(91 141 239 / 0.200) 46%, rgb(91 141 239 / 0.119) 64%, rgb(91 141 239 / 0.038) 82%, transparent),
+    radial-gradient(circle 560px at calc(100% - 160px) 800px, rgb(164 123 228 / 0.280) 36%, rgb(164 123 228 / 0.235) 52%, rgb(164 123 228 / 0.140) 68%, rgb(164 123 228 / 0.045) 84%, transparent),
+    radial-gradient(circle 440px at calc(88% - 260px) 0, rgb(242 138 178 / 0.245) 18%, rgb(242 138 178 / 0.206) 39%, rgb(242 138 178 / 0.122) 59%, rgb(242 138 178 / 0.039) 80%, transparent),
+    radial-gradient(circle 390px at calc(18% + 210px) calc(100% + 50px), rgb(242 138 178 / 0.210) 8%, rgb(242 138 178 / 0.176) 31%, rgb(242 138 178 / 0.105) 54%, rgb(242 138 178 / 0.034) 77%, transparent);
+}
+
+/* Dark. The same washes, deep, at 85% of the mockup's strength. Contrast where they're brightest (as for Light), on
+   the bare washes / on a card: text 8.9 / 7.7, muted, accent, accent-2, warn, bad and ok 5.3 / 4.6 or more;
+   line 3.6 / 3.1. */
+html[data-theme="callisto-dark"] {
+  --logo: url("/brand/logo-callisto-dark.webp");
+  --logo-ratio: 2613 / 1135;
+  --logo-width: 410px;
+  --bg: #12161c;
+  --panel: rgb(255 255 255 / 0.05);
+  --bar: rgb(26 31 38 / 0.85);
+  --line: #8b98a7;
+  --text: #e8ebf2;
+  --muted: #b1b9c2;
+  --accent: #98b9f8;
+  --accent-2: #cfa9f2;
+  --ok: #5fd3a4;
+  --warn: #f2b25c;
+  --bad: #ff9da9;
+  --theme-color: #12161c;
+  color-scheme: dark;
+
+  --callisto-blue: #5b8def;
+  --callisto-violet: #a47be4;
+  --callisto-pink: #f28ab2;
+  --callisto-peach: #f7b89a;
+  --callisto-mint: #7fd1b9;
+  --callisto-card-edge: rgb(255 255 255 / 0.08);
+  --callisto-chip-edge: rgb(255 255 255 / 0.1);
+  --callisto-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  --callisto-search-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+
+  /* Deep blue left, violet right, teal at the top, a little pink at the bottom */
+  --bg-layers:
+    radial-gradient(circle 540px at 180px 620px, rgb(44 79 143 / 0.425) 33%, rgb(44 79 143 / 0.357) 50%, rgb(44 79 143 / 0.212) 67%, rgb(44 79 143 / 0.068) 83%, transparent),
+    radial-gradient(circle 500px at calc(38% + 240px) 400px, rgb(91 141 239 / 0.187) 28%, rgb(91 141 239 / 0.157) 46%, rgb(91 141 239 / 0.093) 64%, rgb(91 141 239 / 0.030) 82%, transparent),
+    radial-gradient(circle 560px at calc(100% - 160px) 800px, rgb(91 58 143 / 0.383) 36%, rgb(91 58 143 / 0.321) 52%, rgb(91 58 143 / 0.191) 68%, rgb(91 58 143 / 0.061) 84%, transparent),
+    radial-gradient(circle 440px at calc(88% - 260px) 0, rgb(31 107 92 / 0.255) 18%, rgb(31 107 92 / 0.214) 39%, rgb(31 107 92 / 0.128) 59%, rgb(31 107 92 / 0.041) 80%, transparent),
+    radial-gradient(circle 390px at calc(18% + 210px) calc(100% + 50px), rgb(242 138 178 / 0.187) 8%, rgb(242 138 178 / 0.157) 31%, rgb(242 138 178 / 0.093) 54%, rgb(242 138 178 / 0.030) 77%, transparent);
+  /* A sparse, faint star field behind everything */
+  --backdrop: url("/themes/callisto/stars.svg") 0 0 / 1200px 1200px; /* a root path: it is used in ../style.css */
+}
+
+/* A phone: the washes smaller and round the edges, so they don't pile up behind the text */
+@media (max-width: 720px) {
+  html[data-theme="callisto"] {
+    --bg-layers:
+      radial-gradient(circle 324px at 0 52%, rgb(127 209 185 / 0.315) 33%, rgb(127 209 185 / 0.265) 50%, rgb(127 209 185 / 0.158) 67%, rgb(127 209 185 / 0.050) 83%, transparent),
+      radial-gradient(circle 300px at 100% 30%, rgb(91 141 239 / 0.266) 28%, rgb(91 141 239 / 0.223) 46%, rgb(91 141 239 / 0.133) 64%, rgb(91 141 239 / 0.043) 82%, transparent),
+      radial-gradient(circle 336px at 100% 88%, rgb(164 123 228 / 0.280) 36%, rgb(164 123 228 / 0.235) 52%, rgb(164 123 228 / 0.140) 68%, rgb(164 123 228 / 0.045) 84%, transparent),
+      radial-gradient(circle 264px at 20% 0, rgb(242 138 178 / 0.245) 18%, rgb(242 138 178 / 0.206) 39%, rgb(242 138 178 / 0.122) 59%, rgb(242 138 178 / 0.039) 80%, transparent),
+      radial-gradient(circle 234px at 10% 100%, rgb(242 138 178 / 0.210) 8%, rgb(242 138 178 / 0.176) 31%, rgb(242 138 178 / 0.105) 54%, rgb(242 138 178 / 0.034) 77%, transparent);
+  }
+
+  html[data-theme="callisto-dark"] {
+    --bg-layers:
+      radial-gradient(circle 324px at 0 52%, rgb(44 79 143 / 0.425) 33%, rgb(44 79 143 / 0.357) 50%, rgb(44 79 143 / 0.212) 67%, rgb(44 79 143 / 0.068) 83%, transparent),
+      radial-gradient(circle 300px at 100% 30%, rgb(91 141 239 / 0.187) 28%, rgb(91 141 239 / 0.157) 46%, rgb(91 141 239 / 0.093) 64%, rgb(91 141 239 / 0.030) 82%, transparent),
+      radial-gradient(circle 336px at 100% 88%, rgb(91 58 143 / 0.383) 36%, rgb(91 58 143 / 0.321) 52%, rgb(91 58 143 / 0.191) 68%, rgb(91 58 143 / 0.061) 84%, transparent),
+      radial-gradient(circle 264px at 20% 0, rgb(31 107 92 / 0.255) 18%, rgb(31 107 92 / 0.214) 39%, rgb(31 107 92 / 0.128) 59%, rgb(31 107 92 / 0.041) 80%, transparent),
+      radial-gradient(circle 234px at 10% 100%, rgb(242 138 178 / 0.187) 8%, rgb(242 138 178 / 0.157) 31%, rgb(242 138 178 / 0.093) 54%, rgb(242 138 178 / 0.030) 77%, transparent);
+  }
+}
+
+/* Shared design */
+html:is([data-theme="callisto"], [data-theme="callisto-dark"]) {
+  --glow-title: none;
+  --glow-heading: none;
+  --glow-text: none;
+  --glow-readout: none;
+  --glow-icon: none;
+  --glow-dot: 0px;
+  --glow-tile: drop-shadow(0 10px 18px rgb(54 65 74 / 0.12));
+  --glow-meter: none;
+  --glow-meter-hot: none;
+  --glow-input: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+
+  --display: "League Gothic", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --overlay: none;
+  --corners: none;
+  --corners-sm: none;
+  --corners-search: none;
+  --radius: 20px;
+  --edge: linear-gradient(var(--callisto-card-edge), var(--callisto-card-edge));
+  --edge-focus: linear-gradient(var(--accent), var(--accent));
+  --edge-frame: linear-gradient(var(--callisto-card-edge), var(--callisto-card-edge));
+
+  --meter-track: linear-gradient(color-mix(in srgb, var(--text) 9%, transparent), color-mix(in srgb, var(--text) 9%, transparent));
+  --meter-mask: none;
+  --meter-fill: linear-gradient(var(--callisto-blue), var(--callisto-blue));
+  --meter-fill-hot: linear-gradient(90deg, var(--warn), var(--bad));
+  --title-glitch: none;
+
+  /* Decorations hang a little outside the cards: on a phone they stop at the screen's edge, never widen the page */
+  & main { overflow-x: clip; }
+
+  /* The top bar: a frosted card with pill links in one row on a desktop; no title (the logo leads, on Home) */
+  & .bar {
+    margin: 14px max(clamp(12px, 3vw, 20px), (100% - 1280px) / 2) 0;
+    padding: 11px 18px;
+    gap: 10px 18px;
+    border: 1px solid var(--callisto-card-edge);
+    border-radius: 18px;
+    background: var(--bar);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--callisto-shadow);
+  }
+
+  & body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
+
+  /* The links a little tight, so they, the clock and the tools share one row from 1280 px */
+  & #nav { gap: 5px; }
+
+  & .chip {
+    padding: 7px 10px;
+    border-radius: 999px;
+    border-color: var(--callisto-chip-edge);
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    color: var(--text);
+    font: 500 0.8125rem/1.4 var(--body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .chip.small { padding: 3px 10px; }
+  & #theme { padding: 7px 8px 7px 14px; }
+  & :is(#gear, #logout) { width: 32px; height: 32px; }
+
+  & .chip:hover { border-color: var(--accent); color: var(--text); }
+  & .chip:focus-visible { border-color: var(--accent); color: var(--text); outline: 2px solid var(--accent); outline-offset: 2px; }
+  & #nav .chip:focus-visible { outline-offset: 0; } /* the links' scroll box has 2 px to spare: the ring stays whole */
+
+  & .chip[aria-current="page"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  & .chip[aria-current="page"] .edit-tools .chip { border-color: transparent; background: var(--bg); color: var(--text); }
+
+  & :is(.chip.danger, .offline-chip) { border-color: var(--warn); color: var(--warn); }
+
+  /* The clock, as on the mockup: the time over the date, muted */
+  & #clock {
+    margin-right: 8px;
+    color: var(--text);
+    font: 600 0.8125rem/1.3 var(--body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & #clock .clock-date { font-size: 0.8125rem; font-weight: 500; }
+
+  /* Home: the logo top left, the server's name on the right */
+  & .hero { margin: 22px 0 10px; }
+  & .hero-side { font-weight: 500; }
+  & .hero-side span { font-weight: 400; }
+
+  & h2 {
+    margin: 30px 4px 16px; /* room for a card's vine under it */
+    font: 400 2.125rem/1 var(--display);
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: var(--text);
+  }
+
+  & h2::before { content: none; }
+  & .app-view .app-head h2 { margin: 0 4px; } /* an app's title bar stays slim: the height goes to the app */
+  & .frames { overflow: hidden; border-radius: 12px; } /* round corners on the app itself too (at 20 px they'd trim a character) */
+
+  /* Search: a frosted pill */
+  & .search::before { content: none; }
+
+  & .search input {
+    padding: 15px 22px;
+    border: 1px solid var(--callisto-card-edge);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--panel) 100%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--callisto-search-shadow);
+  }
+
+  & .search input::placeholder { letter-spacing: 0; text-transform: none; }
+  & .search input:focus-visible { border-color: var(--accent); } /* one clean line: Home's search has focus on load */
+
+  /* Cards: frosted glass over the washes, with a hairline edge. A real border: the shared gradient edge is a layer
+     under the whole card, which would show through the glass. */
+  & :is(.stat, .tile, .device, .key-card) {
+    border-color: var(--callisto-card-edge);
+    background: var(--panel) padding-box;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--callisto-shadow);
+  }
+
+  & :is(.tile:focus-visible, .stat:has(> .card-link[href]:is(:hover, :focus-visible))) {
+    border-color: var(--accent);
+    background: var(--panel) padding-box;
+  }
+
+  & .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Labels in sentence case, the reading beside them small and dark, as on the mockup */
+  & .label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .label span + span { color: var(--text); font-size: inherit; font-weight: 600; }
+
+  & .big {
+    margin-top: 8px;
+    font: 400 2.375rem/1.1 var(--display);
+    letter-spacing: 0.03em;
+  }
+
+  & .detail { font-size: 0.8125rem; }
+  & .summary { letter-spacing: 0; }
+
+  & .meter { height: 8px; margin-top: 14px; border-radius: 99px; overflow: hidden; }
+  & .meter > div { border-radius: 99px; }
+
+  /* Each reading in its own pastel */
+  & [data-id="mem"] .meter { --meter-fill: linear-gradient(var(--callisto-violet), var(--callisto-violet)); }
+  & [data-id="disk"] .meter { --meter-fill: linear-gradient(var(--callisto-pink), var(--callisto-pink)); }
+  & [data-id="media"] .meter { --meter-fill: linear-gradient(var(--callisto-peach), var(--callisto-peach)); }
+
+  & .tile { padding: 16px 18px; }
+
+  & .name {
+    font: 600 1rem/1.3 var(--body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .device-name {
+    font: 600 0.95rem/1.3 var(--body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Status dots with a soft halo in their own colour */
+  & .led.ok { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+  & .led.warn { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
+  & .led.bad { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+  & .device.online .dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+
+  & .tag {
+    border-radius: 999px;
+    border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* App icons: rounded squares, each a gradient in one of the pastels */
+  & .icon {
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 14px;
+    color: #fff;
+    font: 600 1.05rem/1 var(--body);
+    background: linear-gradient(135deg, #6a9bf5, #4b74d6);
+  }
+
+  & .apps li:nth-child(8n + 2) .icon { background: linear-gradient(135deg, #f9c4a6, #ee9670); }
+  & .apps li:nth-child(8n + 3) .icon { background: linear-gradient(135deg, #6a9bf5, #4b74d6); }
+  & .apps li:nth-child(8n + 4) .icon { background: linear-gradient(135deg, #b48cf0, #8a62d4); }
+  & .apps li:nth-child(8n + 5) .icon { background: linear-gradient(135deg, #f59cc0, #e06a99); }
+  & .apps li:nth-child(8n + 6) .icon { background: linear-gradient(135deg, #8fb3f7, #b48cf0); }
+  & .apps li:nth-child(8n + 7) .icon { background: linear-gradient(135deg, #8edcc4, #4fb798); }
+  & .apps li:nth-child(8n + 8) .icon { background: linear-gradient(135deg, #f59cc0, #f9c4a6); }
+  & .apps li:nth-child(8n + 1) .icon { background: linear-gradient(135deg, #5d6b77, #36414a); }
+
+  & .notes li::before { content: "• "; content: "• " / ""; }
+
+  /* The other pages' small capitals labels, in the same sentence case */
+  & :is(.keys-form label, .keys-form legend, .key-label, .zb-inline label, .key-title) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .key-title { font: 600 1rem/1.3 var(--body); }
+
+  & .zomboid-view h3 {
+    font: 400 1.4rem/1 var(--display);
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+
+  & :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  & :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select):focus-visible { border-color: var(--accent); }
+
+  & .zb-log { border-radius: 14px; }
+  & .zb-status { background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); }
+
+  & .app-loading { letter-spacing: 0; text-transform: none; }
+
+  /* A phone: the bar's clock, picker and buttons share the top row; the links scroll under them */
+  @media (max-width: 720px) {
+    & .bar { margin-inline: 10px; padding: 10px 12px; }
+    & .bar-tools { gap: 6px; flex-wrap: nowrap; }
+    & #clock { font-size: 0.75rem; }
+    & #clock .clock-date { font-size: 0.75rem; }
+    & #theme { flex: none; field-sizing: content; } /* as wide as the theme shown, not "Callisto Dark": more room for the date */
+    & h2 { font-size: 1.9rem; margin-top: 24px; }
+  }
+
+  /* A phone on its side: the shared slim bar, so the app gets the height */
+  @media (max-height: 500px) {
+    & body.app-mode .bar { margin-top: 8px; padding-block: 6px; }
+  }
+}
+
+/* Decorations sit on a card's own layer, so it needs to be the containing block */
+html:is([data-theme="callisto"], [data-theme="callisto-dark"]) :is(.stats > .stat, .apps li, #devices > li, .devices) { position: relative; }
+
+/* Light: flowering vines along the borders of a few cards, each round one corner and tight to the edge, on the
+   outside of a group so they never sit in the gap between two cards: both ends of the search pill, the top corners
+   of the readings' first row, the apps' top right and bottom left, Health's checks' bottom left, the last device's
+   bottom right. Which card is on a group's corner depends on how many fit across, so the grids are containers and
+   the vines move with their columns (shared rules: readouts minmax(150px), tiles and checks minmax(260px), gap 12).
+   Each picture is a top-left corner (callisto.js: edgeVine) with the border's corner 20 px in, flipped for the
+   others; clicks pass through, and the inner leaves are short enough to stay in the card's padding. On Home only,
+   and not in Edit layout, which puts its controls round the parts. */
+html[data-theme="callisto"] body:not(.editing) #home {
+  & :is(.stats, .apps) { container-type: inline-size; }
+
+  & .search::before,
+  & .search::after,
+  & .stats > .stat::after,
+  & .apps li::before,
+  & .apps li::after,
+  & #devices > li:last-child::after {
+    position: absolute;
+    z-index: 1;
+    translate: none;
+    pointer-events: none;
+    background: 0 0 / 100% 100% no-repeat;
+  }
+
+  /* Each corner's picture, its size and its flip (set with content: "" on the card that has it) */
+  & .search::before { inset: -20px auto auto -20px; width: 197px; height: 97px; background-image: url("callisto/vine-search-l.svg"); }
+  & .search::after { inset: -20px -20px auto auto; width: 139px; height: 97px; scale: -1 1; background-image: url("callisto/vine-search-r.svg"); }
+  & .stats:not(.checks) > .stat:first-child::after { inset: -20px auto auto -20px; width: 116px; height: 114px; background-image: url("callisto/vine-stat-tl.svg"); }
+  & .stats:not(.checks) > .stat:is(:nth-child(2), :nth-last-child(1 of :not([data-off])))::after { inset: -20px -20px auto auto; width: 126px; height: 122px; scale: -1 1; background-image: url("callisto/vine-stat-tr.svg"); }
+  & .checks > .stat::after { inset: auto auto -20px -20px; width: 230px; height: 160px; scale: 1 -1; background-image: url("callisto/vine-check-bl.svg"); }
+  & .apps li::after { inset: -20px -20px auto auto; width: 142px; height: 100px; scale: -1 1; background-image: url("callisto/vine-tile-tr.svg"); }
+  & .apps li::before { inset: auto auto -20px -20px; width: 142px; height: 100px; scale: 1 -1; background-image: url("callisto/vine-tile-bl.svg"); }
+  & #devices > li:last-child::after { inset: auto -20px -20px auto; width: 180px; height: 86px; scale: -1 -1; background-image: url("callisto/vine-device.svg"); }
+
+  & .search::before,
+  & .search::after,
+  & .stats:not(.checks) > .stat:first-child::after,
+  & #devices > li:last-child::after { content: ""; }
+
+  /* The readings: the top right of the first row's last card when that's the second (two across, on a phone) or
+     the last one shown (one row, a desktop; a reading hidden in Edit layout goes last); none in between */
+  @container (312px <= width < 474px) { & .stats:not(.checks) > .stat:nth-child(2)::after { content: ""; } }
+  @container (min-width: 960px) { & .stats:not(.checks) > .stat:nth-last-child(1 of :not([data-off]))::after { content: ""; } }
+
+  /* A phone: the cards' vines four fifths the size (zoom scales the picture and its offsets alike) and every vine
+     3 px further onto its border, so none reaches past the page's 12 px side into the screen's edge */
+  @media (max-width: 720px) {
+    & .stats > .stat::after, & .apps li::before, & .apps li::after, & #devices > li:last-child::after { zoom: 0.8; }
+    & .search::before, & .stats > .stat::after, & .apps li::before, & .checks > .stat::after { translate: 3px 0; }
+    & .search::after, & .stats:not(.checks) > .stat:not(:first-child)::after, & .apps li::after, & #devices > li:last-child::after { translate: -3px 0; }
+  }
+
+  /* Health's checks: the bottom left of the last row's first card (the last card until all three fit across) */
+  & .checks > .stat:last-child::after { content: ""; }
+
+  @container (min-width: 804px) {
+    & .checks > .stat:last-child::after { content: none; }
+    & .checks > .stat:first-child::after { content: ""; }
+  }
+
+  /* The apps: the first row's last tile, top right (::after); the last row's first tile, bottom left (::before).
+     Hidden tiles are last in the list, so the count from the end leaves them out. One, two, three or four across. */
+  & .apps li:first-child::after,
+  & .apps li:nth-last-child(1 of :not([data-off]))::before { content: ""; }
+
+  @container (min-width: 532px) {
+    & .apps li:first-child::after,
+    & .apps li:nth-last-child(1 of :not([data-off]))::before { content: none; }
+    & .apps li:nth-child(2)::after,
+    & .apps li:nth-child(2n + 1):nth-last-child(-n + 2 of :not([data-off]))::before { content: ""; }
+  }
+
+  @container (min-width: 804px) {
+    & .apps li:nth-child(2)::after,
+    & .apps li:nth-child(2n + 1):nth-last-child(-n + 2 of :not([data-off]))::before { content: none; }
+    & .apps li:nth-child(3)::after,
+    & .apps li:nth-child(3n + 1):nth-last-child(-n + 3 of :not([data-off]))::before { content: ""; }
+  }
+
+  @container (min-width: 1076px) {
+    & .apps li:nth-child(3)::after,
+    & .apps li:nth-child(3n + 1):nth-last-child(-n + 3 of :not([data-off]))::before { content: none; }
+    & .apps li:nth-child(4)::after,
+    & .apps li:nth-child(4n + 1):nth-last-child(-n + 4 of :not([data-off]))::before { content: ""; }
+  }
+}
+
+/* Dark: a sparkle after each heading; on Home (not in Edit layout, which puts its controls round the parts) an orbit
+   and moon on the containers' top right, sparkles under the devices, a meteor beside the logo */
+html[data-theme="callisto-dark"] {
+  /* Fields frosted like the cards, so the star field doesn't show through them as stray dots by the text */
+  & :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select, .zb-log) { backdrop-filter: blur(10px); }
+
+  & h2::after {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-left: 10px;
+    vertical-align: 0.1em;
+    background: url("callisto/sparkle-mint.svg") center / contain no-repeat;
+  }
+
+  /* Home's parts in turn: mint, violet, pink, white (the server's readings are its fifth child) */
+  & #home > :nth-child(4n + 2) h2::after { background-image: url("callisto/sparkle-violet.svg"); }
+  & #home > :nth-child(4n + 3) h2::after { background-image: url("callisto/sparkle-pink.svg"); }
+  & #home > :nth-child(4n) h2::after { background-image: url("callisto/sparkle-white.svg"); }
+
+  /* The orbit has a band of its own above the containers' top right: the ring clear of the names under it */
+  & body:not(.editing) #home #containers { margin-top: 34px; }
+
+  & body:not(.editing) #home .devices.containers::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -30px;
+    width: 140px;
+    height: 78px;
+    pointer-events: none;
+    background: url("callisto/orbit.svg") 0 0 / contain no-repeat;
+  }
+
+  & body:not(.editing) #devices:has(> li)::after {
+    content: "";
+    position: absolute;
+    bottom: -34px;
+    left: -20px;
+    width: 80px;
+    height: 50px;
+    pointer-events: none;
+    background: url("callisto/sparkles.svg") 0 0 / contain no-repeat;
+  }
+
+  /* The logo's meteor reaches up to the bar, as on the mockup: the letters line up with Light's */
+  & .hero { margin-top: -26px; }
+
+  & body:not(.editing) .hero::after {
+    content: "";
+    position: absolute;
+    right: 6%;
+    top: -14px;
+    width: 260px;
+    height: 176px;
+    pointer-events: none;
+    opacity: 0.85;
+    background: url("callisto/meteor.svg") 0 0 / contain no-repeat;
+  }
+
+
+  @media (max-width: 720px) {
+    & .hero::after { display: none; }
+    & body:not(.editing) #home #containers { margin-top: 26px; }
+    & body:not(.editing) #home .devices.containers::after { top: -44px; right: -10px; width: 100px; height: 56px; }
+    & body:not(.editing) #devices:has(> li)::after { left: -10px; }
+  }
+}

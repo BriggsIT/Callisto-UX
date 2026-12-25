@@ -1,0 +1,95 @@
+/* The apps' palette for Garden (the dashboard's themes/garden.css with themes/creamy.css), a light one: off-white
+   page and panels, deep green text, a leaf-green lead and tomato-red support. Each key colour keeps its hue and
+   chroma and is deepened until it reads 5:1 on every surface and under off-white text. Danger is crimson, not the
+   dashboard's red, so it can't be mistaken for the tomato.
+   --bserver-scheme is light: each app sheet uses it for its form controls and scrollbars, and to cover the few
+   colours the app writes in for a dark page.
+   Made by a script from the dashboard's colours and checked for contrast; how the apps use a palette: cyberpunk.css. */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("/bserver-fonts/creamy-fredoka.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("/bserver-fonts/creamy-nunito.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts: the theme's face, then what shows while it loads */
+  --bserver-display: "Fredoka"; /* headings */
+  --bserver-display-fallback: "Nunito", ui-rounded, system-ui, sans-serif;
+  --bserver-body: "Nunito";
+  --bserver-body-fallback: ui-rounded, system-ui, sans-serif;
+  --bserver-radius: 10px; /* soft; the dashboard's 20px would turn the apps' small fields into pills */
+  --bserver-scheme: light;
+
+  /* Neutrals, from the page towards the text (panels are paler than the page, as on the dashboard) */
+  --bserver-bg: 243 240 230; /* #f3f0e6 */
+  --bserver-sunken: 237 234 224; /* #edeae0 */
+  --bserver-panel: 255 253 247; /* #fffdf7 */
+  --bserver-line-faint: 244 243 236; /* #f4f3ec */
+  --bserver-raised: 249 246 238; /* #f9f6ee */
+  --bserver-subtle: 239 236 226; /* #efece2 */
+  --bserver-line-soft: 235 235 228; /* #ebebe4 */
+  --bserver-hover: 236 239 229; /* #ecefe5 */
+  --bserver-line: 224 224 217; /* #e0e0d9 */
+  --bserver-line-strong: 189 192 182; /* #bdc0b6 */
+  --bserver-outline: 110 119 103; /* #6e7767 */
+  --bserver-edge: 110 119 103; /* #6e7767 */
+  --bserver-inactive: 156 161 150; /* #9ca196 */
+  --bserver-muted: 80 92 75; /* #505c4b */
+  --bserver-muted-hi: 62 75 57; /* #3e4b39 */
+  --bserver-text-soft: 48 62 44; /* #303e2c */
+  --bserver-text: 34 49 31; /* #22311f */
+  --bserver-on-accent: 255 253 247; /* #fffdf7 */
+
+  /* Lead colour (--accent): links, selection, primary buttons. Soft and medium are tints for backgrounds; dim is a
+     lighter step that still keeps 4.5:1, and hi, strong and pale go deeper. */
+  --bserver-accent-softer: 244 244 236; /* #f4f4ec */
+  --bserver-accent-soft: 233 236 225; /* #e9ece1 */
+  --bserver-accent-medium: 214 222 207; /* #d6decf */
+  --bserver-accent-dim: 74 114 69; /* #4a7245 */
+  --bserver-accent: 68 110 63; /* #446e3f */
+  --bserver-accent-hi: 58 94 54; /* #3a5e36 */
+  --bserver-accent-strong: 48 77 44; /* #304d2c */
+  --bserver-accent-pale: 37 61 35; /* #253d23 */
+
+  /* Support colour (--accent-2): secondary and play buttons, focus rings, code */
+  --bserver-accent-2-soft: 247 228 220; /* #f7e4dc */
+  --bserver-accent-2-medium: 240 207 198; /* #f0cfc6 */
+  --bserver-accent-2-dim: 222 150 136; /* #de9688 */
+  --bserver-accent-2: 189 46 24; /* #bd2e18 */
+  --bserver-accent-2-strong: 142 34 18; /* #8e2212 */
+
+  /* Success, danger and warning, as text on panel and as fills: the dashboard's green, amber and red, deepened */
+  --bserver-success-soft: 233 239 228; /* #e9efe4 */
+  --bserver-success-medium: 212 225 209; /* #d4e1d1 */
+  --bserver-success: 38 115 58; /* #26733a */
+  --bserver-success-strong: 30 92 46; /* #1e5c2e */
+  --bserver-success-pale: 23 69 35; /* #174523 */
+  --bserver-danger-soft: 246 232 230; /* #f6e8e6 */
+  --bserver-danger-medium: 236 210 212; /* #ecd2d4 */
+  --bserver-danger: 161 38 74; /* #a1264a */
+  --bserver-danger-strong: 129 30 59; /* #811e3b */
+  --bserver-danger-pale: 97 23 44; /* #61172c */
+  --bserver-warn-soft: 243 235 224; /* #f3ebe0 */
+  --bserver-warn-medium: 231 217 200; /* #e7d9c8 */
+  --bserver-warn-dim: 139 83 26; /* #8b531a */
+  --bserver-warn: 133 74 14; /* #854a0e */
+  --bserver-warn-strong: 106 59 11; /* #6a3b0b */
+  --bserver-warn-pale: 80 44 8; /* #502c08 */
+
+  /* The sign-in page's background, over bg: the dashboard's soft washes of the key colours */
+  --bserver-page:
+    radial-gradient(620px 560px at 6% 62%, rgb(79 122 74 / 0.18), transparent 70%),
+    radial-gradient(560px 480px at 52% 22%, rgb(244 160 138 / 0.34), transparent 70%),
+    radial-gradient(680px 600px at 102% 70%, rgb(156 194 140 / 0.26), transparent 70%),
+    radial-gradient(520px 420px at 84% -6%, rgb(230 223 201 / 0.3), transparent 70%),
+    radial-gradient(460px 380px at 26% 104%, rgb(226 83 60 / 0.16), transparent 70%);
+}

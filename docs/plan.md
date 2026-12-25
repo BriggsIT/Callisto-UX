@@ -1,6 +1,6 @@
 # Plan
 
-[Back to bserver](../README.md).
+[Back to Callisto](../README.md).
 
 Your plan for this server: what's still to do, what's done, and open questions. Roll-out follow-ups go under "To do"; when one is done, move it to "Done", dated, with what was checked ("Repo conventions" in the [README](../README.md#-repo-conventions)).
 

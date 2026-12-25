@@ -1,6 +1,6 @@
 # Project Zomboid
 
-Part of [bserver](../README.md).
+Part of [Callisto](../README.md).
 
 A Project Zomboid dedicated server on myserver, for you and friends over Tailscale. You run it from the dashboard's **Zomboid** page (`https://example.com/#zomboid`, the Zomboid tile), so day to day there's no SSH:
 

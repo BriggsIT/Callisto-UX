@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId,
+  mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId, shortUptime,
   containerLevel, containerWord, appHealth, backupOverdue, healthProblems, mediaWarn,
   parseSettings, SETTINGS_MAX,
   formatPence, formatKwh, dayRange, parseRates, rateFor, billPeriod, parseEnergy, dayUse, usage, forecast, energyReport, midnight,
@@ -13,6 +13,14 @@ import {
 
 process.env.TZ = 'Europe/London'; // the electricity maths counts in local days, as the server does
 
+test('shortUptime fits a readout', () => {
+  assert.equal(shortUptime('6 days, 4:12:00'), '6\u00a0days 4\u00a0h');
+  assert.equal(shortUptime('1 day, 0:05:59'), '1\u00a0day 0\u00a0h');
+  assert.equal(shortUptime('14:03:10'), '14\u00a0h 3\u00a0min');
+  assert.equal(shortUptime('0:05:10'), '5\u00a0min');
+  assert.equal(shortUptime('up a while'), 'up a while');
+});
+
 test('mainDisk picks the largest filesystem', () => {
   assert.equal(mainDisk([{ size: 10, percent: 1 }, { size: 30, percent: 3 }]).percent, 3);
   assert.equal(mainDisk([{ size: 0 }]), null);
@@ -21,9 +29,9 @@ test('mainDisk picks the largest filesystem', () => {
 });
 
 test('formatBytes uses binary units, like df -h', () => {
-  assert.equal(formatBytes(249_108_103_168), '232 GB');
-  assert.equal(formatBytes(1536), '1.5 KB');
-  assert.equal(formatBytes(512), '512 B');
+  assert.equal(formatBytes(249_108_103_168), '232\u00a0GB');
+  assert.equal(formatBytes(1536), '1.5\u00a0KB');
+  assert.equal(formatBytes(512), '512\u00a0B');
   assert.equal(formatBytes(undefined), '—');
 });
 
@@ -139,7 +147,7 @@ test('the media filesystem: missing, short of room, fine, or not in the file', (
   const GB = 1024 ** 3;
   const media = (m) => healthProblems({ ...ok, system: { media: m } }, now);
   assert.deepEqual(media(null), ["The media filesystem (/mnt/media) isn't mounted."]);
-  assert.deepEqual(media({ percent: 80, free: 30 * GB }), ["The media filesystem has 30.0 GB free: keep 40 GB for Jellyfin's transcodes."]);
+  assert.deepEqual(media({ percent: 80, free: 30 * GB }), ["The media filesystem has 30.0\u00a0GB free: keep 40 GB for Jellyfin's transcodes."]);
   assert.deepEqual(media({ percent: 50, free: 70 * GB }), []);
   assert.deepEqual(healthProblems({ ...ok, system: {} }, now), []);
   assert.equal(mediaWarn(undefined), false);

@@ -1,6 +1,6 @@
 # Setting up, step by step
 
-[Back to bserver](../README.md).
+[Back to Callisto](../README.md).
 
 ## From a blank machine
 
@@ -18,7 +18,7 @@ Docker is in Part 1, not Part 2: joining the `docker` group needs a fresh login,
    - For Stremio: a Stremio account (its add-ons are your choice).
    - Later, for off-site backups: a storage provider ([system/backup/README.md](../system/backup/README.md) lists some). Until then the backups stay on the server's own drives.
 4. **(you) Docker** from Docker's apt repository ("Install using the apt repository" on https://docs.docker.com/engine/install/ubuntu/), then `sudo usermod -aG docker "$USER"`, log out and in again. `docker ps` then works without sudo.
-5. **(you) This repo,** into `~/homeserver`: `git clone https://github.com/BriggsIT/bserver.git ~/homeserver`. If your copy is private (a private fork, say), sign in to GitHub first: `sudo apt install -y gh && gh auth login`, then `gh repo clone` your copy into `~/homeserver`.
+5. **(you) This repo,** into `~/homeserver`: `git clone https://github.com/BriggsIT/Callisto-UX.git ~/homeserver`. If your copy is private (a private fork, say), sign in to GitHub first: `sudo apt install -y gh && gh auth login`, then `gh repo clone` your copy into `~/homeserver`.
 6. **(you) Claude Code,** with its official installer (https://code.claude.com/docs/en/setup): `curl -fsSL https://claude.ai/install.sh | bash`. It puts `claude` in `~/.local/bin`, where the browser terminal looks for it later. If `claude --version` then says "not found", log out and in again. It needs a Claude plan that includes Claude Code. You sign in the first time it starts (Part 2): on a server with no browser it shows a link. Open that on your phone or PC, sign in, and paste the code it gives you back into the server.
 
 ### What Claude never does

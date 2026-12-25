@@ -1,9 +1,10 @@
-/* The apps' palette for Creamy Latte (the dashboard's themes/latte.css with themes/creamy.css), a light one:
-   cream page, ivory panels, ink text, caramel lead and cocoa support. The keys' own colours are too pale for text
-   and for buttons with light text, so each accent here keeps its hue and chroma and is deepened until it reads
-   5:1 on every surface and under ivory text. --bserver-scheme is light: each app sheet uses it for its form
-   controls and scrollbars, and to cover the few colours the app writes in for a dark page.
-   How the apps use a palette, and what each one sets: cyberpunk.css. */
+/* The apps' palette for Latte (the dashboard's themes/latte.css with themes/creamy.css), a light one: cream page,
+   ivory panels, espresso text, a coffee-brown lead and baby-blue support. The keys' own colours are too pale for
+   text and for buttons with ivory text, so each keeps its hue and chroma and is deepened until it reads 5:1 on
+   every surface and under ivory text.
+   --bserver-scheme is light: each app sheet uses it for its form controls and scrollbars, and to cover the few
+   colours the app writes in for a dark page.
+   Made by a script from the dashboard's colours and checked for contrast; how the apps use a palette: cyberpunk.css. */
 
 @font-face {
   font-family: "Fredoka";
@@ -29,61 +30,66 @@
   --bserver-scheme: light;
 
   /* Neutrals, from the page towards the text (panels are paler than the page, as on the dashboard) */
-  --bserver-bg: 247 238 225; /* #f7eee1 the page (--creamy-base) */
-  --bserver-sunken: 239 230 216; /* #efe6d8 */
-  --bserver-panel: 255 250 242; /* #fffaf2 cards, menus, dialogs (--creamy-cap) */
-  --bserver-line-faint: 241 234 226; /* #f1eae2 */
-  --bserver-raised: 251 243 233; /* #fbf3e9 fields, secondary panels */
-  --bserver-subtle: 245 239 230; /* #f5efe6 muted backgrounds (Account) */
-  --bserver-line-soft: 233 225 216; /* #e9e1d8 */
-  --bserver-hover: 244 228 209; /* #f4e4d1 */
-  --bserver-line: 223 214 205; /* #dfd6cd rules and dividers, a hovered item */
-  --bserver-line-strong: 192 180 168; /* #c0b4a8 */
-  --bserver-outline: 136 118 102; /* #887666 field outlines, 3:1 on bg (dashboard --line) */
-  --bserver-edge: 136 118 102; /* #887666 field outlines, 3:1 on raised */
-  --bserver-inactive: 150 133 118; /* #968576 disabled text */
-  --bserver-muted: 105 85 69; /* #695545 secondary text (--muted) */
-  --bserver-muted-hi: 90 70 53; /* #5a4635 */
-  --bserver-text-soft: 81 60 44; /* #513c2c */
-  --bserver-text: 69 48 31; /* #45301f (--creamy-ink) */
-  --bserver-on-accent: 255 250 242; /* #fffaf2 text on accent, accent-2, success, danger and warn fills */
+  --bserver-bg: 246 238 226; /* #f6eee2 */
+  --bserver-sunken: 240 232 220; /* #f0e8dc */
+  --bserver-panel: 255 250 242; /* #fffaf2 */
+  --bserver-line-faint: 245 240 231; /* #f5f0e7 */
+  --bserver-raised: 250 244 234; /* #faf4ea */
+  --bserver-subtle: 242 234 222; /* #f2eade */
+  --bserver-line-soft: 238 231 223; /* #eee7df */
+  --bserver-hover: 243 234 223; /* #f3eadf */
+  --bserver-line: 228 221 212; /* #e4ddd4 */
+  --bserver-line-strong: 197 188 178; /* #c5bcb2 */
+  --bserver-outline: 131 114 100; /* #837264 */
+  --bserver-edge: 131 114 100; /* #837264 */
+  --bserver-inactive: 168 156 146; /* #a89c92 */
+  --bserver-muted: 104 86 72; /* #685648 */
+  --bserver-muted-hi: 87 68 54; /* #574436 */
+  --bserver-text-soft: 75 55 41; /* #4b3729 */
+  --bserver-text: 62 42 28; /* #3e2a1c */
+  --bserver-on-accent: 255 250 242; /* #fffaf2 */
 
   /* Lead colour (--accent): links, selection, primary buttons. Soft and medium are tints for backgrounds; dim is a
      lighter step that still keeps 4.5:1, and hi, strong and pale go deeper. */
-  --bserver-accent-softer: 248 236 221; /* #f8ecdd */
-  --bserver-accent-soft: 243 226 206; /* #f3e2ce */
-  --bserver-accent-medium: 236 212 186; /* #ecd4ba */
-  --bserver-accent-dim: 142 93 34; /* #8e5d22 */
-  --bserver-accent: 134 86 25; /* #865619 */
-  --bserver-accent-hi: 116 69 0; /* #744500 hover */
-  --bserver-accent-strong: 98 53 0; /* #623500 */
-  --bserver-accent-pale: 81 36 0; /* #512400 */
+  --bserver-accent-softer: 248 240 231; /* #f8f0e7 */
+  --bserver-accent-soft: 241 230 220; /* #f1e6dc */
+  --bserver-accent-medium: 229 214 201; /* #e5d6c9 */
+  --bserver-accent-dim: 139 92 62; /* #8b5c3e */
+  --bserver-accent: 135 87 56; /* #875738 */
+  --bserver-accent-hi: 115 74 48; /* #734a30 */
+  --bserver-accent-strong: 94 61 39; /* #5e3d27 */
+  --bserver-accent-pale: 74 48 31; /* #4a301f */
 
   /* Support colour (--accent-2): secondary and play buttons, focus rings, code */
-  --bserver-accent-2-soft: 234 222 210; /* #eaded2 */
-  --bserver-accent-2-medium: 218 201 187; /* #dac9bb */
-  --bserver-accent-2-dim: 183 156 137; /* #b79c89 */
-  --bserver-accent-2: 125 85 57; /* #7d5539 */
-  --bserver-accent-2-strong: 95 58 30; /* #5f3a1e */
+  --bserver-accent-2-soft: 232 232 228; /* #e8e8e4 */
+  --bserver-accent-2-medium: 213 218 217; /* #d5dad9 */
+  --bserver-accent-2-dim: 160 176 184; /* #a0b0b8 */
+  --bserver-accent-2: 65 103 127; /* #41677f */
+  --bserver-accent-2-strong: 49 77 95; /* #314d5f */
 
   /* Success, danger and warning, as text on panel and as fills: the dashboard's green, amber and red, deepened */
-  --bserver-success-soft: 234 235 219; /* #eaebdb */
-  --bserver-success-medium: 217 222 201; /* #d9dec9 */
-  --bserver-success: 71 106 39; /* #476a27 */
-  --bserver-success-strong: 50 83 12; /* #32530c */
-  --bserver-success-pale: 31 64 0; /* #1f4000 */
-  --bserver-danger-soft: 248 227 219; /* #f8e3db */
-  --bserver-danger-medium: 242 208 200; /* #f2d0c8 */
-  --bserver-danger: 173 54 55; /* #ad3637 */
-  --bserver-danger-strong: 146 25 33; /* #921921 */
-  --bserver-danger-pale: 122 0 12; /* #7a000c */
-  --bserver-warn-soft: 244 229 216; /* #f4e5d8 */
-  --bserver-warn-medium: 234 212 194; /* #ead4c2 */
-  --bserver-warn-dim: 156 85 18; /* #9c5512 */
-  --bserver-warn: 148 78 4; /* #944e04 */
-  --bserver-warn-strong: 123 55 0; /* #7b3700 */
-  --bserver-warn-pale: 101 35 0; /* #652300 */
+  --bserver-success-soft: 233 236 223; /* #e9ecdf */
+  --bserver-success-medium: 211 222 205; /* #d3decd */
+  --bserver-success: 35 112 55; /* #237037 */
+  --bserver-success-strong: 28 90 44; /* #1c5a2c */
+  --bserver-success-pale: 21 67 33; /* #154321 */
+  --bserver-danger-soft: 247 231 224; /* #f7e7e0 */
+  --bserver-danger-medium: 239 211 205; /* #efd3cd */
+  --bserver-danger: 176 57 58; /* #b0393a */
+  --bserver-danger-strong: 141 46 46; /* #8d2e2e */
+  --bserver-danger-pale: 106 34 35; /* #6a2223 */
+  --bserver-warn-soft: 243 232 219; /* #f3e8db */
+  --bserver-warn-medium: 231 215 196; /* #e7d7c4 */
+  --bserver-warn-dim: 139 83 25; /* #8b5319 */
+  --bserver-warn: 133 74 14; /* #854a0e */
+  --bserver-warn-strong: 106 59 11; /* #6a3b0b */
+  --bserver-warn-pale: 80 44 8; /* #502c08 */
 
-  /* The sign-in page's background, over bg: plain cream, as on the dashboard. */
-  --bserver-page: none;
+  /* The sign-in page's background, over bg: the dashboard's soft washes of the key colours */
+  --bserver-page:
+    radial-gradient(620px 560px at 6% 62%, rgb(138 90 59 / 0.18), transparent 70%),
+    radial-gradient(560px 480px at 52% 22%, rgb(214 236 250 / 0.34), transparent 70%),
+    radial-gradient(680px 600px at 102% 70%, rgb(201 154 107 / 0.26), transparent 70%),
+    radial-gradient(520px 420px at 84% -6%, rgb(230 214 191 / 0.3), transparent 70%),
+    radial-gradient(460px 380px at 26% 104%, rgb(169 211 238 / 0.16), transparent 70%);
 }

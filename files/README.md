@@ -1,6 +1,6 @@
 # Files
 
-Part of [bserver](../README.md).
+Part of [Callisto](../README.md).
 
 `https://files.example.com` is a file explorer for the server: [FileBrowser Quantum](https://github.com/gtsteffaniak/filebrowser) 2.1.0, opened from the dashboard's **Files** tile, inside the dashboard. It has three folders:
 
@@ -34,7 +34,7 @@ A mask on a single file has the same weakness. If something replaces a masked `.
   - It runs as uid 1000 with no capabilities, `no-new-privileges` and a read-only root.
   - It writes only to `data/` (its database and cache), `~/storage` and a `/tmp` held in memory.
   - Its network is internal, so it can't reach the internet. Update checks are off as well, and analytics stay off (it has no admin to turn them on).
-- **Look:** the dashboard's theme. `theme/files.css` sets the background, the panels, the text, the accent and the fonts from the palette of the theme picked in the dashboard: it starts by importing `/bserver-palette.css`, which Caddy answers with `dashboard/site/themes/apps/<theme>.css` ([dashboard/README.md](../dashboard/README.md#themes)), and Caddy serves the dashboard's fonts at `/bserver-fonts/`. With a light palette (the Creamy themes) Files is light too, except two things FileBrowser picks in its own script for dark mode: the code editor and the colours of code in Markdown previews stay dark. Its hover colour needs `light-dark()` (Safari 17.5, Chrome 123, Firefox 120); an older browser shows FileBrowser's own, a faint white. `config.yaml` sets the name "bserver files", and Cyberpunk's background (`#05070d`) and cyan accent for the moment before the theme loads. The sidebar's default links are off. Switching the theme in the dashboard reloads Files, so save in the editor first.
+- **Look:** the dashboard's theme. `theme/files.css` sets the background, the panels, the text, the accent and the fonts from the palette of the theme picked in the dashboard: it starts by importing `/bserver-palette.css`, which Caddy answers with `dashboard/site/themes/apps/<theme>.css` ([dashboard/README.md](../dashboard/README.md#themes)), and Caddy serves the dashboard's fonts at `/bserver-fonts/`. With a light palette (Callisto and the Creamy themes) Files is light too, except two things FileBrowser picks in its own script for dark mode: the code editor and the colours of code in Markdown previews stay dark. Its hover colour needs `light-dark()` (Safari 17.5, Chrome 123, Firefox 120); an older browser shows FileBrowser's own, a faint white. `config.yaml` sets the name "Callisto files", and Cyberpunk's background (`#05070d`) and cyan accent for the moment before the theme loads. The sidebar's default links are off. Switching the theme in the dashboard reloads Files, so save in the editor first.
 
 Why FileBrowser Quantum: the original File Browser (`filebrowser/filebrowser`) was archived on 1 Sep 2026. It gets no more fixes, and its maintainers list session and JWT problems that will never be fixed. Quantum is its actively maintained fork: security releases continued through November 2026. It can also serve several folders, one of them read-only, which this setup needs. The `-slim` image leaves out ffmpeg and the document renderer: there are no video thumbnails or office previews, but there are fewer parsers of untrusted files.
 

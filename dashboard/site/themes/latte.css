@@ -1,9 +1,14 @@
-/* CREAMY LATTE (id "latte"): the colours for themes/creamy.css, which is the design.
-   Cream ground, ivory caps, caramel and cocoa keys, cocoa ink. */
+/* LATTE (id "latte"): a colourway for themes/creamy.css, which is the design.
+   Cream ground, ivory caps; coffee brown and baby blue keys, with caramel, pale blue and oat ones; espresso ink. */
 html[data-theme="latte"] {
-  --creamy-base: #f7eee1; /* the page */
+  --logo: url("/brand/logo-latte.webp");
+  --creamy-base: #f6eee2; /* the page */
   --creamy-cap: #fffaf2; /* cards and keys */
-  --creamy-accent: #cc975e; /* caramel */
-  --creamy-accent-2: #7d5539; /* cocoa */
-  --creamy-ink: #45301f; /* text; the deep shade of the keys */
+  --creamy-accent: #8a5a3b; /* coffee: the C key, the current page */
+  --creamy-pop-1: #c99a6b; /* caramel */
+  --creamy-pop-2: #d6ecfa; /* pale blue */
+  --creamy-pop-3: #e6d6bf; /* oat */
+  --creamy-accent-2: #a9d3ee; /* baby blue: the T key */
+  --accent-2: #41677f; /* text in the baby blue, deepened to 5:1 (the apps' support colour too) */
+  --creamy-ink: #3e2a1c; /* text */
 }

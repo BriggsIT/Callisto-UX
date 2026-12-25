@@ -1,9 +1,0 @@
-/* CREAMY MATCHA (id "matcha"): the colours for themes/creamy.css, which is the design.
-   Pale mint ground, ivory caps, sage keys, olive Esc, Enter and space keys, olive ink. */
-html[data-theme="matcha"] {
-  --creamy-base: #e5ede4; /* the page */
-  --creamy-cap: #fdfcf6; /* cards and keys */
-  --creamy-accent: #a5b8aa; /* sage */
-  --creamy-accent-2: #64755a; /* olive */
-  --creamy-ink: #2d3a22; /* text; the deep shade of the keys */
-}

@@ -1,9 +1,0 @@
-/* CREAMY PERIWINKLE (id "periwinkle"): the colours for themes/creamy.css, which is the design.
-   Blush ground, cream caps, periwinkle and peach keys, slate ink. */
-html[data-theme="periwinkle"] {
-  --creamy-base: #f6e4dc; /* the page */
-  --creamy-cap: #fff8f1; /* cards and keys */
-  --creamy-accent: #a3afdd; /* periwinkle */
-  --creamy-accent-2: #eba897; /* peach */
-  --creamy-ink: #2c3354; /* text; the deep shade of the keys */
-}

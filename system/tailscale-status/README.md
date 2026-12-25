@@ -1,6 +1,6 @@
 # Tailscale status for the dashboard
 
-Part of [bserver](../../README.md).
+Part of [Callisto](../../README.md).
 
 Every 30 seconds, `tailscale_status.py` runs `tailscale status --json` as root and writes a trimmed copy to `/run/homeserver-dashboard/tailscale.json`. The dashboard container mounts that folder read-only. It never gets Tailscale's socket, which can change settings, not just read them. The copy keeps names, online status, direct or relayed, last seen, key expiry, health and update info. It leaves out node keys, IDs and the public IP addresses of your other devices. `/run` is in memory, so nothing lands in the repo or the backups.
 

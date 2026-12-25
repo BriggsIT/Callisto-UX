@@ -1,5 +1,5 @@
 import {
-  mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId,
+  mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId, shortUptime,
   containerLevel, appHealth, backupOverdue, healthProblems, mediaWarn, CERT_WARN_DAYS, HOT,
 } from './stats.js';
 // First: settings.js runs the clock and puts Home's parts in this device's order, as early as a module can (see index.html).
@@ -50,7 +50,7 @@ async function refreshStats() {
     setStat('mem', mem.percent, `${formatBytes(mem.used)} of ${formatBytes(mem.total)}`);
     const disk = mainDisk(fs);
     setStat('disk', disk?.percent, disk ? `${formatBytes(disk.used)} of ${formatBytes(disk.size)}` : '');
-    $('uptime').textContent = typeof uptime === 'string' ? uptime : '—';
+    $('uptime').textContent = typeof uptime === 'string' ? shortUptime(uptime) : '—';
     $('stats-status').textContent = '';
     remember({ cpu: $('cpu-value').textContent, mem: $('mem-value').textContent, disk: $('disk-value').textContent, uptime: $('uptime').textContent });
   } catch (err) {
@@ -135,10 +135,22 @@ function navLink(id, label) {
 // The dashboard's own pages, by id: title and what to run when shown. An apps.json entry with the same
 // id and "embed": true gives one a tile and a nav link, and it opens here instead of in a frame.
 const PAGES = new Map([['keys', ['Keys', showKeys]], ['zomboid', ['Zomboid', showZomboid]], ['energy', ['Energy', showEnergy]], ['updates', ['Updates', showUpdates]], ['settings', ['Settings', showSettings]]]);
-const siteName = () => document.documentElement.dataset.name || 'bserver'; // the theme's (theme.js renames the tab title on a switch)
+const siteName = () => 'Callisto';
 
 const viewOf = (id) => (PAGES.has(id) ? id : apps.some((x) => embedId(x) === id) ? 'app' : 'home');
 let current = 'home'; // the view showing now
+
+// On a phone the links scroll sideways: bring the current one into view (an app opened from its tile, or a
+// theme change, which gives the links new widths)
+function revealCurrent() {
+  const nav = $('nav'), cur = nav.querySelector('[aria-current]');
+  if (cur && nav.scrollWidth > nav.clientWidth) {
+    const n = nav.getBoundingClientRect(), c = cur.getBoundingClientRect();
+    const pad = Math.min(32, Math.max(0, (n.width - c.width) / 2)); // past the fade some themes give the edge, never past the link itself
+    if (c.left < n.left) nav.scrollLeft -= n.left - c.left + pad;
+    else if (c.right > n.right) nav.scrollLeft += Math.min(c.right - n.right + pad, c.left - n.left); // a link wider than the row: its start
+  }
+}
 
 function showRoute() {
   const id = location.hash.slice(1);
@@ -154,6 +166,7 @@ function showRoute() {
     if (link.dataset.id === (view === 'home' ? 'home' : id)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  revealCurrent();
   // Inactive frames stay full size, just invisible: a terminal hidden with display:none could see a
   // zero-sized window and shrink tmux and Claude to a sliver.
   for (const [fid, frame] of frames) frame.classList.toggle('inactive', fid !== id);
@@ -203,6 +216,7 @@ $('app-reload').addEventListener('click', () => {
 // device's settings say not to (then each keeps the old look until its Reload button).
 // No "Connecting": an app that asks before leaving (Files uploading, an unsaved Vault edit) may be kept, and then never fires load.
 addEventListener('bserver-theme', () => settings.reloadOnTheme && frames.forEach((frame) => { frame.src = frame.src; }));
+addEventListener('bserver-theme', () => document.fonts.ready.then(() => requestAnimationFrame(revealCurrent))); // once the new font and widths are in
 
 async function loadApps() {
   let loaded = false;

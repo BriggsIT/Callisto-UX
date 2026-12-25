@@ -7,6 +7,7 @@
   src: url("/bserver-fonts/starship-michroma-400.woff2") format("woff2");
   font-weight: 100 900; /* its one weight for every heading: never a faux bold */
   font-display: swap;
+  unicode-range: U+0-24, U+26-10FFFF; /* not %: Michroma draws it as o/o, so it comes from Titillium Web */
 }
 
 @font-face {
@@ -41,7 +42,7 @@
   --bserver-subtle: 18 36 61; /* #12243d muted backgrounds (Account) */
   --bserver-line-soft: 21 43 70; /* #152b46 */
   --bserver-hover: 24 47 75; /* #182f4b */
-  --bserver-line: 30 58 90; /* #1e3a5a rules and dividers, a hovered item (--line) */
+  --bserver-line: 30 58 90; /* #1e3a5a rules and dividers, a hovered item: darker than the dashboard's --line (#5590c4), as a hover fill under text */
   --bserver-line-strong: 58 87 118; /* #3a5776 */
   --bserver-outline: 83 113 145; /* #537191 field outlines, 3:1 on bg */
   --bserver-edge: 93 124 155; /* #5d7c9b field outlines, 3:1 on raised */

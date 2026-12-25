@@ -1,6 +1,6 @@
 # Updates page jobs
 
-Part of [bserver](../../README.md). The root side of the dashboard's **Updates** page (`#updates`, [dashboard/README.md](../../dashboard/README.md#updates)): system updates, new builds of the apps on moving tags, and a restart when Ubuntu asks for one, without SSH.
+Part of [Callisto](../../README.md). The root side of the dashboard's **Updates** page (`#updates`, [dashboard/README.md](../../dashboard/README.md#updates)): system updates, new builds of the apps on moving tags, and a restart when Ubuntu asks for one, without SSH.
 
 ## How it works
 
@@ -30,7 +30,7 @@ Every job, first:
 
 Other exit codes: 64, no restart was needed; 69, apps didn't come back after a system update (below). Anything else is the failing command's own code: the journal has the rest.
 
-What it never does: new versions of pinned apps, builds (Caddy, Stremio web, the terminal, Zomboid's image), `git pull`, `full-upgrade`, `autoremove`, release upgrades, `tailscale update`. Those stay with SSH, or with Claude in the terminal, because each needs a change in the repo or downloads and runs other people's code.
+What it never does: new versions of pinned apps, builds (Caddy, Stremio's web app and server, the terminal, Zomboid's image), `git pull`, `full-upgrade`, `autoremove`, release upgrades, `tailscale update`. Those stay with SSH, or with Claude in the terminal, because each needs a change in the repo or downloads and runs other people's code.
 
 `docker compose up -d` also applies any change to `compose.yaml` or `.env` already on disk. So don't press **Refresh apps** or **Install everything** between a `git pull` and its roll-out.
 
