@@ -2,6 +2,8 @@
 
 Plan and config for **Callisto**, an Ubuntu-based home server (the server is called **myserver** in the examples). Anything that can live in files lives here, so the server can be rebuilt from this repo. Everything is reachable only at home or over Tailscale: no router ports are open.
 
+<p align="center"><img src="docs/dashboard.jpg" alt="The dashboard's Home page in the Callisto theme: the top bar with the app links, the clock, the theme picker, Settings and Sign out; the CALLISTO logo; the search box; the server's six readings in one row (CPU, memory, system disk, media disk, uptime, electricity); and the app tiles, each with a green status dot." width="100%"></p>
+
 ## ✦ Start here
 
 To build a server like this one, follow [docs/setup.md](docs/setup.md). You install Ubuntu, Docker and Claude Code; then Claude Code sets up the rest with you, and hands you every step that needs sudo, a password or a browser. Its rules on the server are in [CLAUDE.md](CLAUDE.md).
@@ -27,7 +29,7 @@ On the host itself: [nightly backups](system/backup/README.md), the [SMB share f
 
 <p align="center"><img src="docs/architecture.jpg" alt="How it fits together. Outside the server: a phone or laptop on Tailscale and the home network reach Caddy; friends' devices reach only the Zomboid game's two UDP ports; Cloudflare holds the domain's DNS for Caddy's certificates; the nightly backups go to off-site storage. On myserver, Caddy serves HTTPS for *.example.com at 192.168.0.10, checks each sign-in with Authelia, and sends each address, and the dashboard's Zomboid and Updates APIs, to its app: Dashboard, Terminal, Files, Vault, Zomboid, Stremio, Jellyfin or Updates. On the host: restic backups, the status timers that feed the dashboard, Samba (the home network adds films over SMB), the media drive Jellyfin plays from, and the update jobs run by root, which the Updates page queues by name." width="100%"></p>
 
-The picture's source is [docs/architecture.html](docs/architecture.html): edit it, then `node docs/make-images.js` draws it again (and the banner).
+The picture's source is [docs/architecture.html](docs/architecture.html): edit it, then `node docs/make-images.js` draws it again (and the banner and the dashboard's picture, with made-up readings).
 
 ## ✦ Requirements
 
