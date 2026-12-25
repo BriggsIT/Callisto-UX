@@ -32,7 +32,10 @@
   <header class="bar">
     <!-- The logo leads on Home (.hero, the link home); here only for screen readers, so no link: it would be a focus stop you can't see -->
     <h1 class="visually-hidden">Callisto</h1>
-    <nav id="nav" aria-label="Dashboard and apps"></nav>
+    <!-- The links' row: scrolls sideways when they don't fit (app.js: resting the mouse at either end scrolls it) -->
+    <div class="bar-links">
+      <nav id="nav" aria-label="Dashboard and apps"></nav>
+    </div>
     <div class="bar-tools">
       <time id="clock"></time>
       <label for="theme" class="visually-hidden">Theme</label>
@@ -74,6 +77,7 @@
     <form class="search" data-id="search" role="search" action="https://duckduckgo.com/" method="get">
       <label for="q" class="visually-hidden">Search the web</label>
       <input id="q" name="q" type="search" placeholder="Search the web" autocomplete="off" autofocus>
+      <button class="search-go" type="submit">Search</button>
     </form>
 
     <section data-id="server" aria-labelledby="server-heading">

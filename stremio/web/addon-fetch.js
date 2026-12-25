@@ -1,4 +1,4 @@
-// bserver (../README.md, "No audio in the browser"): some stream add-ons tie each stream link to the
+// Callisto (../README.md, "No audio in the browser"): some stream add-ons tie each stream link to the
 // connection that asked for the stream list, and myserver's streaming server is what opens the link.
 // So Stremio's core (this worker) asks the add-on below for streams through Caddy (/bserver-addon/,
 // proxy/Caddyfile), from myserver's own connection. Every other request goes out as before.

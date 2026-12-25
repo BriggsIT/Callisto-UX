@@ -498,3 +498,13 @@ export function stepWarning(step, packages) {
     names.includes('tailscale') && 'Tailscale is in the list: it drops for a few seconds.',
   ].filter(Boolean).join(' ');
 }
+
+// The top bar's links, when they scroll sideways: which way resting the mouse at x scrolls them (-1 back, 1 on, 0 not).
+// Only outside the row, up to zone px past either end (2 px in, for rounding): over a link the row holds still, so it can be
+// clicked. Only while there's more that way.
+export function edgeDirection(x, left, right, scrollLeft, max, zone = 24) {
+  if (max <= 1) return 0;
+  if (x >= right - 2 && x <= right + zone && scrollLeft < max - 1) return 1;
+  if (x <= left + 2 && x >= left - zone && scrollLeft > 1) return -1;
+  return 0;
+}

@@ -43,6 +43,12 @@
      smaller muted date. Style each span; their order is fixed.
    - Text marks you can change or empty with content: h2::before "// ", .search::before ">",
      .notes li::before "> ", .app-loading::after "_".
+   - Top bar: .bar-links holds #nav, the links' row, which scrolls sideways when the links don't fit (#nav's
+     scrollbar-color colours the thin scrollbar under them). While the mouse rests just past either end of it, .bar-links
+     has data-go ("-1" or "1") and its ::before or ::after shows: a faint arrow, background var(--accent).
+   - Search: .search-go, the search box's Search button, inside the box at its right end. A theme sets its look, its
+     bottom (so it centres on the box: Edit layout puts controls above the box, inside the form) and the box's
+     padding-right (room for it).
    - Layout settings (settings.js), styled here from --line, --muted, --warn and .chip, so a theme needn't
      touch them: #gear and #logout (each a .chip.small: Settings, Sign out), [data-off] (an item hidden on this device: kept in the page,
      last in its list, display: none outside edit mode), body.editing (Edit layout on Home: .edit-bar, and in
@@ -68,7 +74,7 @@
    COLOUR  near-black blue ground, cyan lead (--accent), magenta support, yellow warning; pops of cyan, magenta,
            yellow, violet and lime across the cards: brackets, meters, cursors, filled app icons
    TYPE    Orbitron 700 for headings, names and big readings, Share Tech Mono for everything else (both in fonts/)
-   LAYOUT  the shared one: a panel of links, a two-line clock and tools across the top (one row from 1366 px), the logo and the server's name, search, the
+   LAYOUT  the shared one: a panel of links, a two-line clock and tools across the top (one row; the links scroll when they don't fit), the logo and the server's name, search, the
            readouts in a row, app tiles four across; inner cards (containers, checks, devices) flat and quiet */
 
 @font-face {
@@ -156,6 +162,9 @@
   --logo: url("/brand/logo-cyberpunk.webp");
   --logo-ratio: 2696 / 482;
   --logo-width: 560px;
+
+  /* A magnifier, for a theme's Search button (mask: var(--icon-search), with background: currentColor) */
+  --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.75' cy='6.75' r='4.75' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M10.4 10.4 14 14' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -256,18 +265,53 @@ html { scroll-padding-top: 160px; }
   text-decoration: none;
 }
 
+/* The links' row: it takes what the clock and tools leave, and scrolls sideways when the links don't fit, with a
+   thin scrollbar under them. Narrower than 360 px, the clock and tools take a row of their own instead. */
+.bar-links {
+  position: relative;
+  display: flex;
+  flex: 1 1 360px;
+}
+
 #nav {
   display: flex;
+  flex: 1 1 auto;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: thin;
+  scroll-padding-inline: 28px; /* a link reached with the keyboard (app.js) stops clear of the arrows' fade */
   padding: 2px;
 }
+
+/* Resting the mouse just past either end of a row that scrolls (app.js sets data-go): a faint arrow, the links fading
+   under it, while it scrolls that way */
+.bar-links::before,
+.bar-links::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 14px;
+  height: var(--nav-row, 100%);
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 8px 13px no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.bar-links::before { left: 0; rotate: 180deg; }
+.bar-links::after { right: 0; }
+.bar-links[data-go="-1"]::before,
+.bar-links[data-go="1"]::after { opacity: 0.7; }
+.bar-links[data-go="-1"] #nav { mask-image: linear-gradient(to right, transparent, #000 48px); }
+.bar-links[data-go="1"] #nav { mask-image: linear-gradient(to left, transparent, #000 48px); }
 
 /* The clock, the theme picker (theme.js), Settings (the gear, settings.js) and Sign out stay together at the right,
    on the links' row when there's room, on a row of their own when not */
 .bar-tools {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   margin-left: auto;
@@ -299,14 +343,13 @@ html { scroll-padding-top: 160px; }
   .bar #clock { margin-right: 0; text-align: left; }
   .bar #clock .clock-date { white-space: normal; } /* a long date wraps rather than running under the picker */
   #theme { margin-left: auto; }
-  #nav { width: 100%; }
 
   /* With an app open every pixel of height goes to it: no clock, and the buttons end the links' one row. The
      tools keep their size; the links scroll in what's left */
   body.app-mode #clock { display: none; }
   body.app-mode .bar { flex-wrap: nowrap; padding-block: 10px; }
   body.app-mode .bar-tools { order: 0; width: auto; flex: none; flex-wrap: nowrap; }
-  body.app-mode #nav { flex: 1 1 auto; width: auto; }
+  body.app-mode .bar-links { flex: 1 1 auto; }
 }
 
 /* Nav links and frame buttons */
@@ -390,7 +433,7 @@ body.app-mode::after { display: none; }
    The clock, theme picker and buttons are on the home page. */
 @media (max-height: 500px) {
   body.app-mode .bar { flex-wrap: nowrap; padding-block: 6px; }
-  body.app-mode #nav { flex: 1 1 auto; min-width: 0; order: 0; width: auto; }
+  body.app-mode .bar-links { flex: 1 1 auto; }
   body.app-mode .bar-tools { display: none; }
   body.app-mode .app-view { padding-block: 6px; gap: 6px; }
 }
@@ -552,7 +595,7 @@ h2::before {
 
 .search input {
   width: 100%;
-  padding: 14px 18px 14px 44px;
+  padding: 14px 104px 14px 44px; /* the right: room for the Search button */
   font: inherit;
   font-size: 1.05rem;
   color: var(--text);
@@ -577,6 +620,34 @@ h2::before {
   border-color: var(--accent);
   box-shadow: var(--glow-search);
 }
+
+/* The search box's Search button (the form also searches on Enter): inside the box at its right end, held to its
+   bottom (in Edit layout the form holds the controls above the box too). Each theme sets bottom so it centres. */
+.search-go {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 5px 14px;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--accent);
+  font: 0.85rem/1.4 var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: var(--radius);
+  clip-path: var(--corners-sm);
+}
+
+.search-go:hover,
+.search-go:focus-visible {
+  color: var(--bg);
+  background: var(--accent);
+  outline: none;
+}
+
+.search-go:focus-visible { box-shadow: inset 0 0 0 2px var(--bg); }
 
 /* The search box's clear button in the theme's muted colour, not the browser's blue */
 .search input::-webkit-search-cancel-button {
@@ -1266,6 +1337,7 @@ body:not(.editing) [data-off] { display: none !important; }
    the edit bar (Done, Cancel) stays in sight instead. No scroll anchoring: the page would jump under a drag. */
 body.editing { overflow-anchor: none; }
 .editing .bar { position: relative; }
+.editing .bar-links { flex-basis: 100%; } /* a row of its own, every link with its controls: no scrolling */
 .editing #nav { flex-wrap: wrap; overflow: visible; }
 
 .edit-bar {
@@ -1476,9 +1548,9 @@ html[data-theme="cyberpunk"] {
     text-transform: none;
   }
 
-  /* The bar's links a little tighter, so they, the clock and the tools share one row on a wide screen (1366 and up) */
-  & #nav { gap: 6px; }
-  & .bar .chip { padding-inline: 10px; letter-spacing: 0.01em; }
+  /* The bar's links a little tighter, so they all fit beside the clock from 1280 px, on a long date too */
+  & #nav { gap: 4px; scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent; } /* the links' scrollbar: cyan */
+  & .bar .chip { padding-inline: 9px; letter-spacing: 0.01em; }
 
   & :is(.chip.danger, .offline-chip) { color: var(--warn); }
 
@@ -1553,6 +1625,8 @@ html[data-theme="cyberpunk"] {
   }
 
   & .editing .search::after { display: none; } /* as the prompt: the box now holds the controls too */
+
+  /* Search's button is the shared one: a cut-corner cyan chip, lit on hover */
 
   /* Readings: mixed case, white values, a big reading in Orbitron */
   & .label { letter-spacing: 0.04em; text-transform: none; }

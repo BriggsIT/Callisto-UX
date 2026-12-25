@@ -191,3 +191,14 @@ test("index.html preloads every module app.js imports, directly or not, so setti
   const preloaded = [...read('./site/index.html').matchAll(/<link rel="modulepreload" href="([\w-]+\.js)">/g)].map((m) => m[1]);
   assert.deepEqual(preloaded.sort(), [...all].sort());
 });
+
+test("the top bar's links are in .bar-links, and Home's search has one Search button, styled by every theme", () => {
+  const index = read('./site/index.html');
+  assert.match(index, /<div class="bar-links">\s*<nav id="nav" aria-label="[^"]+"><\/nav>\s*<\/div>/);
+  const form = index.match(/<form class="search"[^]*?<\/form>/)[0];
+  assert.deepEqual([...form.matchAll(/<button[^>]*>/g)].map((m) => m[0]), ['<button class="search-go" type="submit">']);
+  assert.doesNotMatch(read('./site/deck.js'), /button/); // Starship's deck no longer adds its own
+  // Each theme's design file gives the button its look and centres it on its own box (Cyberpunk's is style.css)
+  const design = (id) => (id === 'cyberpunk' ? 'style.css' : `themes/${id.startsWith('callisto') ? 'callisto' : CREAMY.includes(id) ? 'creamy' : id}.css`);
+  for (const id of THEMES) assert.match(read(`./site/${design(id)}`).replace(/\/\*[^]*?\*\//g, ''), /\.search-go\b/, id); // not in a comment
+});

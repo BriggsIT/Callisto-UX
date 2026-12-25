@@ -1,6 +1,6 @@
 import {
   mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId, shortUptime,
-  containerLevel, appHealth, backupOverdue, healthProblems, mediaWarn, CERT_WARN_DAYS, HOT,
+  containerLevel, appHealth, backupOverdue, healthProblems, mediaWarn, CERT_WARN_DAYS, HOT, edgeDirection,
 } from './stats.js';
 // First: settings.js runs the clock and puts Home's parts in this device's order, as early as a module can (see index.html).
 import { settings, register, cancelEdit, showSettings } from './settings.js';
@@ -140,7 +140,7 @@ const siteName = () => 'Callisto';
 const viewOf = (id) => (PAGES.has(id) ? id : apps.some((x) => embedId(x) === id) ? 'app' : 'home');
 let current = 'home'; // the view showing now
 
-// On a phone the links scroll sideways: bring the current one into view (an app opened from its tile, or a
+// Links that don't fit their row scroll sideways: bring the current one into view (an app opened from its tile, or a
 // theme change, which gives the links new widths)
 function revealCurrent() {
   const nav = $('nav'), cur = nav.querySelector('[aria-current]');
@@ -151,6 +151,45 @@ function revealCurrent() {
     else if (c.right > n.right) nav.scrollLeft += Math.min(c.right - n.right + pad, c.left - n.left); // a link wider than the row: its start
   }
 }
+
+// With a mouse (a finger swipes), resting it just past either end of a row that scrolls (on a desktop, the space between
+// the last link and the clock; edgeDirection) scrolls it that way, with a faint arrow (style.css), to the end or until
+// the mouse moves off. Reduced motion: a step at a time.
+let going = 0, frame = 0, wait = 0;
+function scrollToward(dir) {
+  const nav = $('nav'), row = nav.parentElement;
+  if (dir === going) return;
+  going = dir;
+  cancelAnimationFrame(frame);
+  clearTimeout(wait);
+  if (!dir) return delete row.dataset.go;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = 0, next = 0;
+  const step = (t) => {
+    const max = nav.scrollWidth - nav.clientWidth;
+    if (dir > 0 ? nav.scrollLeft >= max - 1 : nav.scrollLeft <= 1) return scrollToward(0);
+    if (!reduced) nav.scrollLeft += dir * Math.max(1, 0.4 * Math.min(t - last, 50)); // 400 px a second
+    else if (t >= next) { nav.scrollLeft += dir * nav.clientWidth * 0.6; next = t + 700; }
+    last = t;
+    frame = requestAnimationFrame(step);
+  };
+  wait = setTimeout(() => { // a mouse only passing through (to the theme picker) doesn't move the row
+    row.dataset.go = dir;
+    row.style.setProperty('--nav-row', `${nav.clientHeight}px`); // the arrow centres on the links, not on their scrollbar
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  }, 150);
+}
+const bar = document.querySelector('.bar');
+bar.addEventListener('pointermove', (e) => {
+  const nav = $('nav'), n = nav.getBoundingClientRect();
+  const onRow = e.pointerType !== 'touch' && e.clientY >= n.top && e.clientY <= n.bottom && !e.target.closest('.bar-tools');
+  scrollToward(onRow ? edgeDirection(e.clientX, n.left, n.right, nav.scrollLeft, nav.scrollWidth - nav.clientWidth) : 0);
+});
+bar.addEventListener('pointerleave', () => scrollToward(0));
+// A link reached with the keyboard comes fully into view, clear of the arrows' fade (#nav's scroll-padding); the browser's own
+// scrolling leaves a link that's mostly in view as it is.
+$('nav').addEventListener('focusin', (e) => e.target.matches(':focus-visible') && e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
 
 function showRoute() {
   const id = location.hash.slice(1);
@@ -216,7 +255,9 @@ $('app-reload').addEventListener('click', () => {
 // device's settings say not to (then each keeps the old look until its Reload button).
 // No "Connecting": an app that asks before leaving (Files uploading, an unsaved Vault edit) may be kept, and then never fires load.
 addEventListener('bserver-theme', () => settings.reloadOnTheme && frames.forEach((frame) => { frame.src = frame.src; }));
-addEventListener('bserver-theme', () => document.fonts.ready.then(() => requestAnimationFrame(revealCurrent))); // once the new font and widths are in
+// Once the theme's font and the links' widths are in: after a theme change, and after the first load
+const revealOnceFontsAreIn = () => document.fonts.ready.then(() => requestAnimationFrame(revealCurrent));
+addEventListener('bserver-theme', revealOnceFontsAreIn);
 
 async function loadApps() {
   let loaded = false;
@@ -246,6 +287,7 @@ async function loadApps() {
       : Object.assign(document.createElement('a'), { className: 'chip', href: safeUrl(x.url), target: '_blank', rel: 'noopener', textContent: x.name }))),
   );
   showRoute();
+  revealOnceFontsAreIn();
 }
 // Home's Electricity card grows into the Energy page, and the page shrinks back into it (style.css names the two
 // while it runs). Without the View Transitions API, or with reduced motion, the page just switches. The page opens

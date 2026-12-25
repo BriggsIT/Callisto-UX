@@ -1,5 +1,5 @@
 // Starship's command deck (themes/starship.css), on Home while Starship is on: a resource strip, a sector map of
-// the tailnet, a ship's log, and a Search button. It only reads what the page already shows (app.js and energy.js
+// the tailnet, and a ship's log. It only reads what the page already shows (app.js and energy.js
 // fill it in) and follows it as it changes. Its parts are built with createElement (the CSP allows no inline HTML)
 // and go when another theme is picked. The strip, map and log repeat the page's own readings: aria-hidden.
 const $ = (id) => document.getElementById(id);
@@ -65,11 +65,7 @@ function build() {
   hero.querySelector('.logo')?.after(log);
   hero.append(map);
 
-  const go = el('button', 'deck-go', 'Search');
-  go.type = 'submit';
-  document.querySelector('#home .search')?.append(go);
-
-  parts = [strip, map, log, go];
+  parts = [strip, map, log];
   const chart = map.querySelector('svg');
   watch = [new MutationObserver(paint), new ResizeObserver(() => spread(chart))]; // shown (Home hidden at load), or a new font size
   watch[1].observe(chart);

@@ -162,9 +162,9 @@ html[data-theme="starship"] {
 
   & body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
 
-  /* The links a little tighter, so links, clock and tools share one row on a long date too */
-  & #nav { gap: 6px; }
-  & .bar .chip { padding-inline: 12px; }
+  /* The links a little tighter, so all of them fit beside the clock from 1280 px, on a long date too */
+  & #nav { gap: 6px; scrollbar-color: rgb(88 196 255 / 0.6) transparent; } /* the links' scrollbar: holo blue */
+  & .bar .chip { padding-inline: 11px; }
 
   /* A phone on its side, an app open: the shared slim bar */
   @media (max-height: 500px) {
@@ -230,7 +230,7 @@ html[data-theme="starship"] {
   & [data-id="health"] { --starship-chevron: var(--starship-amber); }
   & [data-id="tailnet"] { --starship-chevron: var(--starship-violet); }
 
-  /* Search: a glass box, a small ship flying along its top edge, and the deck's amber Search button */
+  /* Search: a glass box, a small ship flying along its top edge, and an amber Search button */
   & .search::before { content: none; }
 
   & .search::after {
@@ -256,10 +256,10 @@ html[data-theme="starship"] {
     box-shadow: 0 0 24px rgb(0 0 0 / 0.25);
   }
 
-  & .search:has(.deck-go) input { padding-right: 130px; }
+  & .search input { padding-right: 130px; }
   & .search input::placeholder { letter-spacing: 0.02em; text-transform: none; }
 
-  & .deck-go {
+  & .search-go {
     position: absolute;
     right: 7px;
     bottom: 7px;
@@ -275,8 +275,8 @@ html[data-theme="starship"] {
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
   }
 
-  & .deck-go:hover { filter: brightness(1.08); }
-  & .deck-go:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+  & .search-go:hover { filter: brightness(1.08); }
+  & .search-go:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; box-shadow: none; }
 
   /* Cards: glass, a faint frame, and bracket corners in the card's own colour (on its ::after: over the frame,
      clicks pass through). Each list cycles blue, cyan, amber, violet, pink, green. */
@@ -461,8 +461,8 @@ html[data-theme="starship"] {
   @media (max-width: 720px) {
     & .bar,
     & body.app-mode .bar { margin-inline: 12px; }
-    & .search:has(.deck-go) input { padding-right: 112px; }
-    & .deck-go { padding-inline: 14px; }
+    & .search input { padding-right: 112px; }
+    & .search-go { padding-inline: 14px; }
     & #theme { flex: none; field-sizing: content; } /* as wide as "Starship": room for the clock beside it */
   }
 

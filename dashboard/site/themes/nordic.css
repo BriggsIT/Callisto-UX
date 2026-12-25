@@ -11,8 +11,8 @@
            names and headings, Alegreya (a book serif) for the rest, the system monospace for the Zomboid console.
            Both SIL OFL 1.1, latin only, ../fonts/OFL-nordic-*.txt
    LAYOUT  Callisto's: the bar a tablet of its own (as wide as the app's frame in app view), the logo top left
-           of Home, readouts in one row. The Cinzel links are wide: on a desktop the bar takes two rows (links,
-           then the clock and buttons), as the mockup's chips can't share one row with all 11 links
+           of Home, readouts in one row. The Cinzel links are wide: on a desktop they scroll sideways beside the
+           clock, as the mockup's chips can't share one row with all 11 links
    FILES   the logo and favicon are images in ../brand/, the decorations SVG files in nordic/; all made by
            dashboard/brand/make-brand.js from dashboard/brand/brand.html (nordic.js) */
 
@@ -153,6 +153,7 @@ html[data-theme="nordic"] .bar {
 
 /* Chips: carved names on slate; the current page is a gold bar. The edge is bronze (3:1 on the slab): the fill
    is nearly the page's, so the edge is what shows a button. */
+html[data-theme="nordic"] #nav { scrollbar-color: #7d6a48 transparent; } /* the links' scrollbar: bronze, as the chips' edges */
 html[data-theme="nordic"] .chip {
   padding: 7px 14px;
   border-color: #7d6a48;
@@ -301,6 +302,23 @@ html[data-theme="nordic"] .search::after {
 
 html[data-theme="nordic"] .search::after { left: 100%; }
 html[data-theme="nordic"] body.editing .search::after { display: none; } /* as ::before: the box holds the controls too */
+html[data-theme="nordic"] .search input { padding-right: 120px; }
+
+/* Search: a carved chip inside the tablet's inlay, its name in gold; the gold bar (the current page) on hover */
+html[data-theme="nordic"] .search-go {
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 16px;
+  border-color: #7d6a48;
+  background: #16191c;
+  color: var(--accent);
+  font: 600 0.875rem/1.4 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+html[data-theme="nordic"] .search-go:hover { border-color: var(--accent); background: linear-gradient(180deg, #d9b77c, #9c7a45); color: #16120c; }
+html[data-theme="nordic"] .search-go:focus-visible { border-color: var(--accent-2); color: var(--accent); background: #16191c; box-shadow: inset 0 0 0 1px var(--accent-2); }
 
 /* Inputs on Keys, Zomboid and Settings: a sunken slot with a plain edge (3.4:1 against it) */
 html[data-theme="nordic"] :is(.keys-view input:not([type="checkbox"]), .keys-view textarea, .keys-view select) {
@@ -510,7 +528,7 @@ html[data-theme="nordic"] body.app-mode .bar { margin-inline: max(12px, 2vw); } 
 /* Tailnet: an online device's dot is green, as the containers' are (gold would read as the ember warning) */
 html[data-theme="nordic"] .device.online .dot { background: var(--ok); }
 
-/* A tablet or small laptop: the Cinzel links a little tighter, so all of them fit their row */
+/* A tablet or small laptop: the Cinzel links a little tighter, so more of them show */
 @media (min-width: 721px) and (max-width: 1180px) {
   html[data-theme="nordic"] #nav { gap: 6px; }
   html[data-theme="nordic"] #nav .chip { padding-inline: 10px; letter-spacing: 0.03em; }

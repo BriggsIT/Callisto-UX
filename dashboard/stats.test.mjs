@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   mainDisk, formatBytes, safeUrl, clampPercent, timeAgo, daysUntil, embedId, shortUptime,
   containerLevel, containerWord, appHealth, backupOverdue, healthProblems, mediaWarn,
-  parseSettings, SETTINGS_MAX,
+  parseSettings, SETTINGS_MAX, edgeDirection,
   formatPence, formatKwh, dayRange, parseRates, rateFor, billPeriod, parseEnergy, dayUse, usage, forecast, energyReport, midnight,
   UPDATE_STEPS, JOB_PLANS, stepWords, jobProgress, updatesState, latestRun, lastRunText, stepHint, packageLine, packageNotes, installSummary,
   tailscaleNote, heldBack, stepWarning,
@@ -509,4 +509,21 @@ test("healthProblems: Docker not answering (containers null) is a problem, not A
   const h = { containers: null, backup: { lastSuccess: '2026-12-20T03:35:00Z', exitCode: 0 }, certs: [], system: {} };
   assert.deepEqual(healthProblems(h, now), ["Docker isn't answering, so the containers can't be checked."]);
   assert.deepEqual(healthProblems({ ...h, containers: [] }, now), []);
+});
+
+test('edgeDirection: just outside either end of a row that scrolls, only while there is more that way', () => {
+  // A row from x 100 to 600 with 300 px more to scroll; each zone is the 24 px past an end, not the links
+  assert.equal(edgeDirection(590, 100, 600, 0, 300), 0); // inside the right end: over a link, it holds still
+  assert.equal(edgeDirection(598, 100, 600, 0, 300), 1); // its last 2 px (rounding)
+  assert.equal(edgeDirection(620, 100, 600, 0, 300), 1); // past it, in the gap before the clock
+  assert.equal(edgeDirection(625, 100, 600, 0, 300), 0); // further: the clock's side
+  assert.equal(edgeDirection(610, 100, 600, 300, 300), 0); // already at the end
+  assert.equal(edgeDirection(610, 100, 600, 299.5, 300), 0); // within a pixel of it (fractional scrolling)
+  assert.equal(edgeDirection(90, 100, 600, 0, 300), 0); // at the start: nothing back there
+  assert.equal(edgeDirection(90, 100, 600, 40, 300), -1); // the bar's padding before the row
+  assert.equal(edgeDirection(110, 100, 600, 40, 300), 0); // inside the left end: over a link
+  assert.equal(edgeDirection(75, 100, 600, 40, 300), 0); // further out
+  assert.equal(edgeDirection(350, 100, 600, 40, 300), 0); // the middle
+  assert.equal(edgeDirection(610, 100, 600, 0, 0), 0); // everything fits
+  assert.equal(edgeDirection(610, 100, 600, 0, 1), 0); // a pixel of rounding isn't overflow
 });

@@ -15,7 +15,7 @@
            visor); every meter and app icon its own pastel. Dark: the same washes, deep, on near-black blue
    TYPE    League Gothic (tall condensed capitals) for headings and big readings, Inter for the rest (both SIL
            OFL 1.1, latin only, fonts/OFL-callisto-*.txt), the system monospace for the Zomboid console
-   LAYOUT  the shared one: a floating frosted bar (two-line clock; links and tools in one row from 1280 px; it
+   LAYOUT  the shared one: a floating frosted bar (two-line clock; links and tools in one row, every link from 1280 px; it
            sticks to the window's top edge on scroll, and spans an app's frame in an app), the
            logo, a pill search, then cards with 20 px corners; labels in sentence case, small readings beside
            them, big ones in League Gothic; status dots green with a soft halo, containers and devices alike
@@ -187,8 +187,8 @@ html:is([data-theme="callisto"], [data-theme="callisto-dark"]) {
 
   & body.app-mode .bar { margin-inline: max(12px, 2vw); } /* in line with the app's frame */
 
-  /* The links a little tight, so they, the clock and the tools share one row from 1280 px */
-  & #nav { gap: 5px; }
+  /* The links a little tight, so they all fit beside the clock from 1280 px */
+  & #nav { gap: 5px; scrollbar-color: color-mix(in srgb, var(--text) 55%, transparent) transparent; } /* the links' scrollbar: a soft ink line */
 
   & .chip {
     padding: 7px 10px;
@@ -261,6 +261,29 @@ html:is([data-theme="callisto"], [data-theme="callisto-dark"]) {
 
   & .search input::placeholder { letter-spacing: 0; text-transform: none; }
   & .search input:focus-visible { border-color: var(--accent); } /* one clean line: Home's search has focus on load */
+  & .search input { padding-right: 128px; }
+
+  /* Search: an ink pill inside the box's end, with a magnifier (the current page's colours); the accent on hover */
+  & .search-go {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    right: 7px;
+    bottom: 10px;
+    z-index: 2; /* over the vine at the box's end, which tucks behind it */
+    padding: 10px 18px 10px 15px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font: 600 0.875rem/1.2 var(--body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .search-go::before { content: ""; width: 15px; height: 15px; background: currentColor; mask: var(--icon-search) center / contain no-repeat; }
+  & .search-go:hover { background: var(--accent); color: var(--bg); }
+  & .search-go:focus-visible { background: var(--accent); color: var(--bg); box-shadow: none; outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Cards: frosted glass over the washes, with a hairline edge. A real border: the shared gradient edge is a layer
      under the whole card, which would show through the glass. */
