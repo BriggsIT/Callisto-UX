@@ -4,6 +4,21 @@ Plan and config for **Callisto**, an Ubuntu-based home server (the server is cal
 
 <p align="center"><img src="docs/dashboard.jpg" alt="The dashboard's Home page in the Callisto theme: the top bar with the app links, the clock, the theme picker, Settings and Sign out; the CALLISTO logo; the search box; the server's six readings in one row (CPU, memory, system disk, media disk, uptime, electricity); and the app tiles, each with a green status dot." width="100%"></p>
 
+## ✦ Contents
+
+- [Start here](#-start-here)
+- [Services](#-services)
+- [How it fits together](#-how-it-fits-together)
+- [Requirements](#-requirements)
+- [Up next](#-up-next)
+- [Working on the server](#-working-on-the-server)
+- [How to](#-how-to)
+- [Looking after it](#-looking-after-it)
+- [Make it yours](#-make-it-yours)
+- [Docs](#-docs)
+- [Repo conventions](#-repo-conventions)
+- [Licence](#-licence)
+
 ## ✦ Start here
 
 To build a server like this one, follow [docs/setup.md](docs/setup.md). You install Ubuntu, Docker and Claude Code; then Claude Code sets up the rest with you, and hands you every step that needs sudo, a password or a browser. Its rules on the server are in [CLAUDE.md](CLAUDE.md).
@@ -122,6 +137,28 @@ Most of these start the same way: open Claude in the repo on the server (above),
 - **Add or change a theme.** "Add a theme" in [dashboard/README.md](dashboard/README.md#themes): the dashboard's stylesheet, a palette the apps follow, the terminal's colours, and a logo and favicon.
 - **Check it's healthy.** The dashboard's Health section, and "Check it works" in a service's README, where it has one.
 - **Restore from a backup.** [system/backup/README.md](system/backup/README.md): one service's data, or the whole server after a reinstall.
+
+## ✦ Looking after it
+
+The jobs that come up by hand, and where each is written down. The READMEs have the exact lines; sudo steps are yours to run ([CLAUDE.md](CLAUDE.md)).
+
+| I need to… | Go to |
+|---|---|
+| Update Ubuntu and the apps | The dashboard's Updates page ([system/updates/README.md](system/updates/README.md)). An app pinned to a version (Caddy, Authelia, Jellyfin and the rest): its README's update notes, such as "Updating" in [proxy/README.md](proxy/README.md#updating) |
+| Restart a service, or apply a change to its config | Its README ("Running it" or "Day to day"). A changed `.env` needs a recreate, not a restart ([CLAUDE.md](CLAUDE.md)) |
+| Check everything is running | The dashboard's Health section, and how it's made: [system/README.md](system/README.md#health-status-for-the-dashboard-health-status) |
+| Check the certificates, or fix a failed renewal | "A certificate isn't renewing" in [proxy/README.md](proxy/README.md#running-it) |
+| Add a user, or change a password | "Add a user or change a password" in [authelia/README.md](authelia/README.md) |
+| Let another computer log in with SSH, or see who logged in | "Add another computer's SSH key" and "Who logged in" in [terminal/README.md](terminal/README.md) |
+| Shut the browser terminal off in an emergency | "Turn it off in an emergency" in [terminal/README.md](terminal/README.md) |
+| Check the backups ran, or restore from one | [system/backup/README.md](system/backup/README.md); Health shows the last backup |
+| Add films | "Adding films" in [jellyfin/README.md](jellyfin/README.md#adding-films), over the [SMB share](system/samba/README.md) |
+| Share the game with a friend | [zomboid/README.md](zomboid/README.md#sharing-with-friends-over-tailscale) |
+| Free up disk space | Old images and logs: [system/README.md](system/README.md#docker-logs-dockerdaemonjson) |
+| Change the electricity rate | [system/energy-status/README.md](system/energy-status/README.md#changing-the-rate) |
+| Wake the server from a Windows PC | [tools/README.md](tools/README.md) |
+| Change a personal value (the domain, an address, the user) | [Make it yours](#-make-it-yours) |
+| Understand why something was built this way | "How it works" in [proxy/README.md](proxy/README.md#how-it-works), and "How it's reached, and why" in each service's README |
 
 ## ✦ Make it yours
 
