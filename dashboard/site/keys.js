@@ -256,11 +256,17 @@ function openEditor(id) {
   $('ed-title').focus();
 }
 
+// One save at a time: a second click while the first is on its way would be refused as "changed on another device".
+let saving = false;
 async function commit(entries, done) {
+  if (saving) return status('Still saving the last change: try again in a moment.');
+  saving = true;
   const before = doc.entries;
   doc.entries = entries;
   status('Saving…');
-  const result = await save();
+  const result = await save().finally(() => {
+    saving = false;
+  });
   if (result === 'error') doc.entries = before;
   if (result === 'ok') {
     editing = null;
@@ -338,11 +344,18 @@ $('keys-rekey').addEventListener('submit', async (e) => {
 
 $('keys-editor').addEventListener('submit', (e) => {
   e.preventDefault();
-  const fields = [...$('ed-fields').children]
-    .map((row) => ({ label: row.querySelector('.ed-label').value.trim(), value: row.querySelector('.ed-value').value, secret: row.querySelector('.ed-secret input').checked }))
-    .filter((f) => f.label || f.value);
-  const entry = { id: editing === 'new' ? crypto.randomUUID() : editing, title: $('ed-title').value.trim(), fields, notes: $('ed-notes').value, updated: new Date().toISOString() };
-  commit(editing === 'new' ? [...doc.entries, entry] : doc.entries.map((x) => (x.id === editing ? entry : x)), 'Saved.');
+  try {
+    // Only the page's own rows: a password manager can add elements of its own in here.
+    const fields = [...$('ed-fields').querySelectorAll('.ed-row')]
+      .map((row) => ({ label: row.querySelector('.ed-label').value.trim(), value: row.querySelector('.ed-value').value, secret: row.querySelector('.ed-secret input').checked }))
+      .filter((f) => f.label || f.value);
+    const entry = { id: editing === 'new' ? crypto.randomUUID() : editing, title: $('ed-title').value.trim(), fields, notes: $('ed-notes').value, updated: new Date().toISOString() };
+    commit(editing === 'new' ? [...doc.entries, entry] : doc.entries.map((x) => (x.id === editing ? entry : x)), 'Saved.');
+  } catch (err) {
+    // Never fail silently: a message on screen says what went wrong without opening DevTools.
+    console.error(err);
+    status(`Couldn't save, so nothing was saved: ${err.message}. Your change is still on screen.`);
+  }
 });
 
 let deleteArmed = 0;
